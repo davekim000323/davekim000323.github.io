@@ -1,0 +1,327 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="dark light">
+<title>RTJ Hand Lab, Dave (Hyeonjung) Kim</title>
+<meta name="description" content="Drive the reinforced-tensegrity robot hand tendon by tendon, through fixed grasps, or from your own hand on camera. Joint model fitted on the bench, lenses from FEBio.">
+<script>try{if(localStorage.getItem('theme')==='light')document.documentElement.classList.add('light')}catch(e){}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Instrument+Sans:wdth,wght@75..100,400..700&display=swap" rel="stylesheet">
+<style>
+/* a lab bench rig: the hand full screen, a gauge per tendon docked at the bottom, three control modes top right.
+   paper or graphite stage, grey skeleton, FEBio lenses blue to red with joint stiffness, tendons gold to red with tension */
+:root{--bg:#0D0C0A;--panel:rgba(27,24,21,.86);--ink:#F4F1E9;--muted:rgba(244,241,233,.55);--rule:rgba(255,255,255,.14);--acc:#FFD100;--hot:#ff7a55;color-scheme:dark}
+html.light{--bg:#F2F1EB;--panel:rgba(255,255,255,.88);--ink:#0B0B09;--muted:rgba(11,11,9,.55);--rule:rgba(0,0,0,.16);--acc:#2774AE;--hot:#b8381f;color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 11px/1.2 'Instrument Sans',system-ui,sans-serif;font-stretch:85%;overflow:hidden}
+.top{position:fixed;left:max(16px,env(safe-area-inset-left,0px));top:calc(14px + env(safe-area-inset-top,0px));z-index:5;display:grid;gap:2px}
+.top a{color:var(--muted);text-decoration:none;font-size:12px}.top a:hover{color:var(--acc)}
+.top h1{font:400 30px/1 'Instrument Serif',Georgia,serif;letter-spacing:-.01em;margin:4px 0 0}
+.top p{color:var(--muted);font-size:12px;max-width:34ch;line-height:1.35}
+#stage{position:fixed;inset:0}#stage canvas{display:block;width:100%;height:100%;touch-action:none}
+#msg{position:fixed;inset:0;display:grid;place-items:center;color:var(--muted);font-size:13px;pointer-events:none}
+.bank{position:fixed;left:max(12px,env(safe-area-inset-left,0px));right:max(12px,env(safe-area-inset-right,0px));bottom:calc(12px + env(safe-area-inset-bottom,0px));margin:0 auto;width:max-content;max-width:calc(100% - 24px);background:var(--panel);border:1px solid var(--rule);backdrop-filter:blur(8px);padding:10px 12px 8px;display:flex;gap:14px;align-items:flex-end;overflow-x:auto}
+.dg{display:grid;grid-auto-flow:column;gap:3px;justify-items:center;align-items:end;position:relative;padding-top:14px}
+.dg>b{position:absolute;top:0;left:0;font-weight:600;color:var(--muted);letter-spacing:.04em}
+.bar{display:grid;justify-items:center;gap:3px}
+.bar span{color:var(--muted);font-size:9px}
+.v{writing-mode:vertical-lr;direction:rtl;width:16px;height:clamp(84px,19vh,150px);margin:0;cursor:pointer;accent-color:var(--acc)}
+.v.x{accent-color:var(--hot)}
+.side{display:grid;gap:6px;padding-left:12px;border-left:1px solid var(--rule);align-self:stretch;align-content:end}
+.side label{display:grid;gap:3px;color:var(--muted)}
+.side input{width:96px;accent-color:var(--acc)}
+.grad{height:6px;background:linear-gradient(90deg,#e6cf8f,#d9a23a,#d2521f,#a8160f)}
+.gradk{height:6px;background:linear-gradient(90deg,#6aa9e8,#3c63c9,#8a3bb5,#d23a2a)}
+.modes{position:fixed;right:max(12px,env(safe-area-inset-right,0px));top:calc(12px + env(safe-area-inset-top,0px));display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px;max-width:calc(100% - 24px)}
+.modes button{width:42px;height:42px;display:grid;place-items:center;background:var(--panel);border:1px solid var(--rule);color:var(--ink);cursor:pointer;padding:0}
+.modes button:hover,.modes button[aria-pressed=true]{border-color:var(--acc);color:var(--acc)}
+.modes .sep{width:1px;background:var(--rule);margin:0 2px}
+button:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+#cam{position:fixed;left:max(16px,env(safe-area-inset-left,0px));top:calc(120px + env(safe-area-inset-top,0px));width:min(240px,40vw);background:var(--panel);border:1px solid var(--rule);padding:6px;display:grid;gap:6px}
+#cam canvas{width:100%;display:block;background:#000;aspect-ratio:4/3}
+#cam .row{display:flex;gap:6px;align-items:center;color:var(--muted)}
+#cam button,#cam label.btn{font:inherit;padding:5px 8px;border:1px solid var(--rule);background:transparent;color:var(--ink);cursor:pointer}
+.poses{position:fixed;right:max(12px,env(safe-area-inset-right,0px));top:calc(62px + env(safe-area-inset-top,0px));display:grid;grid-template-columns:repeat(2,auto);gap:4px;background:var(--panel);border:1px solid var(--rule);padding:6px}
+.poses button{font:inherit;padding:6px 10px;border:1px solid transparent;background:transparent;color:var(--ink);cursor:pointer;text-align:left}
+.poses button:hover,.poses button[aria-pressed=true]{border-color:var(--acc);color:var(--acc)}
+#camSt{color:var(--muted);line-height:1.35}
+@media(max-width:640px){.v{height:clamp(70px,14vh,110px);width:14px}.side input{width:72px}}
+</style>
+<div id="stage"></div><div id="msg">Loading the hand</div>
+<header class="top"><a href="../#research">&larr; Dave Kim</a><h1>RTJ hand lab</h1><p>Gauges are tendon positions. Push a finger, pick a grasp, or drive it with your own hand.</p></header>
+<div class="modes" id="modes">
+  <button data-m="fiddle" title="Fiddle" aria-label="Fiddle, move gauges or push fingers" aria-pressed="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 4v16M12 4v16M18 4v16"/><rect x="4" y="13" width="4" height="3" fill="currentColor"/><rect x="10" y="7" width="4" height="3" fill="currentColor"/><rect x="16" y="15" width="4" height="3" fill="currentColor"/></svg></button>
+  <button data-m="poses" title="Poses" aria-label="Fixed poses"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><rect x="14" y="14" width="6" height="6" rx="1"/></svg></button>
+  <button data-m="camera" title="Camera" aria-label="Camera hand tracking"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="3" y="6" width="13" height="12" rx="2"/><path d="M16 10l5-3v10l-5-3z"/></svg></button>
+<span class="sep"></span>
+  <button id="skinBtn" title="Skin" aria-label="Skin, solid, ghost or off"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M8 21v-6l-3-4 1.5-1.5L9 12V4.5a1.5 1.5 0 0 1 3 0V11V3.5a1.5 1.5 0 0 1 3 0V11V5a1.5 1.5 0 0 1 3 0v9c0 4-2 7-6 7z"/></svg></button>
+</div>
+<div class="poses" id="poses" hidden></div>
+<div id="cam" hidden>
+  <canvas id="camc" width="320" height="240"></canvas>
+  <div class="row"><button id="camGo" type="button">Start camera</button></div><span id="camSt"></span>
+</div>
+<div class="bank" id="bank"></div>
+
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+import {MeshoptDecoder} from 'three/addons/libs/meshopt_decoder.module.js';
+const msg=document.getElementById('msg');
+try{
+const stage=document.getElementById('stage');
+const renderer=new THREE.WebGLRenderer({antialias:true,alpha:true}); renderer.setPixelRatio(Math.min(devicePixelRatio,2)); renderer.outputColorSpace=THREE.SRGBColorSpace; renderer.localClippingEnabled=true;
+stage.appendChild(renderer.domElement);
+const WRIST=[new THREE.Plane(new THREE.Vector3(-1,0,0),0.1033)];   // tendons and liners stop at the wrist cut
+const scene=new THREE.Scene(), cam=new THREE.PerspectiveCamera(32,1,0.001,10);
+scene.add(new THREE.HemisphereLight(0xffffff,0x5a5650,1.6)); const key=new THREE.DirectionalLight(0xffffff,2.4); key.position.set(0.4,0.8,0.3); scene.add(key); const rim=new THREE.DirectionalLight(0xbfd8ff,0.9); rim.position.set(-0.5,-0.2,-0.6); scene.add(rim);
+const orbit=new OrbitControls(cam,renderer.domElement); orbit.enableDamping=true;
+const get=u=>fetch(u).then(r=>{if(!r.ok) throw new Error(u+' '+r.status); return r.json();});
+const [rig,arms,MP,LFR,REG,HL]=await Promise.all(['rig.json','arms.json','mcp_params.json','lens_frames.json','lens_reg.json','joint_lim.json'].map(f=>get('data/'+f)));
+const b64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0)).buffer;
+const gltf=await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync('hand.glb');
+const root=gltf.scene; scene.add(root);
+const byName={}; root.traverse(o=>{byName[o.name]=o;});
+const node={}, bodyOf=new Map(); for(const [b,d] of Object.entries(rig.bodies)){ node[b]=byName[d.node]; node[b].userData.body=b; }
+root.traverse(o=>{ if(!o.isMesh) return; o.material=o.material.clone(); const n=o.name; o.material.clippingPlanes=WRIST;
+  if(n.includes('Lens')) o.visible=false; else if(n.startsWith('ptfe')) o.material.color.set(0xe79b2e); else {o.material.color.set(0xb9bec5); o.material.roughness=.5; o.material.metalness=0;}
+  let p=o; while(p && !p.userData.body) p=p.parent; if(p) bodyOf.set(o,p.userData.body); });
+const box=new THREE.Box3().setFromObject(root), C=box.getCenter(new THREE.Vector3()), RAD=box.getSize(new THREE.Vector3()).length();
+function size(){ const w=innerWidth,h=innerHeight; renderer.setSize(w,h,false); cam.aspect=w/h; cam.updateProjectionMatrix(); const dir=new THREE.Vector3(0.35,0.75,-0.55).normalize(); cam.position.copy(C).addScaledVector(dir,RAD*1.6/Math.min(1,cam.aspect*1.05)); cam.lookAt(C); const up=new THREE.Vector3(0,1,0).applyQuaternion(cam.quaternion), sh=up.multiplyScalar(-RAD*0.07); cam.position.add(sh); orbit.target.copy(C).add(sh); orbit.update(); }
+addEventListener('resize',size); size();
+
+// ---------- fitted RTJ joint model (RH01 bench, L3), torque N mm, q rad, stretch mm, tension N ----------
+const D2R=Math.PI/180, sp=x=>x>30?x:Math.log1p(Math.exp(x)), sig=x=>1/(1+Math.exp(-Math.max(-60,Math.min(60,x))));
+const SS=MP.ls.map(r=>r.map(Math.exp)), KN=MP.knots, W=MP.w, TC=Math.exp(MP.log_tc), DMP=Math.exp(MP.logD), RREF=(MP.R[0]+MP.R[1])/2;
+const elem=(e,s)=>{let T=0; for(let k=0;k<KN.length;k++) T+=SS[s][k]*W*sp((e-KN[k])/W); return T;};
+const elemK=(e,s)=>{let k=0; for(let i=0;i<KN.length;i++) k+=SS[s][i]*sig((e-KN[i])/W); return k;};
+const elemInv=(T,s)=>{let lo=-1.5,hi=80; for(let i=0;i<50;i++){const m=(lo+hi)/2; if(elem(m,s)<T) lo=m; else hi=m;} return (lo+hi)/2;};
+const shape=(q,s)=>MP.R[s]*q+MP.c[s]*q*q+MP.d[s]*q*q*q, dshape=(q,s)=>MP.R[s]+2*MP.c[s]*q+3*MP.d[s]*q*q;
+// joints
+const JN=[]; for(const [b,d] of Object.entries(rig.bodies)) for(const j of d.joints) JN.push({name:j.name,body:b,axis:new THREE.Vector3(...j.axis).normalize(),q:0,qt:0,K:0,tau:0,band:0,ext:0});
+const J=Object.fromEntries(JN.map(j=>[j.name,j]));
+// flexion stays inside the FEBio solved range (case -30 to 60 deg is joint 0 to 90 deg), so the lens never leaves its cavity
+const LIM={P1_flex:[0,1.55],P2_flex:[0,1.57],P3_flex:[0,1.4],P1_abd:[-0.3,0.3],thumbM1_flex:[0,0.9],thumbM1_abd:[-0.6,0.7],thumbP1_flex:[0,1.2],thumbP2_flex:[0,1.4]};
+const short=n=>n.replace(/^(index|middle|ring|little)/,'');
+for(const j of JN){ const n=j.name, s=short(n), abd=n.endsWith('_abd');
+  // per joint scale of the fitted MCP joint, from the FEBio structure stiffness (PIP 0.98, DIP 0.52 against MCP 1.38 N mm/rad) and the arm ratio
+  const sk = s==='P2_flex'||n==='thumbP2_flex' ? 0.71 : s==='P3_flex' ? 0.38 : n==='thumbM1_flex'||n==='thumbM1_abd' ? 1.3 : 1;
+  const sb = s==='P2_flex'||n==='thumbP2_flex' ? 0.8 : s==='P3_flex' ? 0.7 : 1;
+  j.kj=MP.kj*sk; j.kj3=MP.kj3*sk; j.tc=TC*sb*(abd?0.6:1); j.mu=MP.mu; j.D=DMP*sb; j.qn=(abd||n==='thumbM1_flex')?0:MP.qn; j.lim=(LIM[n]||LIM[s]).slice(); if(HL[n]!==undefined) j.lim[1]=Math.min(j.lim[1],HL[n]); /* stop before the distal hook meets the proximal one */ j.abd=abd; j.q=j.qn; }
+// tendons and their crossings from the MuJoCo moment arms (mm)
+const TEN=Object.keys(rig.tendons).map(n=>{ const X=Object.entries(arms[n]||{}).map(([jn,mm])=>({j:J[jn],arm:mm})).filter(a=>a.j&&Math.abs(a.arm)>0.3);
+  const main=X.filter(a=>!a.j.abd).sort((a,b)=>Math.abs(b.arm)-Math.abs(a.arm))[0]||X[0]; const side=main.arm>0?0:1;
+  for(const a of X){ a.side=a.arm>0?0:1; a.sgn=Math.sign(a.arm); a.s=Math.abs(a.arm)/MP.R[a.side]; }
+  return {name:n,X,side,p:0,pc:0,T:0,e0:0}; });
+const g=(a,q)=>a.j.abd?a.arm*q:a.sgn*a.s*shape(q,a.side), dg=(a,q)=>a.j.abd?a.arm:a.sgn*a.s*dshape(q,a.side);
+let TF=2; // pretension floor, N
+// gauge 0 is the tendon just taut (no tension) in the rest pose, so a higher pretension sits higher on the gauge for the same pose
+const E0=[elemInv(0.05,0),elemInv(0.05,1)], pre=t=>elemInv(TF,t.side)-E0[t.side];
+function anchor(){ for(const j of JN) j.K0=j.kj; for(const t of TEN){ let L=0; for(const a of t.X) L+=g(a,a.j.qn); const e=elemInv(TF,t.side); t.e0=E0[t.side]+L; const k=elemK(e,t.side); for(const a of t.X){ const d=dg(a,a.j.qn); a.j.K0+=d*d*k; } } }  // K0, the stiffness at pretension in the rest pose, is the blue end of the lens colour
+anchor(); for(const t of TEN){ t.p=pre(t); t.pc=t.p; }
+function tendonState(){ for(const t of TEN){ let L=0; for(const a of t.X) L+=g(a,a.j.q); t.e=t.p+t.e0-L; const Te=elem(t.e,t.side); t.fl=Te<TF; t.T=t.fl?TF:Te; t.k=t.fl?0:elemK(t.e,t.side); } }
+function joints(){ for(const j of JN){ j.tau=j.ext; j.band=j.tc; j.K=0; }
+  for(const t of TEN) for(const a of t.X){ const d=dg(a,a.j.q); a.j.tau+=d*t.T; a.j.band+=a.j.mu*Math.abs(d)/RREF*t.T; a.j.K+=d*d*t.k; }
+  for(const j of JN){ const x=j.q-j.qn; j.tau-=j.kj*x+j.kj3*x*x*x; j.K+=j.kj+3*j.kj3*x*x; } }
+function step(dt){ tendonState(); joints();
+  for(const j of JN){ const dz=sp(j.tau-j.band)-sp(-j.tau-j.band); let K=Math.max(j.K,1); const [lo,hi]=j.lim;
+    j.q+=dt*dz/(j.D+dt*K); j.q=Math.max(lo,Math.min(hi,j.q)); } }
+function pose(){ for(const [b,d] of Object.entries(rig.bodies)){ if(!d.joints.length) continue; const q=new THREE.Quaternion(); for(const jj of d.joints) q.multiply(new THREE.Quaternion().setFromAxisAngle(J[jj.name].axis,J[jj.name].q)); node[b].quaternion.copy(q);} root.updateMatrixWorld(true); }
+
+// ---------- tendons shaded by tension ----------
+const stops=[0xe6cf8f,0xd9a23a,0xd2521f,0xa8160f].map(c=>new THREE.Color(c));
+const ramp=(st,x)=>{ x=Math.max(0,Math.min(1,x))*(st.length-1); const i=Math.min(st.length-2,Math.floor(x)); return st[i].clone().lerp(st[i+1],x-i); };
+const tg=new THREE.Group(); scene.add(tg); const tm={};
+// a taut tendon is straight between its guide points
+const taut=p=>{ const c=new THREE.CurvePath(); for(let i=0;i<p.length-1;i++) if(p[i].distanceToSquared(p[i+1])>1e-12) c.add(new THREE.LineCurve3(p[i],p[i+1])); return c; };
+function drawTendons(){ for(const t of TEN){ const list=rig.tendons[t.name], p=[]; for(const s of list) if(s.p) p.push(new THREE.Vector3(...s.p).applyMatrix4(node[s.body].matrixWorld)); if(p.length<2) continue;
+  const x=Math.sqrt(Math.max(0,t.T-TF)/30), geo=new THREE.TubeGeometry(taut(p),Math.min(300,p.length*4),rig.tendon_radius*(0.85+0.5*x),7,false);
+  if(!tm[t.name]){ tm[t.name]=new THREE.Mesh(geo,new THREE.MeshStandardMaterial({metalness:.7,roughness:.32,clippingPlanes:WRIST})); tg.add(tm[t.name]); } else { tm[t.name].geometry.dispose(); tm[t.name].geometry=geo; }
+  const c=ramp(stops,x); tm[t.name].material.color.copy(c); tm[t.name].material.emissive.copy(c).multiplyScalar(0.18*x); } }
+
+// ---------- FEBio lenses (DS10, 2 N floor), outline from the solved case at the joint angle, coloured by joint stiffness ----------
+const kst=[0x6aa9e8,0x3c63c9,0x8a3bb5,0xd23a2a].map(c=>new THREE.Color(c));
+const LENS=[];
+for(const [name,r] of Object.entries(REG)){ const LF=LFR[name], n=LF.f[0].length/2;
+  const frames=LF.f.map(f=>Float32Array.from(f,v=>v/1e5));   // section outline in the joint plane, m, FEBio lens kept at its rest area inside the hook cavity
+  const e1=new THREE.Vector3(...r.e1), e2=new THREE.Vector3(...r.e2), a=new THREE.Vector3(...r.a), c=new THREE.Vector3(...r.c);
+  const f0=frames[0], contour=[]; for(let i=0;i<n;i++) contour.push(new THREE.Vector2(f0[2*i],f0[2*i+1]));
+  let tri=THREE.ShapeUtils.triangulateShape(contour,[]);
+  const idx=[]; for(const t of tri){ idx.push(t[0],t[2],t[1]); idx.push(n+t[0],n+t[1],n+t[2]); }
+  for(let i=0;i<n;i++){ const k=(i+1)%n; idx.push(i,k,n+i, k,n+k,n+i); }
+  const geo=new THREE.BufferGeometry(); geo.setAttribute('position',new THREE.BufferAttribute(new Float32Array(6*n),3)); geo.setIndex(idx);
+  const mesh=new THREE.Mesh(geo,new THREE.MeshStandardMaterial({color:0x3c63c9,roughness:.45,metalness:0,side:THREE.DoubleSide})); node[r.body].add(mesh);
+  LENS.push({r,th:LF.th,frames,n,e1,e2,a,c,mesh,j:J[r.joint]}); }
+const tmp=new THREE.Vector3();
+function lenses(){ for(const L of LENS){ const th=L.th, deg=L.j.q/D2R-30; let k=0; while(k<th.length-2&&th[k+1]<deg) k++; const u=Math.max(0,Math.min(1,(deg-th[k])/(th[k+1]-th[k])));
+  const A=L.frames[k], B=L.frames[k+1], pos=L.mesh.geometry.attributes.position;
+  for(let i=0;i<L.n;i++){ const X=A[2*i]+(B[2*i]-A[2*i])*u, Y=A[2*i+1]+(B[2*i+1]-A[2*i+1])*u;
+    for(const [h,z] of [[0,L.r.z0],[1,L.r.z1]]){ tmp.copy(L.c).addScaledVector(L.e1,X).addScaledVector(L.e2,Y).addScaledVector(L.a,z); pos.setXYZ(i+h*L.n,tmp.x,tmp.y,tmp.z); } }
+  // the outline changes shape with the cavity, so the caps are triangulated again each frame
+  const ct=[]; for(let i=0;i<L.n;i++){ const X=A[2*i]+(B[2*i]-A[2*i])*u, Y=A[2*i+1]+(B[2*i+1]-A[2*i+1])*u; ct.push(new THREE.Vector2(X,Y)); }
+  const idx=[]; for(const t of THREE.ShapeUtils.triangulateShape(ct,[])){ idx.push(t[0],t[2],t[1]); idx.push(L.n+t[0],L.n+t[1],L.n+t[2]); }
+  for(let i=0;i<L.n;i++){ const k=(i+1)%L.n; idx.push(i,k,L.n+i, k,L.n+k,L.n+i); } L.mesh.geometry.setIndex(idx);
+  pos.needsUpdate=true; L.mesh.geometry.computeVertexNormals();
+  const x=Math.log(Math.max(1,L.j.K/L.j.K0))/Math.log(5); L.mesh.material.color.copy(ramp(kst,x)); } }
+
+// ---------- skin, linear blend on the link frames ----------
+let skin=null, skinMode=2; const SKM=[{op:1,vis:true},{op:0.32,vis:true},{op:0,vis:false}];
+get('data/skin.json').then(S=>{ const P=new Float32Array(b64(S.pos)), N=new Float32Array(b64(S.nrm)), I=new Uint32Array(b64(S.idx)), BI=new Uint8Array(b64(S.bi)), BW=new Uint8Array(b64(S.bw));
+  const nb=S.bodies.map(b=>node[b]), rest=S.bodies.map(b=>new THREE.Vector3(...rig.bodies[b].pos));
+  const geo=new THREE.BufferGeometry(); geo.setAttribute('position',new THREE.BufferAttribute(P.slice(),3)); geo.setAttribute('normal',new THREE.BufferAttribute(N.slice(),3)); geo.setIndex(new THREE.BufferAttribute(I,1));
+  const mat=new THREE.MeshPhysicalMaterial({color:0xf4f2ee,roughness:.55,sheen:.4,sheenColor:new THREE.Color(0xffffff),transparent:true,opacity:1,depthWrite:true});
+  const mesh=new THREE.Mesh(geo,mat); mesh.renderOrder=2; scene.add(mesh);
+  let nail=null; if(S.nail){ const NP=new Float32Array(b64(S.nail.pos)), NB=new Uint8Array(b64(S.nail.b)); const ng=new THREE.BufferGeometry(); ng.setAttribute('position',new THREE.BufferAttribute(NP.slice(),3)); ng.setIndex(new THREE.BufferAttribute(new Uint32Array(b64(S.nail.idx)),1)); ng.computeVertexNormals();
+    const nm=new THREE.MeshPhysicalMaterial({color:0xf6eee8,roughness:.25,clearcoat:1,clearcoatRoughness:.15,transparent:true}); const nmesh=new THREE.Mesh(ng,nm); nmesh.renderOrder=3; scene.add(nmesh); nail={NP,NB,mesh:nmesh,mat:nm}; }
+  skin={P,N,BI,BW,nb,rest,mesh,mat,nail,n:P.length/3}; applySkin(); });
+const mats=[]; const v3=new THREE.Vector3(), n3=new THREE.Vector3(), acc=new THREE.Vector3(), accn=new THREE.Vector3();
+function updateSkin(){ if(!skin||!skin.mesh.visible) return; const {P,N,BI,BW,nb,rest,n}=skin;
+  for(let b=0;b<nb.length;b++){ mats[b]=nb[b].matrixWorld; }
+  const pos=skin.mesh.geometry.attributes.position.array, nor=skin.mesh.geometry.attributes.normal.array;
+  for(let i=0;i<n;i++){ acc.set(0,0,0); accn.set(0,0,0);
+    for(let k=0;k<4;k++){ const w=BW[4*i+k]; if(!w) continue; const b=BI[4*i+k], r=rest[b];
+      v3.set(P[3*i]-r.x,P[3*i+1]-r.y,P[3*i+2]-r.z).applyMatrix4(mats[b]); acc.addScaledVector(v3,w/255);
+      n3.set(N[3*i],N[3*i+1],N[3*i+2]).transformDirection(mats[b]); accn.addScaledVector(n3,w/255); }
+    pos[3*i]=acc.x; pos[3*i+1]=acc.y; pos[3*i+2]=acc.z; accn.normalize(); nor[3*i]=accn.x; nor[3*i+1]=accn.y; nor[3*i+2]=accn.z; }
+  skin.mesh.geometry.attributes.position.needsUpdate=true; skin.mesh.geometry.attributes.normal.needsUpdate=true; skin.mesh.geometry.computeBoundingSphere();
+  if(skin.nail){ const {NP,NB,mesh}=skin.nail, a=mesh.geometry.attributes.position.array; for(let i=0;i<NB.length;i++){ const b=NB[i], r=rest[b]; v3.set(NP[3*i]-r.x,NP[3*i+1]-r.y,NP[3*i+2]-r.z).applyMatrix4(mats[b]); a[3*i]=v3.x; a[3*i+1]=v3.y; a[3*i+2]=v3.z; }
+    mesh.geometry.attributes.position.needsUpdate=true; mesh.geometry.computeVertexNormals(); mesh.geometry.computeBoundingSphere(); } }
+const skinBtn=document.getElementById('skinBtn');
+function applySkin(){ if(!skin) return; const m=SKM[skinMode]; skin.mesh.visible=m.vis; if(skin.nail){ skin.nail.mesh.visible=m.vis; skin.nail.mat.opacity=Math.max(m.op,0.5); } skin.mat.opacity=m.op; skin.mat.depthWrite=m.op>0.9; skinBtn.setAttribute('aria-pressed',m.vis?'true':'false'); }
+skinBtn.onclick=()=>{ skinMode=(skinMode+1)%3; applySkin(); };
+
+// ---------- contact: each link is a capsule, digits push each other and the palm apart instead of passing through ----------
+const DIGIT=b=>['thumb','index','middle','ring','little'].find(d=>b.startsWith(d))||'palm';
+const CAPS=[], childOf={}; for(const [b,d] of Object.entries(rig.bodies)) if(d.parent) (childOf[d.parent]=childOf[d.parent]||[]).push(b);
+pose();
+for(const b of Object.keys(rig.bodies)){ if(b==='palm') continue;
+  const o=new THREE.Vector3().setFromMatrixPosition(node[b].matrixWorld), pts=[]; node[b].traverse(m=>{ if(m.isMesh&&bodyOf.get(m)===b&&!m.name.startsWith('ptfe')&&!m.name.includes('Lens')){ const p=m.geometry.attributes.position; for(let i=0;i<p.count;i+=7) pts.push(new THREE.Vector3().fromBufferAttribute(p,i).applyMatrix4(m.matrixWorld)); } });
+  const kid=(childOf[b]||[])[0]; let e;
+  if(kid) e=new THREE.Vector3().setFromMatrixPosition(node[kid].matrixWorld); else { e=o.clone(); let best=0; for(const p of pts){ const d=p.distanceTo(o); if(d>best){best=d; e.copy(p);} } }
+  const u=e.clone().sub(o), L=u.length(); u.normalize(); const rr=pts.map(p=>{ const w=p.clone().sub(o), t=Math.max(0,Math.min(L,w.dot(u))); return w.sub(u.clone().multiplyScalar(t)).length(); }).sort((a,b)=>a-b);
+  const r=rr[Math.floor(rr.length*0.6)]||0.004;
+  CAPS.push({b,d:DIGIT(b),a0:node[b].worldToLocal(o.clone()),a1:node[b].worldToLocal(e.clone()),r,A:new THREE.Vector3(),B:new THREE.Vector3()}); }
+// palm surface as spheres, so fingertips and the thumb stop on it
+const PALM=[]; node.palm.traverse(m=>{ if(m.isMesh&&!m.name.startsWith('ptfe')){ const p=m.geometry.attributes.position; for(let i=0;i<p.count;i+=Math.max(1,Math.floor(p.count/260))) PALM.push(node.palm.worldToLocal(new THREE.Vector3().fromBufferAttribute(p,i).applyMatrix4(m.matrixWorld))); } });
+function segSeg(p1,q1,p2,q2){ const d1=q1.clone().sub(p1), d2=q2.clone().sub(p2), r=p1.clone().sub(p2), a=d1.dot(d1), e=d2.dot(d2), f=d2.dot(r); let s,t;
+  const c=d1.dot(r), b=d1.dot(d2), den=a*e-b*b; s=den>1e-12?Math.max(0,Math.min(1,(b*f-c*e)/den)):0; t=(b*s+f)/e; if(t<0){t=0; s=Math.max(0,Math.min(1,-c/a));} else if(t>1){t=1; s=Math.max(0,Math.min(1,(b-c)/a));}
+  return [p1.clone().addScaledVector(d1,s), p2.clone().addScaledVector(d2,t)]; }
+const PAIRS=[]; for(let i=0;i<CAPS.length;i++) for(let k=i+1;k<CAPS.length;k++) if(CAPS[i].d!==CAPS[k].d) PAIRS.push([CAPS[i],CAPS[k]]);
+function capsWorld(){ for(const c of CAPS){ c.A.copy(c.a0).applyMatrix4(node[c.b].matrixWorld); c.B.copy(c.a1).applyMatrix4(node[c.b].matrixWorld); } }
+// at rest the links already sit close, so each pair only resists getting closer than it is in the straight hand, or the radii, whichever is less
+capsWorld(); for(const pr of PAIRS){ const [x,y]=segSeg(pr[0].A,pr[0].B,pr[1].A,pr[1].B); pr.lim=Math.min(pr[0].r+pr[1].r,x.distanceTo(y))*0.9; }
+const TIPS=CAPS.filter(c=>!childOf[c.b]||c.b.startsWith('thumb'));
+for(const c of TIPS){ c.plim=Infinity; for(const p of PALM){ const w=p.clone().applyMatrix4(node.palm.matrixWorld); const t=c.B.clone().sub(c.A), s=Math.max(0,Math.min(1,w.clone().sub(c.A).dot(t)/t.lengthSq())); c.plim=Math.min(c.plim,w.distanceTo(c.A.clone().addScaledVector(t,s))); } c.plim=Math.min(c.r+0.0015,c.plim*0.97); }
+const KC=3000; // N per m of overlap
+function pushBody(b,P,F){ for(const x of chain(b)){ const c=new THREE.Vector3().setFromMatrixPosition(node[x].matrixWorld); const tq=P.clone().sub(c).cross(F).multiplyScalar(1000);
+  for(const jj of rig.bodies[x].joints){ const ax=J[jj.name].axis.clone().applyQuaternion(node[rig.bodies[x].parent].getWorldQuaternion(new THREE.Quaternion())); J[jj.name].ext+=tq.dot(ax); } } }
+function contacts(){ capsWorld();
+  for(const pr of PAIRS){ const [x,y]=segSeg(pr[0].A,pr[0].B,pr[1].A,pr[1].B), d=x.distanceTo(y); if(d>=pr.lim) continue;
+    const n=(d>1e-6?x.clone().sub(y).divideScalar(d):new THREE.Vector3(0,0,1)), F=n.multiplyScalar(KC*(pr.lim-d)); pushBody(pr[0].b,x,F); pushBody(pr[1].b,y,F.clone().negate()); }
+  const PW=PALM.map(p=>p.clone().applyMatrix4(node.palm.matrixWorld));
+  for(const c of TIPS){ const t=c.B.clone().sub(c.A), tl=t.lengthSq(); for(const w of PW){ const s=Math.max(0,Math.min(1,w.clone().sub(c.A).dot(t)/tl)), x=c.A.clone().addScaledVector(t,s), d=x.distanceTo(w); if(d>=c.plim) continue;
+    pushBody(c.b,x,x.clone().sub(w).divideScalar(Math.max(d,1e-6)).multiplyScalar(KC*(c.plim-d))); } } }
+
+// ---------- push a finger ----------
+const ray=new THREE.Raycaster(), ptr=new THREE.Vector2(); let grab=null;
+function ndc(e){ const r=renderer.domElement.getBoundingClientRect(); ptr.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1); }
+renderer.domElement.addEventListener('pointerdown',e=>{ ndc(e); ray.setFromCamera(ptr,cam); const hit=ray.intersectObjects(root.children,true).find(h=>h.object.visible&&bodyOf.has(h.object)&&bodyOf.get(h.object)!=='palm');
+  if(!hit) return; orbit.enabled=false; if(mode!=='fiddle') setMode('fiddle'); const b=bodyOf.get(hit.object); grab={b,local:node[b].worldToLocal(hit.point.clone()),plane:new THREE.Plane().setFromNormalAndCoplanarPoint(cam.getWorldDirection(new THREE.Vector3()),hit.point),target:hit.point.clone()}; renderer.domElement.setPointerCapture(e.pointerId); });
+renderer.domElement.addEventListener('pointermove',e=>{ if(!grab) return; ndc(e); ray.setFromCamera(ptr,cam); ray.ray.intersectPlane(grab.plane,grab.target); });
+const release=()=>{ grab=null; orbit.enabled=true; }; renderer.domElement.addEventListener('pointerup',release); renderer.domElement.addEventListener('pointercancel',release);
+const chain=b=>{ const out=[]; let x=b; while(x&&rig.bodies[x].joints.length){ out.push(x); x=rig.bodies[x].parent; } return out; };
+function external(){ for(const j of JN) j.ext=0; if(grab){ const P=node[grab.b].localToWorld(grab.local.clone()); const F=grab.target.clone().sub(P).multiplyScalar(400); if(F.length()>6) F.setLength(6); pushBody(grab.b,P,F); } contacts(); }
+
+// ---------- tendon gauges ----------
+const PMAX=30, PMIN=-30, DIG=['thumb','index','middle','ring','little'];
+const LAB={Flexor:'F',Extensor:'E',Mcp0:'0',Mcp1:'1',Mcp2:'2',Mcp3:'3',ThruFlexor:'F',ThruExtensor:'E',CmcFlexor:'cF',CmcExtensor:'cE',CmcAbd:'Ab',CmcAdd:'Ad'};
+const bank=document.getElementById('bank'), bars={};
+for(const d of DIG){ const grp=document.createElement('div'); grp.className='dg'; grp.innerHTML=`<b>${d[0].toUpperCase()}</b>`; bank.appendChild(grp);
+  for(const t of TEN.filter(t=>t.name.startsWith(d))){ const suf=t.name.slice(d.length), w=document.createElement('div'); w.className='bar';
+    const ext=t.side===1; w.innerHTML=`<input class="v${ext?' x':''}" type="range" min="${PMIN}" max="${PMAX}" step="0.1" value="${pre(t).toFixed(1)}" aria-label="${d} ${suf} tendon position, mm from just taut at rest, tension never below pretension"><span>${LAB[suf]||suf}</span>`;
+    const inp=w.querySelector('input'); inp.oninput=()=>{ if(mode!=='fiddle') setMode('fiddle'); t.p=+inp.value; t.pc=t.p; }; bars[t.name]=inp; grp.appendChild(w); } }
+const side=document.createElement('div'); side.className='side';
+side.innerHTML=`<label>pretension<input id="tf" type="range" min="0.5" max="8" step="0.1" value="${TF}"></label><div class="grad" title="tendon tension"></div><div class="gradk" title="joint stiffness"></div>`;
+bank.appendChild(side);
+document.getElementById('tf').oninput=e=>{ const before=TEN.map(pre); TF=+e.target.value; anchor(); TEN.forEach((t,i)=>{ t.p+=pre(t)-before[i]; t.pc=t.p; bars[t.name].value=t.p; }); };
+// the gauge position that holds the tendon at pretension in the present pose: a pushed finger drags its gauges with it
+const follow=t=>{ let L=0; for(const a of t.X) L+=g(a,a.j.q); return elemInv(TF,t.side)-t.e0+L; };   // depends on the pretension through elemInv
+
+// ---------- three ways to drive the hand ----------
+let mode='fiddle', poseName='initial';
+const modeBtns=[...document.querySelectorAll('#modes [data-m]')], poseBox=document.getElementById('poses'), camBox=document.getElementById('cam');
+function setMode(m){ mode=m; modeBtns.forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===m?'true':'false')); poseBox.hidden=m!=='poses'; camBox.hidden=m!=='camera'; if(m!=='camera') stopCam(); for(const t of TEN) t.pc=t.p; }
+modeBtns.forEach(b=>b.onclick=()=>setMode(b.dataset.m));
+const FINS=['index','middle','ring','little'];
+// joint targets, rad: [MCP, PIP, DIP, abd] per finger, thumb [CMC flex, CMC abd, MCP, IP]
+const curl=(m,p,d,a=0)=>[m,p,d,a];
+const POSES={
+  initial:null,
+  open:{f:curl(0,0,0),thumb:[0,0.35,0,0]},
+  spread:{f:{index:curl(0,0,0,0.25),middle:curl(0,0,0,0.05),ring:curl(0,0,0,-0.15),little:curl(0,0,0,-0.28)},thumb:[0,0.6,0,0]},
+  fist:{f:curl(1.45,1.57,1.1),thumb:[0.5,-0.1,0.6,0.5]},
+  hook:{f:curl(0,1.5,1.2),thumb:[0,0.3,0,0]},
+  pinch:{f:{index:curl(0.99,0.86,0.64),middle:curl(1.3,1.5,1.0),ring:curl(1.3,1.5,1.0),little:curl(1.3,1.5,1.0)},thumb:[0.31,-0.5,0.31,0.11]},
+  tripod:{f:{index:curl(0.95,0.85,0.6),middle:curl(1.0,0.85,0.6),ring:curl(1.3,1.5,1.0),little:curl(1.3,1.5,1.0)},thumb:[0.4,-0.55,0.35,0.15]},
+  key:{f:curl(1.2,1.5,0.9),thumb:[0.1,-0.1,0.3,0.25]},
+  point:{f:{index:curl(0,0,0),middle:curl(1.45,1.57,1.1),ring:curl(1.45,1.57,1.1),little:curl(1.45,1.57,1.1)},thumb:[0.6,-0.3,0.8,0.9]},
+  peace:{f:{index:curl(0,0,0,0.25),middle:curl(0,0,0,-0.1),ring:curl(1.45,1.57,1.1),little:curl(1.45,1.57,1.1)},thumb:[0.6,-0.3,0.8,0.9]},
+  rock:{f:{index:curl(0,0,0),middle:curl(1.45,1.57,1.1),ring:curl(1.45,1.57,1.1),little:curl(0,0,0,-0.2)},thumb:[0.5,-0.3,0.7,0.6]},
+  thumbsup:{f:curl(1.45,1.57,1.1),thumb:[0,0.4,0,0]},
+  cylinder:{f:curl(0.8,0.95,0.6),thumb:[0.45,-0.25,0.45,0.35]},
+  sphere:{f:{index:curl(0.6,0.7,0.45,0.18),middle:curl(0.6,0.7,0.45,0.03),ring:curl(0.6,0.7,0.45,-0.1),little:curl(0.6,0.7,0.45,-0.22)},thumb:[0.35,-0.4,0.3,0.25]}};
+const PL={initial:'Initial',open:'Open',spread:'Spread',fist:'Fist',hook:'Hook',pinch:'Pinch',tripod:'Tripod',key:'Key',point:'Point',peace:'Peace',rock:'Rock',thumbsup:'Thumb up',cylinder:'Cylinder',sphere:'Sphere'};
+for(const [k,v] of Object.entries(PL)){ const b=document.createElement('button'); b.type='button'; b.textContent=v; b.dataset.p=k; b.onclick=()=>{ poseName=k; [...poseBox.children].forEach(x=>x.setAttribute('aria-pressed',x===b?'true':'false')); if(k==='initial'){ for(const t of TEN){ t.p=pre(t); t.pc=t.p; } for(const j of JN){ j.q=j.qn; } } else for(const t of TEN) t.pc=t.p; }; poseBox.appendChild(b); }
+function setTargets(){ for(const j of JN) j.qt=j.qn;
+  if(mode==='poses'&&POSES[poseName]){ const P=POSES[poseName]; for(const f of FINS){ const c=Array.isArray(P.f)?P.f:P.f[f]; J[f+'P1_flex'].qt=c[0]; J[f+'P2_flex'].qt=c[1]; J[f+'P3_flex'].qt=c[2]; J[f+'P1_abd'].qt=c[3]; }
+    [J.thumbM1_flex.qt,J.thumbM1_abd.qt,J.thumbP1_flex.qt,J.thumbP2_flex.qt]=P.thumb; }
+  if(mode==='camera') for(const [n,v] of Object.entries(trk)) if(J[n]) J[n].qt=v;
+  for(const j of JN) j.qt=Math.max(j.lim[0],Math.min(j.lim[1],j.qt)); }
+function drive(dt){ // tendon positions integrate so each joint's tendon torque moves it toward its target
+  for(const t of TEN){ let u=0; for(const a of t.X){ const j=a.j, err=j.qt-j.q; u+=Math.sign(dg(a,j.q))*Math.abs(a.arm)/RREF*err; } t.pc=Math.max(PMIN,Math.min(PMAX,t.pc+dt*40*u)); t.p=t.pc; } }
+
+// ---------- MediaPipe hand tracking from the camera, open loop to joint targets ----------
+const trk={}; let hands=null, vid=null, camOn=false, stream=null;
+const camc=document.getElementById('camc'), cx=camc.getContext('2d'), camSt=document.getElementById('camSt');
+const MPF={'hands_solution_packed_assets_loader.js':'mp/hands_solution_packed_assets_loader.js','hands_solution_simd_wasm_bin.js':'mp/hands_solution_simd_wasm_bin.js','hands_solution_simd_wasm_bin.wasm':'mp/hands_solution_simd_wasm_bin.wasm','hands_solution_wasm_bin.js':'mp/hands_solution_simd_wasm_bin.js','hands_solution_wasm_bin.wasm':'mp/hands_solution_simd_wasm_bin.wasm','hands_solution_packed_assets.data':'mp/hands_assets.data.wasm','hands.binarypb':'mp/hands_graph.pb.wasm','hand_landmark_full.tflite':'mp/hand_landmark_full.tflite.wasm'};
+async function loadMP(){ if(hands) return hands; camSt.textContent='loading tracker';
+  await new Promise((res,rej)=>{ const s=document.createElement('script'); s.src='mp/hands.js'; s.onload=res; s.onerror=()=>rej(new Error('hands.js')); document.head.appendChild(s); });
+  hands=new window.Hands({locateFile:f=>MPF[f]||('mp/'+f)}); hands.setOptions({maxNumHands:1,modelComplexity:1,minDetectionConfidence:0.5,minTrackingConfidence:0.5}); hands.onResults(onResults); await hands.initialize(); camSt.textContent=''; return hands; }
+const sub=(a,b)=>[a.x-b.x,a.y-b.y,a.z-b.z], dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2], nrm=a=>Math.hypot(...a), crs=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+const ang=(u,v)=>Math.acos(Math.max(-1,Math.min(1,dot(u,v)/(nrm(u)*nrm(v)+1e-9))));
+const ema=(k,v,a=0.35)=>{ trk[k]=trk[k]===undefined?v:trk[k]+(v-trk[k])*a; };
+function onResults(r){ cx.save(); cx.clearRect(0,0,camc.width,camc.height); cx.translate(camc.width,0); cx.scale(-1,1); if(r.image) cx.drawImage(r.image,0,0,camc.width,camc.height);
+  const L=r.multiHandWorldLandmarks&&r.multiHandWorldLandmarks[0], P=r.multiHandLandmarks&&r.multiHandLandmarks[0];
+  if(P){ cx.fillStyle='#ffd34d'; for(const p of P){ cx.beginPath(); cx.arc(p.x*camc.width,p.y*camc.height,2.5,0,7); cx.fill(); } }
+  cx.restore(); camSt.textContent=L?'':'show one hand'; if(!L) return;
+  const wr=L[0], pn=crs(sub(L[5],wr),sub(L[17],wr)), mid=sub(L[9],wr);
+  [['index',5],['middle',9],['ring',13],['little',17]].forEach(([f,i])=>{ const m=L[i],p=L[i+1],d=L[i+2],t=L[i+3];
+    ema(f+'P1_flex',Math.min(1.5,ang(sub(m,wr),sub(p,m))*1.15)); ema(f+'P2_flex',Math.min(1.57,ang(sub(p,m),sub(d,p)))); ema(f+'P3_flex',Math.min(1.3,ang(sub(d,p),sub(t,d))));
+    const pd=sub(p,m), off=dot(pd,pn)/(nrm(pn)||1); const inpl=pd.map((x,k)=>x-off*pn[k]/(nrm(pn)||1)); const sgn=Math.sign(dot(crs(mid,inpl),pn))||1;
+    const spread={index:0.12,middle:0,ring:-0.1,little:-0.22}[f]; ema(f+'P1_abd',Math.max(-0.3,Math.min(0.3,(sgn*ang(mid,inpl)-spread)*0.8))); });
+  const tm=sub(L[2],L[1]), el=Math.asin(Math.max(-1,Math.min(1,dot(tm,pn)/(nrm(tm)*nrm(pn)+1e-9))));
+  ema('thumbM1_abd',Math.max(-0.6,Math.min(0.7,0.35-Math.abs(el)*1.8))); ema('thumbM1_flex',Math.max(0,Math.min(0.9,1.1-ang(tm,sub(L[5],wr))*1.5)));
+  ema('thumbP1_flex',Math.min(1.2,ang(tm,sub(L[3],L[2]))*1.2)); ema('thumbP2_flex',Math.min(1.4,ang(sub(L[3],L[2]),sub(L[4],L[3]))*1.2)); }
+async function pump(){ if(!camOn||!vid) return; if(vid.readyState>=2){ try{ await hands.send({image:vid}); }catch(e){ camSt.textContent='tracking stopped'; camOn=false; return; } } requestAnimationFrame(pump); }
+function stopCam(){ camOn=false; if(stream){ stream.getTracks().forEach(t=>t.stop()); stream=null; } if(vid) vid.pause(); }
+document.getElementById('camGo').onclick=async()=>{ stopCam();
+  try{ stream=await navigator.mediaDevices.getUserMedia({video:{width:640,height:480,facingMode:'user'}}); }catch(e){ camSt.textContent='The camera is blocked in this viewer. It works when the page runs on the site.'; return; }
+  try{ await loadMP(); }catch(e){ camSt.textContent='The hand tracker could not load here.'; return; }
+  vid=vid||Object.assign(document.createElement('video'),{muted:true,playsInline:true}); vid.srcObject=stream; await vid.play(); camOn=true; pump(); };
+
+// ---------- loop ----------
+let last=performance.now(), frame=0;
+function loop(now){ const dt=Math.min(0.05,(now-last)/1000); last=now;
+  const driven=mode==='camera'||(mode==='poses'&&POSES[poseName]); if(driven) setTargets();
+  external(); const n=10; for(let i=0;i<n;i++){ if(driven) drive(dt/n); else if(mode==='poses') for(const t of TEN) t.p=pre(t); step(dt/n); }
+  if(mode==='fiddle'&&grab) for(const t of TEN){ t.p=Math.max(PMIN,Math.min(PMAX,follow(t))); t.pc=t.p; }
+  if(mode!=='fiddle'||grab) for(const t of TEN) bars[t.name].value=t.p;
+  pose(); if(frame++%2===0) drawTendons(); lenses(); updateSkin(); orbit.update(); renderer.render(scene,cam); requestAnimationFrame(loop); }
+for(let i=0;i<200;i++) step(0.01); pose(); drawTendons(); lenses(); msg.hidden=true; document.querySelectorAll('#modes button,#poses button').forEach(b=>b.addEventListener('click',()=>{})); window.__ready=1;
+window.__dbg={J,TEN,setMode,trk,cam,orbit,CAPS,PAIRS,POSES,pick:k=>poseBox.querySelector(`[data-p=${k}]`).click()}; requestAnimationFrame(loop);
+}catch(err){ msg.textContent='The model could not load. '+err.message; console.error(err); }
+</script>
+
+</html>
