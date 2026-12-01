@@ -6,7 +6,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Instrument+Sans:wdth,wght@75..100,400..700&display=swap" rel="stylesheet">
 <style>
-/* a lab bench rig: the hand full screen, a gauge per tendon docked at the bottom, three control modes top right.
+/* a lab bench rig: the hand full screen, the pretension bar docked at the bottom, three control modes top right.
    paper or graphite stage, grey skeleton, FEBio lenses blue to red with joint stiffness, tendons gold to red with tension */
 :root{--bg:#0D0C0A;--panel:rgba(27,24,21,.86);--ink:#F4F1E9;--muted:rgba(244,241,233,.55);--rule:rgba(255,255,255,.14);--acc:#FFD100;--hot:#ff7a55;color-scheme:dark}
 html.light{--bg:#F2F1EB;--panel:rgba(255,255,255,.88);--ink:#0B0B09;--muted:rgba(11,11,9,.55);--rule:rgba(0,0,0,.16);--acc:#2774AE;--hot:#b8381f;color-scheme:light}
@@ -20,18 +20,15 @@ body{margin:0;background:var(--bg);color:var(--ink);font:500 11px/1.2 'Instrumen
 .top p{color:var(--muted);font-size:12px;max-width:34ch;line-height:1.35}
 #stage{position:fixed;inset:0}#stage canvas{display:block;width:100%;height:100%;touch-action:none}
 #msg{position:fixed;inset:0;display:grid;place-items:center;color:var(--muted);font-size:13px;pointer-events:none}
-.bank{position:fixed;left:max(12px,env(safe-area-inset-left,0px));right:max(12px,env(safe-area-inset-right,0px));bottom:calc(12px + env(safe-area-inset-bottom,0px));margin:0 auto;width:max-content;max-width:calc(100% - 24px);background:var(--panel);border:1px solid var(--rule);backdrop-filter:blur(8px);padding:10px 12px 8px;display:flex;gap:14px;align-items:flex-end;overflow-x:auto}
-.dg{display:grid;grid-auto-flow:column;gap:3px;justify-items:center;align-items:end;position:relative;padding-top:14px}
-.dg>b{position:absolute;top:0;left:0;font-weight:600;color:var(--muted);letter-spacing:.04em}
-.bar{display:grid;justify-items:center;gap:3px}
-.bar span{color:var(--muted);font-size:9px}
-.v{writing-mode:vertical-lr;direction:rtl;width:16px;height:clamp(84px,19vh,150px);margin:0;cursor:pointer;accent-color:var(--acc)}
-.v.x{accent-color:var(--hot)}
-.side{display:grid;gap:6px;padding-left:12px;border-left:1px solid var(--rule);align-self:stretch;align-content:end}
-.side label{display:grid;gap:3px;color:var(--muted)}
-.side input{width:96px;accent-color:var(--acc)}
-.grad{height:6px;background:linear-gradient(90deg,#e6cf8f,#d9a23a,#d2521f,#a8160f)}
-.gradk{height:6px;background:linear-gradient(90deg,#6aa9e8,#3c63c9,#8a3bb5,#d23a2a)}
+.bank{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom,0px));width:min(360px,calc(100% - 32px));background:var(--panel);border:1px solid var(--rule);backdrop-filter:blur(8px);padding:10px 14px 12px}
+.side{display:grid;gap:8px}
+.side label{display:flex;justify-content:space-between;align-items:baseline;color:var(--muted);font-size:12px}
+.side output{color:var(--ink);font-variant-numeric:tabular-nums}
+.side input{width:100%;margin:0;accent-color:var(--acc)}
+.key{display:grid;grid-template-columns:72px 1fr;gap:8px;align-items:center;color:var(--muted);font-size:10px}
+.grad,.gradk{display:block;height:6px}
+.grad{background:linear-gradient(90deg,#e6cf8f,#d9a23a,#d2521f,#a8160f)}
+.gradk{background:linear-gradient(90deg,#6aa9e8,#3c63c9,#8a3bb5,#d23a2a)}
 .modes{position:fixed;right:max(12px,env(safe-area-inset-right,0px));top:calc(12px + env(safe-area-inset-top,0px));display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px;max-width:calc(100% - 24px)}
 .modes button{width:42px;height:42px;display:grid;place-items:center;background:var(--panel);border:1px solid var(--rule);color:var(--ink);cursor:pointer;padding:0}
 .modes button:hover,.modes button[aria-pressed=true]{border-color:var(--acc);color:var(--acc)}
@@ -45,16 +42,14 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-of
 .poses button{font:inherit;padding:6px 10px;border:1px solid transparent;background:transparent;color:var(--ink);cursor:pointer;text-align:left}
 .poses button:hover,.poses button[aria-pressed=true]{border-color:var(--acc);color:var(--acc)}
 #camSt{color:var(--muted);line-height:1.35}
-@media(max-width:640px){.v{height:clamp(70px,14vh,110px);width:14px}.side input{width:72px}.bank{justify-content:flex-start;width:auto}.dg,.side{flex:none}.bar{min-width:18px}.top h1{font-size:24px}.top p{display:none}}
+@media(max-width:640px){.top h1{font-size:24px}.top p{display:none}}
 </style>
 <div id="stage"></div><div id="msg">Loading the hand</div>
-<header class="top"><a href="../#research">&larr; Dave Kim</a><h1>RTJ hand lab</h1><p>Gauges are tendon positions. Push a finger, pick a grasp, or drive it with your own hand.</p></header>
+<header class="top"><a href="../#research">&larr; Dave Kim</a><h1>RTJ hand lab</h1><p>Push a finger, pick a grasp, or drive it with your own hand. Set the pretension below.</p></header>
 <div class="modes" id="modes">
-  <button data-m="fiddle" title="Fiddle" aria-label="Fiddle, move gauges or push fingers" aria-pressed="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 4v16M12 4v16M18 4v16"/><rect x="4" y="13" width="4" height="3" fill="currentColor"/><rect x="10" y="7" width="4" height="3" fill="currentColor"/><rect x="16" y="15" width="4" height="3" fill="currentColor"/></svg></button>
+  <button data-m="fiddle" title="Fiddle" aria-label="Fiddle, push the fingers" aria-pressed="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21v-6l-3-4 1.5-1.5L9 12V4.5a1.5 1.5 0 0 1 3 0V11V3.5a1.5 1.5 0 0 1 3 0V11V5a1.5 1.5 0 0 1 3 0v9c0 4-2 7-6 7z"/></svg></button>
   <button data-m="poses" title="Poses" aria-label="Fixed poses"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><rect x="14" y="14" width="6" height="6" rx="1"/></svg></button>
   <button data-m="camera" title="Camera" aria-label="Camera hand tracking"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="3" y="6" width="13" height="12" rx="2"/><path d="M16 10l5-3v10l-5-3z"/></svg></button>
-<span class="sep"></span>
-  <button id="skinBtn" title="Skin" aria-label="Skin, solid, ghost or off"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M8 21v-6l-3-4 1.5-1.5L9 12V4.5a1.5 1.5 0 0 1 3 0V11V3.5a1.5 1.5 0 0 1 3 0V11V5a1.5 1.5 0 0 1 3 0v9c0 4-2 7-6 7z"/></svg></button>
 </div>
 <div class="poses" id="poses" hidden></div>
 <div id="cam" hidden>
@@ -117,7 +112,7 @@ const TEN=Object.keys(rig.tendons).map(n=>{ const X=Object.entries(arms[n]||{}).
   return {name:n,X,side,p:0,pc:0,T:0,e0:0}; });
 const g=(a,q)=>a.j.abd?a.arm*q:a.sgn*a.s*shape(q,a.side), dg=(a,q)=>a.j.abd?a.arm:a.sgn*a.s*dshape(q,a.side);
 let TF=2; // pretension floor, N
-// gauge 0 is the tendon just taut (no tension) in the rest pose, so a higher pretension sits higher on the gauge for the same pose
+// position 0 is the tendon just taut (no tension) in the rest pose, so a higher pretension pulls each tendon further for the same pose
 const E0=[elemInv(0.05,0),elemInv(0.05,1)], pre=t=>elemInv(TF,t.side)-E0[t.side];
 function anchor(){ for(const j of JN) j.K0=j.kj; for(const t of TEN){ let L=0; for(const a of t.X) L+=g(a,a.j.qn); const e=elemInv(TF,t.side); t.e0=E0[t.side]+L; const k=elemK(e,t.side); for(const a of t.X){ const d=dg(a,a.j.qn); a.j.K0+=d*d*k; } } }  // K0, the stiffness at pretension in the rest pose, is the blue end of the lens colour
 anchor(); for(const t of TEN){ t.p=pre(t); t.pc=t.p; }
@@ -166,32 +161,6 @@ function lenses(){ for(const L of LENS){ const th=L.th, deg=L.j.q/D2R-30; let k=
   pos.needsUpdate=true; L.mesh.geometry.computeVertexNormals();
   const x=Math.log(Math.max(1,L.j.K/L.j.K0))/Math.log(5); L.mesh.material.color.copy(ramp(kst,x)); } }
 
-// ---------- skin, linear blend on the link frames ----------
-let skin=null, skinMode=2; const SKM=[{op:1,vis:true},{op:0.32,vis:true},{op:0,vis:false}];
-get('data/skin.json').then(S=>{ const P=new Float32Array(b64(S.pos)), N=new Float32Array(b64(S.nrm)), I=new Uint32Array(b64(S.idx)), BI=new Uint8Array(b64(S.bi)), BW=new Uint8Array(b64(S.bw));
-  const nb=S.bodies.map(b=>node[b]), rest=S.bodies.map(b=>new THREE.Vector3(...rig.bodies[b].pos));
-  const geo=new THREE.BufferGeometry(); geo.setAttribute('position',new THREE.BufferAttribute(P.slice(),3)); geo.setAttribute('normal',new THREE.BufferAttribute(N.slice(),3)); geo.setIndex(new THREE.BufferAttribute(I,1));
-  const mat=new THREE.MeshPhysicalMaterial({color:0xf4f2ee,roughness:.55,sheen:.4,sheenColor:new THREE.Color(0xffffff),transparent:true,opacity:1,depthWrite:true});
-  const mesh=new THREE.Mesh(geo,mat); mesh.renderOrder=2; scene.add(mesh);
-  let nail=null; if(S.nail){ const NP=new Float32Array(b64(S.nail.pos)), NB=new Uint8Array(b64(S.nail.b)); const ng=new THREE.BufferGeometry(); ng.setAttribute('position',new THREE.BufferAttribute(NP.slice(),3)); ng.setIndex(new THREE.BufferAttribute(new Uint32Array(b64(S.nail.idx)),1)); ng.computeVertexNormals();
-    const nm=new THREE.MeshPhysicalMaterial({color:0xf6eee8,roughness:.25,clearcoat:1,clearcoatRoughness:.15,transparent:true}); const nmesh=new THREE.Mesh(ng,nm); nmesh.renderOrder=3; scene.add(nmesh); nail={NP,NB,mesh:nmesh,mat:nm}; }
-  skin={P,N,BI,BW,nb,rest,mesh,mat,nail,n:P.length/3}; applySkin(); });
-const mats=[]; const v3=new THREE.Vector3(), n3=new THREE.Vector3(), acc=new THREE.Vector3(), accn=new THREE.Vector3();
-function updateSkin(){ if(!skin||!skin.mesh.visible) return; const {P,N,BI,BW,nb,rest,n}=skin;
-  for(let b=0;b<nb.length;b++){ mats[b]=nb[b].matrixWorld; }
-  const pos=skin.mesh.geometry.attributes.position.array, nor=skin.mesh.geometry.attributes.normal.array;
-  for(let i=0;i<n;i++){ acc.set(0,0,0); accn.set(0,0,0);
-    for(let k=0;k<4;k++){ const w=BW[4*i+k]; if(!w) continue; const b=BI[4*i+k], r=rest[b];
-      v3.set(P[3*i]-r.x,P[3*i+1]-r.y,P[3*i+2]-r.z).applyMatrix4(mats[b]); acc.addScaledVector(v3,w/255);
-      n3.set(N[3*i],N[3*i+1],N[3*i+2]).transformDirection(mats[b]); accn.addScaledVector(n3,w/255); }
-    pos[3*i]=acc.x; pos[3*i+1]=acc.y; pos[3*i+2]=acc.z; accn.normalize(); nor[3*i]=accn.x; nor[3*i+1]=accn.y; nor[3*i+2]=accn.z; }
-  skin.mesh.geometry.attributes.position.needsUpdate=true; skin.mesh.geometry.attributes.normal.needsUpdate=true; skin.mesh.geometry.computeBoundingSphere();
-  if(skin.nail){ const {NP,NB,mesh}=skin.nail, a=mesh.geometry.attributes.position.array; for(let i=0;i<NB.length;i++){ const b=NB[i], r=rest[b]; v3.set(NP[3*i]-r.x,NP[3*i+1]-r.y,NP[3*i+2]-r.z).applyMatrix4(mats[b]); a[3*i]=v3.x; a[3*i+1]=v3.y; a[3*i+2]=v3.z; }
-    mesh.geometry.attributes.position.needsUpdate=true; mesh.geometry.computeVertexNormals(); mesh.geometry.computeBoundingSphere(); } }
-const skinBtn=document.getElementById('skinBtn');
-function applySkin(){ if(!skin) return; const m=SKM[skinMode]; skin.mesh.visible=m.vis; if(skin.nail){ skin.nail.mesh.visible=m.vis; skin.nail.mat.opacity=Math.max(m.op,0.5); } skin.mat.opacity=m.op; skin.mat.depthWrite=m.op>0.9; skinBtn.setAttribute('aria-pressed',m.vis?'true':'false'); }
-skinBtn.onclick=()=>{ skinMode=(skinMode+1)%3; applySkin(); };
-
 // ---------- contact: each link is a capsule, digits push each other and the palm apart instead of passing through ----------
 const DIGIT=b=>['thumb','index','middle','ring','little'].find(d=>b.startsWith(d))||'palm';
 const CAPS=[], childOf={}; for(const [b,d] of Object.entries(rig.bodies)) if(d.parent) (childOf[d.parent]=childOf[d.parent]||[]).push(b);
@@ -234,19 +203,15 @@ const release=()=>{ grab=null; orbit.enabled=true; }; renderer.domElement.addEve
 const chain=b=>{ const out=[]; let x=b; while(x&&rig.bodies[x].joints.length){ out.push(x); x=rig.bodies[x].parent; } return out; };
 function external(){ for(const j of JN) j.ext=0; if(grab){ const P=node[grab.b].localToWorld(grab.local.clone()); const F=grab.target.clone().sub(P).multiplyScalar(400); if(F.length()>6) F.setLength(6); pushBody(grab.b,P,F); } contacts(); }
 
-// ---------- tendon gauges ----------
+// ---------- tendon positions and pretension ----------
 const PMAX=30, PMIN=-30, DIG=['thumb','index','middle','ring','little'];
 const LAB={Flexor:'F',Extensor:'E',Mcp0:'0',Mcp1:'1',Mcp2:'2',Mcp3:'3',ThruFlexor:'F',ThruExtensor:'E',CmcFlexor:'cF',CmcExtensor:'cE',CmcAbd:'Ab',CmcAdd:'Ad'};
-const bank=document.getElementById('bank'), bars={};
-for(const d of DIG){ const grp=document.createElement('div'); grp.className='dg'; grp.innerHTML=`<b>${d[0].toUpperCase()}</b>`; bank.appendChild(grp);
-  for(const t of TEN.filter(t=>t.name.startsWith(d))){ const suf=t.name.slice(d.length), w=document.createElement('div'); w.className='bar';
-    const ext=t.side===1; w.innerHTML=`<input class="v${ext?' x':''}" type="range" min="${PMIN}" max="${PMAX}" step="0.1" value="${pre(t).toFixed(1)}" aria-label="${d} ${suf} tendon position, mm from just taut at rest, tension never below pretension"><span>${LAB[suf]||suf}</span>`;
-    const inp=w.querySelector('input'); inp.oninput=()=>{ if(mode!=='fiddle') setMode('fiddle'); t.p=+inp.value; t.pc=t.p; }; bars[t.name]=inp; grp.appendChild(w); } }
+const bank=document.getElementById('bank'), bars={}; for(const t of TEN) bars[t.name]={value:t.p};   // tendon positions run internally, no gauges on screen
 const side=document.createElement('div'); side.className='side';
-side.innerHTML=`<label>pretension<input id="tf" type="range" min="0.5" max="8" step="0.1" value="${TF}"></label><div class="grad" title="tendon tension"></div><div class="gradk" title="joint stiffness"></div>`;
+side.innerHTML=`<label for="tf"><span>Pretension</span><output id="tfo">${TF.toFixed(1)} N</output></label><input id="tf" type="range" min="0.5" max="8" step="0.1" value="${TF}" aria-label="tendon pretension, N"><div class="key"><i class="grad"></i><span>tendon tension</span></div><div class="key"><i class="gradk"></i><span>joint stiffness</span></div>`;
 bank.appendChild(side);
-document.getElementById('tf').oninput=e=>{ const before=TEN.map(pre); TF=+e.target.value; anchor(); TEN.forEach((t,i)=>{ t.p+=pre(t)-before[i]; t.pc=t.p; bars[t.name].value=t.p; }); };
-// the gauge position that holds the tendon at pretension in the present pose: a pushed finger drags its gauges with it
+document.getElementById('tf').oninput=e=>{ const before=TEN.map(pre); TF=+e.target.value; document.getElementById('tfo').textContent=TF.toFixed(1)+' N'; anchor(); TEN.forEach((t,i)=>{ t.p+=pre(t)-before[i]; t.pc=t.p; bars[t.name].value=t.p; }); };
+// the tendon position that holds the tendon at pretension in the present pose: a pushed finger drags its tendons with it
 const follow=t=>{ let L=0; for(const a of t.X) L+=g(a,a.j.q); return elemInv(TF,t.side)-t.e0+L; };   // depends on the pretension through elemInv
 
 // ---------- three ways to drive the hand ----------
@@ -318,7 +283,7 @@ function loop(now){ const dt=Math.min(0.05,(now-last)/1000); last=now;
   external(); const n=10; for(let i=0;i<n;i++){ if(driven) drive(dt/n); else if(mode==='poses') for(const t of TEN) t.p=pre(t); step(dt/n); }
   if(mode==='fiddle'&&grab) for(const t of TEN){ t.p=Math.max(PMIN,Math.min(PMAX,follow(t))); t.pc=t.p; }
   if(mode!=='fiddle'||grab) for(const t of TEN) bars[t.name].value=t.p;
-  pose(); if(frame++%2===0) drawTendons(); lenses(); updateSkin(); orbit.update(); renderer.render(scene,cam); requestAnimationFrame(loop); }
+  pose(); if(frame++%2===0) drawTendons(); lenses(); orbit.update(); renderer.render(scene,cam); requestAnimationFrame(loop); }
 for(let i=0;i<200;i++) step(0.01); pose(); drawTendons(); lenses(); msg.hidden=true; document.querySelectorAll('#modes button,#poses button').forEach(b=>b.addEventListener('click',()=>{})); window.__ready=1;
 window.__dbg={J,TEN,setMode,trk,cam,orbit,CAPS,PAIRS,POSES,pick:k=>poseBox.querySelector(`[data-p=${k}]`).click()}; requestAnimationFrame(loop);
 }catch(err){ msg.textContent='The model could not load. '+err.message; console.error(err); }
