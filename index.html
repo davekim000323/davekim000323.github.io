@@ -605,6 +605,7 @@ html.light{--name:#2774AE}
 .view button{font-stretch:85%;font-size:13px;padding:9px 16px;color:var(--muted);transition:color .25s,background .25s}
 .view button[aria-pressed="true"]{background:var(--text);color:var(--bg)}
 .view button:not([aria-pressed="true"]):hover{color:var(--text)}
+.view .lab{font-stretch:85%;font-size:13px;padding:9px 16px;color:var(--hl);text-decoration:none;border-left:1px solid var(--rule)}.view .lab:hover{background:var(--hl-soft)}
 .hero3d .probe{position:absolute;left:0;top:0;padding:5px 10px;background:var(--paper);color:#151515;font-size:12px;font-weight:500;white-space:nowrap;pointer-events:none;opacity:0;transition:opacity .15s;box-shadow:0 6px 14px -6px rgba(0,0,0,.5);z-index:3}
 .hero3d.probing .probe{opacity:1}
 @media (max-width:1100px){.atrium-foot{grid-template-columns:1fr auto}.interests.row{grid-column:1/-1;order:3}}
@@ -677,7 +678,7 @@ html.light{--name:#2774AE}
       <img class="fallback" src="images/rtj-open.webp" alt="Reinforced-tensegrity robot hand" decoding="async">
       <canvas aria-label="3D model of the reinforced-tensegrity robot hand. Click it to see the tendons inside, drag to turn it."></canvas>
       <div class="probe" aria-hidden="true"></div>
-      <div class="view" role="group" aria-label="View of the hand"><button type="button" data-view="skin" aria-pressed="true">Skin</button><button type="button" data-view="inside" aria-pressed="false">Inside</button></div>
+      <div class="view" role="group" aria-label="View of the hand"><button type="button" data-view="skin" aria-pressed="true">Skin</button><button type="button" data-view="inside" aria-pressed="false">Inside</button><a class="lab" href="rtj/">Lab &#8599;</a></div>
     </figure>
   </div>
 </section>
@@ -746,7 +747,7 @@ html.light{--name:#2774AE}
         <p class="medium">Tendon-driven hand, reinforced-tensegrity joints, impedance control</p>
         <p class="by"><b class="me">Hyeonjung Kim</b>, advised by Tyler Clites and Jonathan Hopkins</p>
         <p class="txt">A tendon-driven robot hand built on reinforced-tensegrity joints, compliant joints that stay soft for safe contact, stiffen on demand for force, and switch quickly between the two. Two tracks run in parallel, the hand itself and extending the joints' fatigue life under cyclic load toward implant-level durability.</p>
-        <div class="w-links"><span class="tl" style="border:0;color:var(--muted)">Switch the figure to Live and move your cursor</span></div>
+        <div class="w-links"><a class="tl" href="rtj/">Open the hand lab &#8599;</a><span class="tl" style="border:0;color:var(--muted)">Drive all 30 tendons, run grasps, or track your own hand on camera</span></div>
       </div>
     </article>
     <article class="card paper ex rv" data-tags="pub a1 a2">
