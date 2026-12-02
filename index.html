@@ -830,42 +830,52 @@ html.light mark.hi{background:linear-gradient(transparent 55%,rgba(39,116,174,.2
 .sec{--nf:calc(min(var(--hl-w),56svh)*.23)}#about{--nf:calc(min(var(--hl-w),56svh)*.23)}
 .sec-head h2 em{color:var(--name);opacity:.55}
 /* Dec 2: Intro page, same two blocks as the hero, fills one screen */
-.intro-pg{--nf:calc(min(var(--hl-w),56svh)*.23);min-height:calc(100svh - var(--nav-h));display:flex;align-items:center;padding:64px 0;border-top:1px solid var(--border)}
-.ip-in{width:100%;display:grid;grid-template-columns:var(--hero-cols);align-items:center}
-.ip-l{grid-column:2;min-width:0}.ip-r{grid-column:4;min-width:0}
-.ip-title{font-family:var(--display);font-weight:400;font-size:var(--nf);line-height:.8;letter-spacing:-.045em;color:var(--name);margin:0 0 24px -.04em}
+#about{scroll-margin-top:var(--nav-h)}
+.intro-pg{--nf:calc(min(var(--hl-w),56svh)*.23);min-height:calc(100svh - var(--nav-h));display:flex;align-items:center;padding:56px 0;border-top:1px solid var(--border)}
+.ip-in{width:100%;display:grid;grid-template-columns:var(--hero-cols);grid-template-rows:auto 1fr;align-items:start}
+.ip-title{grid-column:2;grid-row:1;font-family:var(--display);font-weight:400;font-size:var(--nf);line-height:.8;letter-spacing:-.045em;color:var(--name);margin:0 0 32px -.04em}
+.ip-l{grid-column:2;grid-row:2;min-width:0}.ip-r{grid-column:4;grid-row:2;min-width:0}
 .intro-pg .role{width:100%;margin:0 0 16px;font-size:20px}
-.intro-pg .lead{font-size:16px;line-height:1.65;color:var(--sub);max-width:none}
-.intro-pg .lead+.lead{margin-top:12px}
-.intro-pg .lead a,.intro-pg .highlights a,.intro-pg .intro-side a{color:var(--text);background:none;text-decoration:none;transition:color .2s}
-.intro-pg .lead a:hover,.intro-pg .highlights a:hover,.intro-pg .intro-side a:hover{color:var(--gold);background:none}
-html.light .intro-pg .lead a:hover,html.light .intro-pg .highlights a:hover{color:#8A6D1E}
-.intro-pg .intro-int{margin:0;max-width:none}
-.intro-pg .highlights{margin:24px 0 0;max-width:none}
-.intro-pg .intro-side{display:grid;grid-template-columns:1fr 1fr;gap:40px;margin-top:40px}
-.intro-pg .intro-side>div+div{margin-top:0}
-.intro-pg .intro-side .news{max-height:220px}
-.ip-hob{display:grid;grid-template-columns:1fr 1fr 1.3fr;gap:24px;margin-top:32px;padding-top:20px;border-top:1px solid var(--rule)}
-.ip-h{display:block;font-family:var(--display);font-size:18px;color:var(--text);margin-bottom:8px}
+.intro-pg .ip-role2{margin-top:40px}
+.intro-pg .lead{font-size:16px;line-height:1.65;color:var(--sub);max-width:none;margin:0}
+.intro-pg a{color:var(--text);background:none;text-decoration:none;transition:color .2s}
+.intro-pg a:hover{color:var(--gold);background:none}
+html.light .intro-pg a:hover{color:#8A6D1E}
+.ip-int{list-style:none;margin:16px 0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid var(--rule);border-bottom:1px solid var(--rule)}
+.ip-int li{display:flex;flex-direction:row;align-items:center;gap:10px;padding:14px 12px 14px 0;color:var(--text);font-size:15px;transition:color .2s}
+.ip-int li+li{padding-left:16px;border-left:1px solid var(--border)}
+.ip-int li:hover{color:var(--gold)}
+.ip-int svg{width:30px;height:30px;color:currentColor}
+.ip-int b{font-weight:400;font-size:12px;color:var(--hl);margin-right:8px}
+.intro-pg .edu,.intro-pg .news{list-style:none;margin:0;padding:0}
+.intro-pg .news{max-height:none;overflow:visible;-webkit-mask-image:none;mask-image:none}
+.ip-hob{display:grid;grid-template-columns:1fr 1fr 1.15fr;gap:24px 28px}
+.ip-h{display:block;font-family:var(--display);font-size:18px;color:var(--text);margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid var(--rule)}
 .ip-h small{font-family:var(--sans);font-size:12px;color:var(--muted);margin-left:6px}
-.ip-hob b{display:block;font-weight:500;font-size:14px;color:var(--text)}
-.ip-hob p,.ip-hob li{font-size:13px;line-height:1.5;color:var(--sub)}
-.ip-hob ol{list-style:none;margin:0;padding:0}
-.ip-hob li a{color:var(--sub);text-decoration:none;transition:color .2s}.ip-hob li a:hover{color:var(--gold)}
+.ip-hob b{display:block;font-family:var(--display);font-weight:400;font-size:22px;line-height:1.1;color:var(--text);margin-bottom:6px}
+.ip-hob p,.ip-hob li{font-size:14px;line-height:1.55;color:var(--sub)}
+.ip-hob ol{list-style:none;margin:0;padding:0;columns:1}
+.ip-hob li a{color:var(--text)}
 .ip-hob li i{font-style:normal;color:var(--muted)}
-.ip-films{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
-.ip-films a{display:block;aspect-ratio:2/3;overflow:hidden;background:var(--lift);outline:1px solid transparent;transition:transform .25s var(--ease),outline-color .2s}
-.ip-films a:hover{transform:translateY(-4px);outline-color:var(--gold)}
+.ip-films-w{grid-column:auto}
+.ip-films{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.ip-films a{display:block;transition:transform .25s var(--ease)}
+.ip-films a:hover{transform:translateY(-4px)}
+.ip-films span{display:block;aspect-ratio:2/3;overflow:hidden;background:var(--lift);outline:1px solid transparent;transition:outline-color .2s}
+.ip-films a:hover span{outline-color:var(--gold)}
 .ip-films img{width:100%;height:100%;object-fit:cover;display:block}
-@media (max-width:1100px){.ip-l,.ip-r{grid-column:2}.ip-r{margin-top:40px}}
-@media (max-width:640px){.ip-hob{grid-template-columns:1fr 1fr}.ip-hob>div:last-child{grid-column:1/-1}.intro-pg .intro-side{grid-template-columns:1fr}}
+.ip-films small{display:none}
+.ip-films a:hover small{color:var(--gold)}
+@media (max-width:1100px){.ip-l,.ip-r,.ip-title{grid-column:2}.ip-r{grid-row:3;margin-top:40px}}
+@media (max-width:900px){.ip-hob{grid-template-columns:1fr 1fr}.ip-films-w{grid-column:1/-1}.ip-films{grid-template-columns:repeat(5,minmax(0,1fr))}}
+@media (max-width:640px){.ip-int{grid-template-columns:1fr}.ip-int li,.ip-int li+li{flex-direction:row;align-items:center;padding:12px 0;border-left:0}.ip-int li+li{border-top:1px solid var(--border)}.ip-hob{grid-template-columns:1fr}.ip-films{grid-template-columns:repeat(3,minmax(0,1fr))}}
 </style></head>
 <body><div id="ch"></div><div id="cv"></div>
 
 <header class="nav"><div class="wrap nav-in">
   <a href="#top" class="brand" aria-label="Back to top"><span>Dave <i>(Hyeonjung)</i> Kim</span></a>
   <ul class="nav-links">
-    <li><a href="#hall">Intro</a></li><li><a href="#research">Research</a></li><li><a href="#projects">Projects</a></li><li class="opt"><a href="#skills">Skills</a></li><li class="opt"><a href="#awards">Awards</a></li><li class="opt"><a href="#ec">E.C.</a></li><li><a href="#life">OtL</a></li><li><a href="#cv-section">CV</a></li>
+    <li><a href="#about">Intro</a></li><li><a href="#research">Research</a></li><li><a href="#projects">Projects</a></li><li class="opt"><a href="#skills">Skills</a></li><li class="opt"><a href="#awards">Awards</a></li><li class="opt"><a href="#ec">E.C.</a></li><li><a href="#life">OtL</a></li><li><a href="#cv-section">CV</a></li>
     <li><button class="tbtn" id="tbtn" aria-label="Switch light or dark"><svg id="ticon" width="15" height="15" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="3" stroke="currentColor" stroke-width="1.3"/><path d="M8 1v2M8 13v2M1 8h2M13 8h2M3.05 3.05l1.41 1.41M11.54 11.54l1.41 1.41M3.05 12.95l1.41-1.41M11.54 4.46l1.41-1.41" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg></button></li>
   </ul>
 </div></header>
@@ -903,31 +913,27 @@ html.light .intro-pg .lead a:hover,html.light .intro-pg .highlights a:hover{colo
 
 <section class="intro-pg" id="about">
   <div class="ip-in">
+    <h2 class="ip-title">Intro</h2>
     <div class="ip-l">
-      <h2 class="ip-title">Intro</h2>
       <p class="role">In Detail</p>
-      <p class="lead">I'm a Mechanical Engineering Ph.D. student at UCLA with a focus on Robotics (DRoM), Systems &amp; Control, where I am fortunate to be co-advised by <a href="https://clites.seas.ucla.edu" target="_blank" rel="noopener">Prof. Clites</a> and <a href="https://flexible.seas.ucla.edu/group" target="_blank" rel="noopener">Prof. Hopkins</a>. My research spans the full-stack design of bioinspired robots, from mechanism design to control for safe physical interaction and robot learning for dexterous manipulation.</p>
-      <p class="lead lead-2">The central question of my Ph.D. is how to optimally design and control a robot hand that can safely and dexterously interact with unstructured environments. Before doing research at UCLA, I graduated Summa Cum Laude from Yonsei University. I have experience working on the Jump Enhancing Textile-Suit at Yonsei&rsquo;s <a href="https://hcr.yonsei.ac.kr/" target="_blank" rel="noopener">HCAIR Lab</a>, and the Dual-Transmission Actuator for prosthetics at Seoul National University&rsquo;s <a href="https://www.biorobotics.snu.ac.kr/" target="_blank" rel="noopener">Biorobotics Lab</a>. At <a href="https://y-yai.com/" target="_blank" rel="noopener">Yonsei Artificial Intelligence</a>, I worked on sim-to-real of IMU-free bipedal humanoids and a zero-demonstration VLA fine-tuning method using reinforcement-learned rollouts for the SO-101.</p>
-      <div class="ip-hob" id="intro-hob" aria-label="Outside the lab"></div>
-    </div>
-    <div class="ip-r">
-      <ol class="interests intro-int">
+      <p class="lead">I'm a Mechanical Engineering Ph.D. student at UCLA with a focus on Robotics (DRoM), Systems &amp; Control, where I am fortunate to be co-advised by <a href="https://clites.seas.ucla.edu" target="_blank" rel="noopener">Prof. Clites</a> and <a href="https://flexible.seas.ucla.edu/group" target="_blank" rel="noopener">Prof. Hopkins</a>. My research spans the full-stack design of bioinspired robots, from mechanism design to control for safe physical interaction and robot learning for dexterous manipulation. My research interests are,</p>
+      <ol class="ip-int">
         <li><svg viewBox="0 0 36 32" fill="none"><path d="M6 13 L20 10 L25 13 L11 16 Z" stroke="currentColor" stroke-width="1.2"/><path d="M6 13 L6 19 L11 22 L11 16 Z" stroke="currentColor" stroke-width="1.2"/><path d="M11 16 L25 13 L25 19 L11 22 Z" stroke="currentColor" stroke-width="1.2"/><line x1="22" y1="11.5" x2="22" y2="7.5" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/><rect x="17" y="5" width="10" height="4" rx="1" stroke="currentColor" stroke-width="1.1"/><polyline points="6,19 4,23 5,29" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/><polyline points="11,22 9.5,26 10.5,29" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/><polyline points="25,19 27,23 26,29" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/><polyline points="20,22 21.5,26 20.5,29" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span><b>01</b>Bioinspired Robot Design</span></li>
         <li><svg viewBox="0 0 32 34" fill="none"><g><path d="M16 3 L23 7 L16 11 L9 7 Z" stroke="currentColor" stroke-width="1.15" stroke-linejoin="round"/><path d="M23 7 L23 15 L16 19 L16 11 Z" stroke="currentColor" stroke-width="1.15" stroke-linejoin="round"/><path d="M9 7 L16 11 L16 19 L9 15 Z" stroke="currentColor" stroke-width="1.15" stroke-linejoin="round"/></g><rect x="8.5" y="22" width="2" height="5" rx="1" stroke="currentColor" stroke-width="1.05"/><rect x="11" y="20.5" width="2.3" height="6.5" rx="1.15" stroke="currentColor" stroke-width="1.05"/><rect x="13.8" y="19.5" width="2.7" height="7.5" rx="1.35" stroke="currentColor" stroke-width="1.1"/><rect x="17" y="20.5" width="2.3" height="6.5" rx="1.15" stroke="currentColor" stroke-width="1.05"/><path d="M20.5 25 Q23.5 24 24.2 26 Q24.8 28.2 22.5 28.8 L20.5 28.2" stroke="currentColor" stroke-width="1.05" stroke-linecap="round" fill="none"/><path d="M8.5 27 Q8 31 11 31 L20 31 Q22.5 31 22.5 28.5" stroke="currentColor" stroke-width="1.1" fill="none"/></svg><span><b>02</b>Physical Control</span></li>
         <li><svg viewBox="0 0 34 28" fill="none"><line class="nn-conn" x1="6" y1="5" x2="17" y2="8" stroke="currentColor" stroke-width=".75" opacity=".38"/><line class="nn-conn" x1="6" y1="5" x2="17" y2="14" stroke="currentColor" stroke-width=".75" opacity=".38"/><line class="nn-conn" x1="6" y1="5" x2="17" y2="20" stroke="currentColor" stroke-width=".75" opacity=".38"/><line class="nn-conn" x1="6" y1="14" x2="17" y2="8" stroke="currentColor" stroke-width=".75" opacity=".38"/><line class="nn-conn" x1="6" y1="14" x2="17" y2="14" stroke="currentColor" stroke-width=".75" opacity=".38"/><line class="nn-conn" x1="6" y1="14" x2="17" y2="20" stroke="currentColor" stroke-width=".75" opacity=".38"/><line class="nn-conn" x1="6" y1="23" x2="17" y2="8" stroke="currentColor" stroke-width=".75" opacity=".38"/><line class="nn-conn" x1="6" y1="23" x2="17" y2="14" stroke="currentColor" stroke-width=".75" opacity=".38"/><line class="nn-conn" x1="6" y1="23" x2="17" y2="20" stroke="currentColor" stroke-width=".75" opacity=".38"/><line class="nn-conn" x1="17" y1="8" x2="28" y2="9" stroke="currentColor" stroke-width=".75" opacity=".38"/><line class="nn-conn" x1="17" y1="8" x2="28" y2="19" stroke="currentColor" stroke-width=".75" opacity=".38"/><line class="nn-conn" x1="17" y1="14" x2="28" y2="9" stroke="currentColor" stroke-width=".75" opacity=".38"/><line class="nn-conn" x1="17" y1="14" x2="28" y2="19" stroke="currentColor" stroke-width=".75" opacity=".38"/><line class="nn-conn" x1="17" y1="20" x2="28" y2="9" stroke="currentColor" stroke-width=".75" opacity=".38"/><line class="nn-conn" x1="17" y1="20" x2="28" y2="19" stroke="currentColor" stroke-width=".75" opacity=".38"/><circle cx="6" cy="5" r="2.2" stroke="currentColor" stroke-width="1.2" fill="var(--bg)"/><circle cx="6" cy="14" r="2.2" stroke="currentColor" stroke-width="1.2" fill="var(--bg)"/><circle cx="6" cy="23" r="2.2" stroke="currentColor" stroke-width="1.2" fill="var(--bg)"/><circle cx="17" cy="8" r="2.2" stroke="currentColor" stroke-width="1.2" fill="var(--bg)"/><circle cx="17" cy="14" r="2.2" stroke="currentColor" stroke-width="1.2" fill="var(--bg)"/><circle cx="17" cy="20" r="2.2" stroke="currentColor" stroke-width="1.2" fill="var(--bg)"/><circle cx="28" cy="9" r="2.5" stroke="currentColor" stroke-width="1.3" fill="var(--bg)"/><circle cx="28" cy="19" r="2.5" stroke="currentColor" stroke-width="1.3" fill="var(--bg)"/></svg><span><b>03</b>Robot Learning</span></li>
       </ol>
-      <ul class="highlights">
-        <li><span class="hl-tag">New</span><span>JOSE has been accepted at four humanoid workshops, with a spotlight at the <a href="#research">Humanoids 2026</a> workshop on Multimodal Data for Humanoid Whole-Body Control and Manipulation.</span></li>
-        <li><span class="hl-tag alt">Open</span><span>I'm open to working with students on my current research in robot hands, compliant joints, and tendon-driven actuation. If you're interested, <a href="mailto:davekim0323@ucla.edu?subject=Research%20collaboration">email me</a> with your background and what you'd like to work on.</span></li>
-      </ul>
-      <aside class="intro-side">
-      <div><h4>Recent <small>scroll</small></h4><ul class="news"><li><span>Nov 2026</span><p>JOSE accepted at four humanoid workshops, spotlight at Humanoids 2026</p></li><li><span>Jul 2026</span><p>Awarded the Kwanjeong Educational Foundation Fellowship</p></li><li><span>Apr 2026</span><p>Committed to UCLA as Waldron Robotics Fellow</p></li><li><span>Feb 2026</span><p>Graduated Summa Cum Laude from Yonsei University</p></li><li><span>Oct 2025</span><p>Published first paper in Advanced Intelligent Systems</p></li><li><span>Jul 2025</span><p>Joined SNU&rsquo;s Biorobotics Lab to work on prosthetics</p></li><li><span>Jun 2025</span><p>Finished work on the JET-Suit at HCAIR Lab</p></li><li><span>Dec 2023</span><p>Joined Yonsei&rsquo;s HCAIR Lab to work on wearables</p></li></ul></div>
-  
-      <div><h4>Education</h4><ul class="edu">
+      <p class="lead">The central question of my Ph.D. is how to optimally design and control a robot hand that can safely and dexterously interact with unstructured environments. Before doing research at UCLA, I graduated Summa Cum Laude from Yonsei University. I have experience working on the Jump Enhancing Textile-Suit at Yonsei&rsquo;s <a href="https://hcr.yonsei.ac.kr/" target="_blank" rel="noopener">HCAIR Lab</a>, and the Dual-Transmission Actuator for prosthetics at Seoul National University&rsquo;s <a href="https://www.biorobotics.snu.ac.kr/" target="_blank" rel="noopener">Biorobotics Lab</a>. At <a href="https://y-yai.com/" target="_blank" rel="noopener">Yonsei Artificial Intelligence</a>, I worked on sim-to-real of IMU-free bipedal humanoids and a zero-demonstration VLA fine-tuning method using reinforcement-learned rollouts for the SO-101.</p>
+      <p class="role ip-role2">Personal</p>
+      <div class="ip-hob" id="intro-hob" aria-label="Outside the lab"></div>
+    </div>
+    <div class="ip-r">
+      <p class="role">Education</p>
+      <ul class="edu">
     <li><span class="yr">2026 &ndash; Present</span><b>Ph.D. Mechanical Engineering</b><p>University of California, Los Angeles<br>Advisors Prof. T. Clites, Prof. J. Hopkins</p></li>
     <li><span class="yr">2019 &ndash; 2026</span><b>B.S. Mechanical Engineering</b><p>Yonsei University, Seoul<br>GPA 3.99 / 4.00, D.M. in Computer Science</p></li>
-  </ul></div>
-    </aside>
+  </ul>
+      <p class="role ip-role2">Recent</p>
+      <ul class="news"><li><span>Nov 2026</span><p>JOSE accepted at four humanoid workshops, spotlight at Humanoids 2026</p></li><li><span>Jul 2026</span><p>Awarded the Kwanjeong Educational Foundation Fellowship</p></li><li><span>Apr 2026</span><p>Committed to UCLA as Waldron Robotics Fellow</p></li><li><span>Feb 2026</span><p>Graduated Summa Cum Laude from Yonsei University</p></li><li><span>Oct 2025</span><p>Published first paper in Advanced Intelligent Systems</p></li><li><span>Jul 2025</span><p>Joined SNU&rsquo;s Biorobotics Lab to work on prosthetics</p></li><li><span>Jun 2025</span><p>Finished work on the JET-Suit at HCAIR Lab</p></li><li><span>Dec 2023</span><p>Joined Yonsei&rsquo;s HCAIR Lab to work on wearables</p></li></ul>
     </div>
   </div>
 </section>
@@ -1316,7 +1322,7 @@ eb.addEventListener('click',function(e){if(!navigator.clipboard||matchMedia('(ho
 (function(){var links={};document.querySelectorAll('.nav-links a[href^="#"]').forEach(function(a){links[a.getAttribute('href').slice(1)]=a});
   var io=new IntersectionObserver(function(es){es.forEach(function(e){var a=links[e.target.id];if(a&&e.isIntersecting){Object.values(links).forEach(function(x){x.classList.remove('on')});a.classList.add('on')}})},{rootMargin:'-45% 0px -50% 0px'});
   ['research','projects','awards','ec','skills','life','cv-section'].forEach(function(id){var el=document.getElementById(id);if(el)io.observe(el)});
-  links.about=links.hall;['hall','about'].forEach(function(id){var el=document.getElementById(id);if(el)io.observe(el)});
+  links.hall=links.about;['hall','about'].forEach(function(id){var el=document.getElementById(id);if(el)io.observe(el)});
 })();
 </script>
 <script>
@@ -1473,9 +1479,10 @@ var LIFE = {
 
   var hob=document.getElementById('intro-hob');
   if(hob){
-    hob.innerHTML='<div><span class="ip-h">Football</span><b>'+esc(LIFE.club.name)+'</b><p>'+esc(LIFE.club.note)+', I play at 10</p></div>'
-     +'<div><span class="ip-h">On repeat</span><ol>'+LIFE.songs.slice(-3).reverse().map(function(x){return '<li><a href="'+esc(x.link||('https://open.spotify.com/search/'+encodeURIComponent(x.title+' '+x.artist)))+'" target="_blank" rel="noopener">'+esc(x.title)+' <i>'+esc(x.artist)+'</i></a></li>'}).join('')+'</ol></div>'
-     +'<div><span class="ip-h">Films</span><div class="ip-films">'+LIFE.films.map(function(f){return '<a href="'+esc(f.link)+'" target="_blank" rel="noopener" title="'+esc(f.title)+'"><img src="'+esc(f.poster)+'" alt="'+esc(f.title)+'" loading="lazy"></a>'}).join('')+'</div></div>';
+    var sp=function(x){return x.link||('https://open.spotify.com/search/'+encodeURIComponent(x.title+' '+x.artist))};
+    hob.innerHTML='<div><span class="ip-h">Football</span><b>'+esc(LIFE.club.name)+'</b><p>'+esc(LIFE.club.note)+'.<br>I play at 10 in a 4-2-3-1, style closer to Vitinha.</p></div>'
+     +'<div><span class="ip-h">Music <small>on repeat</small></span><ol>'+LIFE.songs.slice().reverse().slice(0,5).map(function(x){return '<li><a href="'+esc(sp(x))+'" target="_blank" rel="noopener">'+esc(x.title)+'</a> <i>'+esc(x.artist)+'</i></li>'}).join('')+'</ol></div>'
+     +'<div class="ip-films-w"><span class="ip-h">Films</span><div class="ip-films">'+LIFE.films.map(function(f){return '<a href="'+esc(f.link)+'" target="_blank" rel="noopener"><span><img src="'+esc(f.poster)+'" alt="'+esc(f.title)+' poster" loading="lazy"></span><small>'+esc(f.title)+'</small></a>'}).join('')+'</div></div>';
   }
   var reel=document.getElementById('reel'),pal=[['#2774AE','#141210'],['#8A6D00','#141210'],['#3B3530','#0D0C0A'],['#1F4E70','#241C10']];
   if(reel)reel.innerHTML=LIFE.films.map(function(f,i){
