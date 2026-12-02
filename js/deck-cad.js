@@ -33,7 +33,7 @@ function recolor(root,map){root.traverse(o=>{if(o.isMesh){const n=(o.material&&o
 function fit(view,box,pad){
   const c=box.getCenter(new THREE.Vector3()),sz=box.getSize(new THREE.Vector3());
   const k=pad||1.12,t=Math.tan(THREE.MathUtils.degToRad(view.cam.fov/2));
-  view.hy=.5*Math.max(sz.y,.6*Math.max(sz.x,sz.z))*k;
+  view.hy=.5*sz.y*k;
   view.hx=.5*(view.key==='handtrack'?sz.x:Math.max(sz.x,sz.z)*.95)*k;
   view.center=c;view.tanv=t;view.dist=view.hy/t;
 }
@@ -55,7 +55,7 @@ B.glbAnim=(url,map)=>new Promise((ok,no)=>loader.load(url,g=>{
   const box=new THREE.Box3();
   if(clip){for(let i=0;i<8;i++){mix.setTime(clip.duration*i/8);g.scene.updateMatrixWorld(true);box.union(new THREE.Box3().setFromObject(g.scene))}mix.setTime(0)}
   else box.setFromObject(g.scene);
-  ok({group:g.scene,box,tick:(t)=>{if(clip)mix.setTime(t%clip.duration)}});
+  ok({group:g.scene,box,dur:clip?clip.duration:0,tick:(t)=>{if(clip)mix.setTime(t%clip.duration)}});
 },undefined,no));
 
 const anc=(o,re)=>{for(let q=o;q;q=q.parent)if(re.test(q.name||''))return true;return false};
@@ -104,7 +104,7 @@ B.dta=()=>new Promise((ok,no)=>loader.load('models/cad/dta-finger.glb',f=>{
   const tick=(t)=>{pose(reduce?.4:.5-.5*Math.cos(t*Math.PI*2/2.8));tendons()};
   const box=new THREE.Box3();[0,1].forEach(p=>{pose(p);g.updateMatrixWorld(true);ms.forEach(o=>box.union(new THREE.Box3().setFromObject(o)))});
   const c=new THREE.Vector3();g.updateMatrixWorld(true);
-  tick(0);ok({group:g,box,tick});
+  tick(0);ok({group:g,box,tick,dur:2.8});
 },undefined,no));
 
 // pneumatic artificial muscle (McKibben). braid fibre length b and turns n are fixed,
@@ -131,7 +131,7 @@ B.mckibben=()=>{
     body.scale.set(D,L,D);c0.position.y=L/2+.06;c1.position.y=-L/2-.06;
   };
   tick(0);g.updateMatrixWorld(true);const box=new THREE.Box3().setFromObject(g);
-  return Promise.resolve({group:g,box,tick});
+  return Promise.resolve({group:g,box,tick,dur:3.2});
 };
 
 // human skeleton jumping. Bones from the OpenSim full-body model (Rajagopal 2016), each segment driven by the G1 jump clip.
@@ -226,45 +226,12 @@ B.drcha=()=>{
     wheels.forEach(([w,R])=>w.rotation.x=(z+s*.6)/R);spin.forEach(r=>r.rotation.x=-s*8);brushes.forEach(b=>b.rotation.x=s*14);
   };
   tick(0);const bx=new THREE.Box3(V(-.65,0,-1.25),V(.65,1.15,1.25));
-  return Promise.resolve({group:g,box:bx,tick});
+  return Promise.resolve({group:g,box:bx,tick,dur:14});
 };
 
-// DEXTRA. Lower body of a 12-DOF Dynamixel humanoid, six servos per leg
-// (hip yaw, roll, pitch, knee, ankle pitch, roll), stepping in place.
-B.dextra=()=>{
-  const g=new THREE.Group(),outer=new THREE.Group(),iv=M.ivory(),bl=M.ivory();outer.add(g);
-  const servo=(rx)=>{const s=new THREE.Group();const b=new THREE.Mesh(new THREE.BoxGeometry(.28,.46,.34),bl);s.add(b);const h=new THREE.Mesh(new THREE.CylinderGeometry(.1,.1,.04,20),iv);h.rotation.z=Math.PI/2;h.position.x=.16;s.add(h);if(rx)s.rotation.z=rx;return s};
-  const plate=(w,h,d)=>new THREE.Mesh(new THREE.BoxGeometry(w,h,d),iv);
-  const pel=plate(1.2,.08,.7);pel.position.y=2.3;g.add(pel);
-  const body=new THREE.Group();body.position.y=2.34;g.add(body);
-  const shell=plate(1.3,1.15,1.0);shell.position.y=.6;body.add(shell);
-  const lid=plate(1.36,.05,1.06);lid.position.y=1.19;body.add(lid);
-  for(const y of [.3,.65,.95]){const r=plate(1.32,.03,1.02);r.position.y=y;body.add(r)}
-  const brd=plate(.4,.04,.3);brd.position.set(.2,1.24,0);body.add(brd);
-  const legs=[];
-  for(const sx of [-1,1]){
-    const J={};const yaw=new THREE.Group();yaw.position.set(sx*.34,2.26,0);g.add(yaw);
-    const s1=servo();s1.rotation.x=Math.PI/2;s1.position.y=-.2;yaw.add(s1);
-    const roll=new THREE.Group();roll.position.y=-.42;yaw.add(roll);const s2=servo();s2.position.y=-.12;s2.rotation.y=Math.PI/2;roll.add(s2);
-    const pitch=new THREE.Group();pitch.position.y=-.34;roll.add(pitch);const s3=servo();s3.position.y=-.1;pitch.add(s3);
-    const th=plate(.3,.4,.06);th.position.set(0,-.32,.2);pitch.add(th);const th2=th.clone();th2.position.z=-.2;pitch.add(th2);
-    const knee=new THREE.Group();knee.position.y=-.55;pitch.add(knee);const s4=servo();s4.position.y=-.06;knee.add(s4);
-    const sh=plate(.3,.4,.06);sh.position.set(0,-.32,.2);knee.add(sh);const sh2=sh.clone();sh2.position.z=-.2;knee.add(sh2);
-    const ank=new THREE.Group();ank.position.y=-.55;knee.add(ank);const s5=servo();s5.position.y=0;ank.add(s5);
-    const ar=new THREE.Group();ar.position.y=-.32;ank.add(ar);const s6=servo();s6.rotation.y=Math.PI/2;s6.position.y=0;ar.add(s6);
-    const foot=plate(.62,.06,.95);foot.position.set(sx*.05,-.26,.12);ar.add(foot);const bat=plate(.18,.16,.45);bat.position.set(sx*.2,-.15,.1);ar.add(bat);
-    legs.push({sx,roll,pitch,knee,ank,ar});
-  }
-  const tick=(t)=>{
-    const w=t*Math.PI*2/3.2;
-    legs.forEach((l,i)=>{const ph=w+i*Math.PI,lift=Math.max(0,Math.sin(ph));
-      l.pitch.rotation.x=-.35-.35*lift;l.knee.rotation.x=.7+.7*lift;l.ank.rotation.x=-.35-.35*lift;
-      l.roll.rotation.z=.06*Math.sin(w);l.ar.rotation.z=-.06*Math.sin(w)});
-    g.position.y=-.05*Math.abs(Math.sin(w));body.rotation.z=.05*Math.sin(w);
-  };
-  tick(0);outer.updateMatrixWorld(true);const box=new THREE.Box3().setFromObject(outer);box.expandByScalar(.15);
-  return Promise.resolve({group:outer,box,tick});
-};
+// DEXTRA. A 12-DOF Dynamixel biped: the ROBOTIS OP3 body and legs (MuJoCo Menagerie), arms and head left off, stepping in place.
+B.dextra=()=>B.glbAnim('models/cad/dextra.glb');
+
 
 // ---- views ----
 const views=[];
@@ -277,7 +244,7 @@ holders.forEach((h,i)=>{
   B[key]().then(o=>{
     const piv=new THREE.Group();piv.add(o.group);v.scene.add(piv);v.piv=piv;v.o=o;
     const c=o.box.getCenter(new THREE.Vector3());o.group.position.sub(c);o.box.translate(c.clone().negate());
-    fit(v,o.box,{g1:1.1,skeleton:1.0,mckibben:1.02,handtrack:1.0,panda:1.22,so101:1.12,bibliobot:1.05}[key]||1.08);v.ready=true;h.classList.add('cad-on');
+    fit(v,o.box,{g1:1.06,skeleton:1.04,mckibben:.92,panda:1.12,so101:1.1,bibliobot:1.04,drcha:1.0,dextra:1.1,dta:1.1}[key]||1.1);v.ready=true;h.classList.add('cad-on');
   }).catch(()=>{});
 });
 
@@ -292,8 +259,12 @@ function frame(now){
     if(!w||!hh)continue;
     if(v.cv.width!==w||v.cv.height!==hh){v.cv.width=w;v.cv.height=hh}
     if(W!==w||H!==hh){R.setSize(w,hh,false);W=w;H=hh}
-    const tt=reduce?0:t+v.t0;
-    v.o.tick(tt*.5);
+    const tt=reduce?0:t+v.t0,dt=Math.min(.1,v.last?t-v.last:0);v.last=t;
+    // still by default, the movement plays only while the pointer is on it, then finishes its loop and rests
+    const hov=!reduce&&v.h.closest('.pf')?.matches(':hover');v.at=v.at||0;
+    if(hov){v.at+=dt*.6;v.stop=null}
+    else if(v.at>0){if(!v.o.dur)v.at=v.at;else{if(v.stop==null)v.stop=Math.ceil(v.at/v.o.dur)*v.o.dur;v.at+=dt*.6;if(v.at>=v.stop){v.at=0;v.stop=null}}}
+    v.o.tick(v.at);
     v.piv.rotation.y=v.key==='handtrack'?0:v.yaw+(reduce?0:tt*.1);v.piv.position.y=reduce?0:Math.sin(tt*.6)*v.dist*.01;
     // overlapped frames show only their left part: sit the model in the part you can see
     const pf=v.h.closest('.pf'),nx=pf&&pf.nextElementSibling;
