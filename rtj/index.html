@@ -2,7 +2,7 @@
 <meta name="color-scheme" content="dark light">
 <title>RTJ Hand Lab, Dave (Hyeonjung) Kim</title>
 <meta name="description" content="Drive the reinforced-tensegrity robot hand tendon by tendon, through fixed grasps, or from your own hand on camera. Joint model fitted on the bench, lenses from FEBio.">
-<script>try{if(localStorage.getItem('theme')==='light')document.documentElement.classList.add('light')}catch(e){}</script>
+<script>(function(){var d=document.documentElement,q=new URLSearchParams(location.search),t=q.get('theme');try{t=t||localStorage.getItem('theme')}catch(e){}if(t==='light')d.classList.add('light');if(q.has('embed')||/embed/.test(location.hash))d.classList.add('embed')})()</script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Instrument+Sans:wdth,wght@75..100,400..700&display=swap" rel="stylesheet">
 <style>
@@ -33,6 +33,12 @@ body{margin:0;background:var(--bg);color:var(--ink);font:500 11px/1.2 'Instrumen
 .modes button{width:42px;height:42px;display:grid;place-items:center;background:var(--panel);border:1px solid var(--rule);color:var(--ink);cursor:pointer;padding:0}
 .modes button:hover,.modes button[aria-pressed=true]{border-color:var(--acc);color:var(--acc)}
 .modes .sep{width:1px;background:var(--rule);margin:0 2px}
+/* embedded on the home page: the hand alone on a clear ground, cycling grasps until someone pushes a finger */
+html.embed,html.embed.light{color-scheme:light dark!important}
+html.embed,html.embed body{background:transparent}
+html.embed .top,html.embed .modes,html.embed .bank,html.embed #cam,html.embed .poses{display:none!important}
+html.embed #msg{font-size:12px}
+html.embed #stage canvas{touch-action:pan-y}
 button:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 #cam{position:fixed;left:max(16px,env(safe-area-inset-left,0px));top:calc(120px + env(safe-area-inset-top,0px));width:min(240px,40vw);background:var(--panel);border:1px solid var(--rule);padding:6px;display:grid;gap:6px}
 #cam canvas{width:100%;display:block;background:#000;aspect-ratio:4/3}
@@ -84,7 +90,10 @@ root.traverse(o=>{ if(!o.isMesh) return; o.material=o.material.clone(); const n=
   if(n.includes('Lens')) o.visible=false; else if(n.startsWith('ptfe')) o.material.color.set(0xe79b2e); else {o.material.color.set(0xb9bec5); o.material.roughness=.5; o.material.metalness=0;}
   let p=o; while(p && !p.userData.body) p=p.parent; if(p) bodyOf.set(o,p.userData.body); });
 const box=new THREE.Box3().setFromObject(root), C=box.getCenter(new THREE.Vector3()), RAD=box.getSize(new THREE.Vector3()).length();
-function size(){ const w=innerWidth,h=innerHeight; renderer.setSize(w,h,false); cam.aspect=w/h; cam.updateProjectionMatrix(); const dir=new THREE.Vector3(0.35,0.75,-0.55).normalize(); cam.position.copy(C).addScaledVector(dir,RAD*1.6/Math.min(1,cam.aspect*1.05)); cam.lookAt(C); const up=new THREE.Vector3(0,1,0).applyQuaternion(cam.quaternion), sh=up.multiplyScalar(-RAD*0.07); cam.position.add(sh); orbit.target.copy(C).add(sh); orbit.update(); }
+let SEEN=true; const EMBED=document.documentElement.classList.contains('embed'), QV=new URLSearchParams(location.search).get('dir');
+const VIEW=QV?new THREE.Vector3(...QV.split(',').map(Number)):EMBED?new THREE.Vector3(0.1,1,0.32):new THREE.Vector3(0.35,0.75,-0.55);
+if(EMBED){ cam.up.set(-1,0,0); orbit.enableZoom=false; orbit.enablePan=false; orbit.rotateSpeed=0.6; }
+function size(){ const w=innerWidth,h=innerHeight; renderer.setSize(w,h,false); cam.aspect=w/h; cam.updateProjectionMatrix(); const dir=VIEW.clone().normalize(); cam.position.copy(C).addScaledVector(dir,RAD*(EMBED?1.42:1.6)/Math.min(1,cam.aspect*(EMBED?0.95:1.05))); cam.lookAt(C); const up=new THREE.Vector3(0,1,0).applyQuaternion(cam.quaternion), sh=up.multiplyScalar(EMBED?RAD*0.02:-RAD*0.07); cam.position.add(sh); orbit.target.copy(C).add(sh); orbit.update(); }
 addEventListener('resize',size); size();
 
 // ---------- fitted RTJ joint model (RH01 bench, L3), torque N mm, q rad, stretch mm, tension N ----------
@@ -278,13 +287,20 @@ document.getElementById('camGo').onclick=async()=>{ stopCam();
 
 // ---------- loop ----------
 let last=performance.now(), frame=0;
-function loop(now){ const dt=Math.min(0.05,(now-last)/1000); last=now;
+function loop(now){ if(!SEEN){ last=now; requestAnimationFrame(loop); return; } const dt=Math.min(0.05,(now-last)/1000); last=now;
   const driven=mode==='camera'||(mode==='poses'&&POSES[poseName]); if(driven) setTargets();
   external(); const n=10; for(let i=0;i<n;i++){ if(driven) drive(dt/n); else if(mode==='poses') for(const t of TEN) t.p=pre(t); step(dt/n); }
   if(mode==='fiddle'&&grab) for(const t of TEN){ t.p=Math.max(PMIN,Math.min(PMAX,follow(t))); t.pc=t.p; }
   if(mode!=='fiddle'||grab) for(const t of TEN) bars[t.name].value=t.p;
   pose(); if(frame++%2===0) drawTendons(); lenses(); orbit.update(); renderer.render(scene,cam); requestAnimationFrame(loop); }
 for(let i=0;i<200;i++) step(0.01); pose(); drawTendons(); lenses(); msg.hidden=true; document.querySelectorAll('#modes button,#poses button').forEach(b=>b.addEventListener('click',()=>{})); window.__ready=1;
+if(EMBED){ // grasps in turn, paused while a finger is pushed and for a few seconds after, idle when off screen
+  const SEQ=['open','sphere','pinch','fist','point','peace','tripod','cylinder','key','spread']; let k=0, hold=0;
+  const next=()=>{ if(mode==='poses') poseBox.querySelector(`[data-p=${SEQ[k++%SEQ.length]}]`).click(); };
+  setMode('poses'); next(); setInterval(()=>{ if(SEEN&&!grab&&performance.now()>hold) next(); },2600);
+  renderer.domElement.addEventListener('pointerup',()=>{ hold=performance.now()+5000; setTimeout(()=>{ if(!grab){ setMode('poses'); next(); } },5000); });
+  if('IntersectionObserver' in window) new IntersectionObserver(es=>{ SEEN=es[0].isIntersecting; },{threshold:0.05}).observe(document.body);
+  addEventListener('message',e=>{ if(e.data&&e.data.theme) document.documentElement.classList.toggle('light',e.data.theme==='light'); }); }
 window.__dbg={J,TEN,setMode,trk,cam,orbit,CAPS,PAIRS,POSES,pick:k=>poseBox.querySelector(`[data-p=${k}]`).click()}; requestAnimationFrame(loop);
 }catch(err){ msg.textContent='The model could not load. '+err.message; console.error(err); }
 </script>
