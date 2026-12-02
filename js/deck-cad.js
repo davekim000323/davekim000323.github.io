@@ -59,13 +59,13 @@ B.glbAnim=(url,map)=>new Promise((ok,no)=>loader.load(url,g=>{
 },undefined,no));
 
 const anc=(o,re)=>{for(let q=o;q;q=q.parent)if(re.test(q.name||''))return true;return false};
-B.g1=()=>B.glbAnim('models/cad/g1-dance.glb',n=>n==='steel'?'blue':'ivory');
-B.panda=()=>B.glbAnim('models/cad/panda.glb',(n,o)=>anc(o,/^(hand|left_finger|right_finger)/)?'blue':'ivory');
-B.bibliobot=()=>B.glbAnim('models/cad/bibliobot.glb',(n,o)=>anc(o,/^EndEffector/)?'blue':anc(o,/^(Front|Left|Right)Wheel$/)?'gold':'ivory').then(o=>{
+B.g1=()=>B.glbAnim('models/cad/g1-dance.glb',n=>n==='blue'?'blue':'ivory');
+B.panda=()=>B.glbAnim('models/cad/panda.glb',(n,o)=>anc(o,/^(left_finger|right_finger)/)?'gold':'ivory');
+B.bibliobot=()=>B.glbAnim('models/cad/bibliobot.glb',(n,o)=>anc(o,/^(EndEffector|Manipulator)/)?'gold':anc(o,/^(Front|Left|Right)Wheel$/)?'gold':'ivory').then(o=>{
   // the tower shell is drawn see-through so the shelf sliders and the gripper inside stay visible
   o.group.traverse(n=>{if(n.isMesh&&(n.name==='world'||n.parent&&n.parent.name==='world')){n.material=new THREE.MeshStandardMaterial({color:0xDCD6C8,roughness:.6,transparent:true,opacity:.22,depthWrite:false,side:THREE.DoubleSide});n.renderOrder=2}});
   return o;});
-B.so101=()=>B.glbAnim('models/cad/so101.glb');
+B.so101=()=>B.glbAnim('models/cad/so101.glb',n=>n==='gold'?'gold':'ivory');
 
 // D-TA finger flexing. Four links along z, flexing toward -y about x; each pivot sits
 // in the overlap of two neighbouring links.
@@ -186,62 +186,73 @@ B.handtrack=()=>{
 };
 
 
-// Dr. CHA. A low platform with a ramp; a wheelchair rolls up, its rear wheels sit on two
-// pairs of rollers that turn them for cleaning, then it rolls back down.
+// Dr. CHA. A box platform with a ramp at each end and four roller cradles, two rollers with a
+// brush between them, one under each wheel. The wheelchair rolls on, the rollers turn its wheels
+// against the brushes while the solution sprays, then it rolls off the far ramp.
 B.drcha=()=>{
-  const g=new THREE.Group(),iv=M.ivory(),bl=M.blue(),gd=M.gold();
-  const deck=new THREE.Mesh(new THREE.BoxGeometry(1.2,.14,1.3),iv);deck.position.set(0,.07,-.15);g.add(deck);
-  const rampG=new THREE.BufferGeometry(),L=.9,H=.14,Wd=1.2;
-  const P=[-Wd/2,0,.5, Wd/2,0,.5, Wd/2,H,.5, -Wd/2,H,.5, -Wd/2,0,.5+L, Wd/2,0,.5+L];
-  rampG.setAttribute('position',new THREE.Float32BufferAttribute(P,3));rampG.setIndex([0,1,2,0,2,3, 3,2,5,3,5,4, 0,4,5,0,5,1, 0,3,4, 1,5,2]);rampG.computeVertexNormals();
-  g.add(new THREE.Mesh(rampG,iv));
-  const rol=[];for(const sx of [-1,1])for(const z of [-.42,-.18]){const r=new THREE.Mesh(new THREE.CylinderGeometry(.07,.07,.3,20),bl);r.rotation.z=Math.PI/2;r.position.set(sx*.42,.16,z);g.add(r);rol.push(r)}
-  const brush=new THREE.Mesh(new THREE.BoxGeometry(.06,.12,.3),iv);for(const sx of [-1,1]){const b=brush.clone();b.position.set(sx*.6,.3,-.3);g.add(b)}
-  // wheelchair
+  const g=new THREE.Group(),iv=M.ivory(),gd=M.gold(),V=(x,y,z)=>new THREE.Vector3(x,y,z);
+  const PW=1.1,PL=1.35,PH=.22,RL=.38;
+  const box=new THREE.Mesh(new THREE.BoxGeometry(PW,PH,PL),iv);box.position.y=PH/2;g.add(box);
+  const ramp=(dir)=>{const G=new THREE.BufferGeometry(),z0=dir*PL/2,z1=dir*(PL/2+RL),w=PW*.9/2;
+    G.setAttribute('position',new THREE.Float32BufferAttribute([-w,0,z0, w,0,z0, w,PH,z0, -w,PH,z0, -w,0,z1, w,0,z1],3));
+    G.setIndex(dir>0?[0,1,2,0,2,3,3,2,5,3,5,4,0,4,5,0,5,1,0,3,4,1,5,2]:[0,2,1,0,3,2,3,5,2,3,4,5,0,5,4,0,1,5,0,4,3,1,2,5]);G.computeVertexNormals();g.add(new THREE.Mesh(G,iv))};
+  ramp(1);ramp(-1);
+  const spin=[],brushes=[];
+  const cradle=(x,z)=>{for(const dz of [-.09,.09]){const r=new THREE.Mesh(new THREE.CylinderGeometry(.06,.06,.26,20),iv);r.rotation.z=Math.PI/2;r.position.set(x,PH+.01,z+dz);g.add(r);spin.push(r)}
+    const b=new THREE.Mesh(new THREE.CylinderGeometry(.045,.045,.22,14),gd);b.rotation.z=Math.PI/2;b.position.set(x,PH+.08,z);g.add(b);brushes.push(b);
+    const n=new THREE.Mesh(new THREE.CylinderGeometry(.012,.012,.12,8),iv);n.position.set(x+.17*Math.sign(x),PH+.06,z);n.rotation.z=.5*Math.sign(x);g.add(n)};
+  const RZ=.32;for(const x of [-.36,.36])for(const z of [-RZ,RZ])cradle(x,z);
+  // wheelchair: big rear wheels and small casters sit in the four cradles
   const wc=new THREE.Group();g.add(wc);
-  const tube=(a,b,r=.022)=>{const d=new THREE.Vector3().subVectors(b,a),m=new THREE.Mesh(new THREE.CylinderGeometry(r,r,d.length(),8),iv);m.position.addVectors(a,b).multiplyScalar(.5);m.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d.normalize());wc.add(m)};
-  const V=(x,y,z)=>new THREE.Vector3(x,y,z);
-  for(const sx of [-1,1]){tube(V(sx*.3,.33,-.3),V(sx*.3,.33,.25));tube(V(sx*.3,.33,-.3),V(sx*.3,.85,-.38));tube(V(sx*.3,.33,.25),V(sx*.3,.12,.3));tube(V(sx*.3,.5,-.3),V(sx*.3,.5,.2))}
-  const seat=new THREE.Mesh(new THREE.BoxGeometry(.6,.04,.5),iv);seat.position.set(0,.36,-.03);wc.add(seat);
-  const back=new THREE.Mesh(new THREE.BoxGeometry(.6,.4,.03),iv);back.position.set(0,.62,-.34);back.rotation.x=-.15;wc.add(back);
+  const tube=(a,b,r=.018)=>{const d=new THREE.Vector3().subVectors(b,a),m=new THREE.Mesh(new THREE.CylinderGeometry(r,r,d.length(),8),iv);m.position.addVectors(a,b).multiplyScalar(.5);m.quaternion.setFromUnitVectors(V(0,1,0),d.normalize());wc.add(m)};
+  const R1=.3,R2=.08;
+  for(const sx of [-1,1]){const x=sx*.3;
+    tube(V(x,.38,-RZ),V(x,.38,RZ-.05));tube(V(x,.38,-RZ),V(x,.9,-RZ-.08));tube(V(x,.38,RZ-.05),V(x,R2,RZ));tube(V(x,.38,RZ-.05),V(x,.12,RZ+.2));
+    tube(V(x,.58,-RZ+.02),V(x,.58,RZ-.1));tube(V(x,.9,-RZ-.08),V(x,.92,-RZ-.2))}
+  const seat=new THREE.Mesh(new THREE.BoxGeometry(.6,.03,.48),iv);seat.position.set(0,.4,0);wc.add(seat);
+  const back=new THREE.Mesh(new THREE.BoxGeometry(.6,.42,.02),iv);back.position.set(0,.66,-RZ-.04);back.rotation.x=-.12;wc.add(back);
+  const fp=new THREE.Mesh(new THREE.BoxGeometry(.5,.02,.12),iv);fp.position.set(0,.12,RZ+.22);wc.add(fp);
   const wheels=[];
-  for(const sx of [-1,1]){
-    const w=new THREE.Group();w.position.set(sx*.37,.3,-.3);wc.add(w);wheels.push(w);
-    const tire=new THREE.Mesh(new THREE.TorusGeometry(.28,.025,10,40),gd);tire.rotation.y=Math.PI/2;w.add(tire);
-    for(let k=0;k<8;k++){const sp=new THREE.Mesh(new THREE.CylinderGeometry(.006,.006,.54,4),iv);sp.rotation.x=k*Math.PI/8;w.add(sp)}
-    const c=new THREE.Mesh(new THREE.CylinderGeometry(.05,.05,.03,16),gd);c.rotation.z=Math.PI/2;c.position.set(sx*.3,.05,.3);wc.add(c);
-  }
-  const on=new THREE.Vector3(0,.14,-.0),off=new THREE.Vector3(0,0,1.55);
+  const wheel=(x,z,R,big)=>{const w=new THREE.Group();w.position.set(x,R,z);wc.add(w);wheels.push([w,R]);
+    w.add(new THREE.Mesh(new THREE.TorusGeometry(R,big?.022:.02,10,big?44:20),iv).rotateY(Math.PI/2));
+    if(big){w.add(new THREE.Mesh(new THREE.TorusGeometry(R*.88,.008,6,40),iv).rotateY(Math.PI/2));for(let k=0;k<12;k++){const sp=new THREE.Mesh(new THREE.CylinderGeometry(.004,.004,2*R,4),iv);sp.rotation.x=k*Math.PI/12;w.add(sp)}}};
+  for(const sx of [-1,1]){wheel(sx*.36,-RZ,R1,true);wheel(sx*.36,RZ,R2,false)}
   const tick=(t)=>{
-    const T=12,u=(t%T)/T;let p,spin=0;
-    if(u<.3){p=THREE.MathUtils.smoothstep(u,0,.3)}else if(u<.7){p=1;spin=(u-.3)*60}else{p=1-THREE.MathUtils.smoothstep(u,.7,1)}
-    wc.position.lerpVectors(off,on,p);const z=wc.position.z;
-    wc.position.y=z<=.5?H:z<.5+L?H*(1-(z-.5)/L):0;wc.rotation.x=z>.5&&z<.5+L?Math.atan(H/L):0;
-    wheels.forEach(w=>w.rotation.x=-wc.position.z/.28-spin);rol.forEach(r=>r.rotation.x=spin*4);
+    const T=14,u=(t%T)/T,Lz=PL/2+RL+.5;let z,s=0;
+    if(u<.3)z=-Lz+(Lz)*THREE.MathUtils.smootherstep(u,0,.3);else if(u<.7){z=0;s=(u-.3)*T}else z=Lz*THREE.MathUtils.smootherstep(u,.7,1);
+    // height follows the deck and both ramps under the wheelchair's centre
+    const az=Math.abs(z),y=az<=PL/2?PH:az<PL/2+RL?PH*(1-(az-PL/2)/RL):0;
+    wc.position.set(0,y,z);wc.rotation.x=az>PL/2&&az<PL/2+RL?Math.sign(z)*Math.atan(PH/RL):0;
+    wheels.forEach(([w,R])=>w.rotation.x=(z+s*.6)/R);spin.forEach(r=>r.rotation.x=-s*8);brushes.forEach(b=>b.rotation.x=s*14);
   };
-  tick(0);const box=new THREE.Box3(V(-.7,0,-.85),V(.7,.9,1.45));
-  return Promise.resolve({group:g,box,tick});
+  tick(0);const bx=new THREE.Box3(V(-.65,0,-1.25),V(.65,1.15,1.25));
+  return Promise.resolve({group:g,box:bx,tick});
 };
 
 // DEXTRA. Lower body of a 12-DOF Dynamixel humanoid, six servos per leg
 // (hip yaw, roll, pitch, knee, ankle pitch, roll), stepping in place.
 B.dextra=()=>{
-  const g=new THREE.Group(),iv=M.ivory(),bl=M.blue();
+  const g=new THREE.Group(),outer=new THREE.Group(),iv=M.ivory(),bl=M.ivory();outer.add(g);
   const servo=(rx)=>{const s=new THREE.Group();const b=new THREE.Mesh(new THREE.BoxGeometry(.28,.46,.34),bl);s.add(b);const h=new THREE.Mesh(new THREE.CylinderGeometry(.1,.1,.04,20),iv);h.rotation.z=Math.PI/2;h.position.x=.16;s.add(h);if(rx)s.rotation.z=rx;return s};
   const plate=(w,h,d)=>new THREE.Mesh(new THREE.BoxGeometry(w,h,d),iv);
-  const pel=plate(1.05,.08,.5);pel.position.y=2.3;g.add(pel);
+  const pel=plate(1.2,.08,.7);pel.position.y=2.3;g.add(pel);
+  const body=new THREE.Group();body.position.y=2.34;g.add(body);
+  const shell=plate(1.3,1.15,1.0);shell.position.y=.6;body.add(shell);
+  const lid=plate(1.36,.05,1.06);lid.position.y=1.19;body.add(lid);
+  for(const y of [.3,.65,.95]){const r=plate(1.32,.03,1.02);r.position.y=y;body.add(r)}
+  const brd=plate(.4,.04,.3);brd.position.set(.2,1.24,0);body.add(brd);
   const legs=[];
   for(const sx of [-1,1]){
-    const J={};const yaw=new THREE.Group();yaw.position.set(sx*.3,2.26,0);g.add(yaw);
+    const J={};const yaw=new THREE.Group();yaw.position.set(sx*.34,2.26,0);g.add(yaw);
     const s1=servo();s1.rotation.x=Math.PI/2;s1.position.y=-.2;yaw.add(s1);
     const roll=new THREE.Group();roll.position.y=-.42;yaw.add(roll);const s2=servo();s2.position.y=-.12;s2.rotation.y=Math.PI/2;roll.add(s2);
     const pitch=new THREE.Group();pitch.position.y=-.34;roll.add(pitch);const s3=servo();s3.position.y=-.1;pitch.add(s3);
-    const th=plate(.3,.62,.06);th.position.set(0,-.5,.2);pitch.add(th);const th2=th.clone();th2.position.z=-.2;pitch.add(th2);
-    const knee=new THREE.Group();knee.position.y=-.82;pitch.add(knee);const s4=servo();s4.position.y=-.06;knee.add(s4);
-    const sh=plate(.3,.62,.06);sh.position.set(0,-.5,.2);knee.add(sh);const sh2=sh.clone();sh2.position.z=-.2;knee.add(sh2);
-    const ank=new THREE.Group();ank.position.y=-.82;knee.add(ank);const s5=servo();s5.position.y=0;ank.add(s5);
+    const th=plate(.3,.4,.06);th.position.set(0,-.32,.2);pitch.add(th);const th2=th.clone();th2.position.z=-.2;pitch.add(th2);
+    const knee=new THREE.Group();knee.position.y=-.55;pitch.add(knee);const s4=servo();s4.position.y=-.06;knee.add(s4);
+    const sh=plate(.3,.4,.06);sh.position.set(0,-.32,.2);knee.add(sh);const sh2=sh.clone();sh2.position.z=-.2;knee.add(sh2);
+    const ank=new THREE.Group();ank.position.y=-.55;knee.add(ank);const s5=servo();s5.position.y=0;ank.add(s5);
     const ar=new THREE.Group();ar.position.y=-.32;ank.add(ar);const s6=servo();s6.rotation.y=Math.PI/2;s6.position.y=0;ar.add(s6);
-    const foot=plate(.5,.06,.8);foot.position.set(0,-.26,.1);ar.add(foot);
+    const foot=plate(.62,.06,.95);foot.position.set(sx*.05,-.26,.12);ar.add(foot);const bat=plate(.18,.16,.45);bat.position.set(sx*.2,-.15,.1);ar.add(bat);
     legs.push({sx,roll,pitch,knee,ank,ar});
   }
   const tick=(t)=>{
@@ -249,10 +260,10 @@ B.dextra=()=>{
     legs.forEach((l,i)=>{const ph=w+i*Math.PI,lift=Math.max(0,Math.sin(ph));
       l.pitch.rotation.x=-.35-.35*lift;l.knee.rotation.x=.7+.7*lift;l.ank.rotation.x=-.35-.35*lift;
       l.roll.rotation.z=.06*Math.sin(w);l.ar.rotation.z=-.06*Math.sin(w)});
-    g.position.y=-.05*Math.abs(Math.sin(w));
+    g.position.y=-.05*Math.abs(Math.sin(w));body.rotation.z=.05*Math.sin(w);
   };
-  tick(0);g.updateMatrixWorld(true);const box=new THREE.Box3().setFromObject(g);box.expandByScalar(.05);
-  return Promise.resolve({group:g,box,tick});
+  tick(0);outer.updateMatrixWorld(true);const box=new THREE.Box3().setFromObject(outer);box.expandByScalar(.15);
+  return Promise.resolve({group:outer,box,tick});
 };
 
 // ---- views ----
