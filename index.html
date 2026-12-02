@@ -690,6 +690,7 @@ html.light .nav-links a.on{color:#B58F00}
 .lab-line .btn,.lab-btn{text-decoration:none}
 .label .lab-line .btn{color:var(--ink);border-color:rgba(0,0,0,.25);background:transparent}
 .label .lab-line .btn:hover{background:var(--gold);border-color:var(--gold);color:#0D0C0A}
+@media (min-width:901px){.duo .hero3d{transform:translate(clamp(0px,5.5vw,120px),-11%);height:min(74svh,720px)}}
 </style></head>
 <body><div id="ch"></div><div id="cv"></div>
 
@@ -1513,5 +1514,11 @@ function loop(){cancelAnimationFrame(raf);(function f(){if(!visible)return;const
 new IntersectionObserver(function(es){visible=es[0].isIntersecting;if(visible&&ready>=2)loop()}).observe(stage);
 apply();
 }}
+</script>
+<script>
+/* the Hand Lab button sits on the same line as Email, Scholar, GitHub, LinkedIn, flush with the right edge of the page column */
+(function(){var st=document.getElementById('stage'),v=st&&st.querySelector('.view'),bt=document.querySelector('.hero-btns'),w=document.querySelector('.duo-in');if(!v||!bt||!w)return;
+function place(){if(innerWidth<=900){v.style.top=v.style.right=v.style.bottom='';return}var s=st.getBoundingClientRect(),b=bt.getBoundingClientRect(),r=w.getBoundingClientRect().right-parseFloat(getComputedStyle(w).paddingRight);v.style.bottom='auto';v.style.top=(b.top-s.top)+'px';v.style.right=(s.right-r)+'px'}
+place();addEventListener('resize',place);addEventListener('load',place);if(document.fonts)document.fonts.ready.then(place)})();
 </script>
 </body></html>
