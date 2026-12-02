@@ -691,6 +691,33 @@ html.light .nav-links a.on{color:#B58F00}
 .label .lab-line .btn{color:var(--ink);border-color:rgba(0,0,0,.25);background:transparent}
 .label .lab-line .btn:hover{background:var(--gold);border-color:var(--gold);color:#0D0C0A}
 @media (min-width:901px){.duo .hero3d{transform:translate(clamp(0px,5.5vw,120px),-11%);height:min(74svh,720px)}}
+/* Research, two candidate looks. v-tidy keeps the gallery, v-plain drops it. Both share the structure fixes */
+#research.v-tidy .idx,#research.v-plain .idx{display:none}
+#research.v-tidy .label,#research.v-plain .label{width:100%;margin:16px 0 0}
+#research.v-tidy .card.feat,#research.v-plain .card.feat{grid-template-columns:minmax(0,1fr) 400px;gap:40px;align-items:stretch}
+#research.v-tidy .feat .label,#research.v-plain .feat .label{margin:0;display:flex;flex-direction:column;justify-content:center}
+#research.v-tidy .papers,#research.v-plain .papers{gap:64px 40px;align-items:stretch}
+#research.v-plain .hang{padding:0}
+#research.v-plain .hang::before,#research.v-plain .gilt::before{display:none}
+#research.v-plain .gilt{padding:0;background:none;box-shadow:none}
+#research.v-plain .gilt>.frame{box-shadow:none;outline:1px solid var(--border)}
+#research.v-plain .ex:hover .gilt{transform:none}
+#research.v-plain .label{background:none;color:var(--text);box-shadow:none;padding:0}
+#research.v-plain .feat .label{padding:0}
+#research.v-plain .label .c-title{color:var(--text)}
+#research.v-plain .label .by{color:var(--muted)}#research.v-plain .label .by .me{color:var(--text)}
+#research.v-plain .label .txt,#research.v-plain .label .sub,#research.v-plain .label .medium{color:var(--sub)}
+#research.v-plain .label .meta-line,#research.v-plain .label .tools,#research.v-plain .label .c-title .arr{color:var(--muted)}
+#research.v-plain .label .t{border-color:var(--rule);color:var(--sub)}
+#research.v-plain .label .t.o{color:var(--muted);border-color:var(--border)}
+#research.v-plain .label .live-dot{color:var(--hl);border-color:var(--hl)}
+#research.v-plain .label .ws{background:var(--hl-soft);color:var(--text)}
+#research.v-plain .label .ws li::before{background:var(--gold)}#research.v-plain .label .ws span{color:var(--muted)}
+#research.v-plain .label .tl{color:var(--sub);border-color:var(--rule)}#research.v-plain .label .tl:hover{color:var(--text);border-color:var(--hl)}
+#research.v-plain .label .abs-text{color:var(--sub);border-color:var(--hl)}
+#research.v-plain .label .c-title a{background-image:linear-gradient(var(--gold),var(--gold))}
+#research.v-plain .label .lab-line .btn{color:var(--text);border-color:var(--rule);background:var(--bg)}
+#research.v-plain .pi-row{padding-top:8px}
 </style></head>
 <body><div id="ch"></div><div id="cv"></div>
 
