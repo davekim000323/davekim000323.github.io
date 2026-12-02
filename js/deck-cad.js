@@ -58,9 +58,10 @@ B.glbAnim=(url,map)=>new Promise((ok,no)=>loader.load(url,g=>{
   ok({group:g.scene,box,tick:(t)=>{if(clip)mix.setTime(t%clip.duration)}});
 },undefined,no));
 
-B.g1=()=>B.glbAnim('models/cad/g1-dance.glb');
-B.panda=()=>B.glbAnim('models/cad/panda.glb');
-B.bibliobot=()=>B.glbAnim('models/cad/bibliobot.glb').then(o=>{
+const anc=(o,re)=>{for(let q=o;q;q=q.parent)if(re.test(q.name||''))return true;return false};
+B.g1=()=>B.glbAnim('models/cad/g1-dance.glb',n=>n==='steel'?'blue':'ivory');
+B.panda=()=>B.glbAnim('models/cad/panda.glb',(n,o)=>anc(o,/^(hand|left_finger|right_finger)/)?'blue':'ivory');
+B.bibliobot=()=>B.glbAnim('models/cad/bibliobot.glb',(n,o)=>anc(o,/^EndEffector/)?'blue':anc(o,/^(Front|Left|Right)Wheel$/)?'gold':'ivory').then(o=>{
   // the tower shell is drawn see-through so the shelf sliders and the gripper inside stay visible
   o.group.traverse(n=>{if(n.isMesh&&(n.name==='world'||n.parent&&n.parent.name==='world')){n.material=new THREE.MeshStandardMaterial({color:0xDCD6C8,roughness:.6,transparent:true,opacity:.22,depthWrite:false,side:THREE.DoubleSide});n.renderOrder=2}});
   return o;});
@@ -92,14 +93,14 @@ B.dta=()=>new Promise((ok,no)=>loader.load('models/cad/dta-finger.glb',f=>{
     for(let k=1;k<links.length;k++){const pz=pivW[k].z,py=y[k-1]+off;v.push([k-1,new THREE.Vector3(cx,py,pz-.35)]);v.push([k,new THREE.Vector3(cx,py,pz+.35)])}
     const L=links.length-1,last=bx[ord[L]];v.push([L,new THREE.Vector3(cx,(side<0?last.min.y+.25:last.max.y-.25),last.max.z-.4)]);
     return v.map(([k,p])=>[k,p.sub(pivW[k])]);};
-  const T=[via(-1),via(1)].map(v=>({v,mesh:new THREE.Mesh(new THREE.BufferGeometry(),M.gold())}));T.forEach(t=>g.add(t.mesh));
+  const T=[via(-1)].map(v=>({v,mesh:new THREE.Mesh(new THREE.BufferGeometry(),M.gold())}));T.forEach(t=>g.add(t.mesh));
   const w=new THREE.Vector3(),inv=new THREE.Matrix4();
   const tendons=()=>{g.updateMatrixWorld(true);inv.copy(g.matrixWorld).invert();
     T.forEach(t=>{const pts=t.v.map(([k,p])=>w.copy(p).applyMatrix4(links[k].matrixWorld).applyMatrix4(inv).clone());
       t.mesh.geometry.dispose();t.mesh.geometry=new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts,false,'centripetal'),48,.07,6,false)})};
   g.rotation.x=-Math.PI/2;
   // hard stop at the exported pose: the finger only flexes from there, never past straight
-  const Q=[0,.95,.85,.7],pose=p=>{for(let k=1;k<links.length;k++)links[k].rotation.x=-Q[k]*p*1.1};
+  const Q=[0,.95,.85,.7],pose=p=>{for(let k=1;k<links.length;k++)links[k].rotation.x=Q[k]*p*1.1};
   const tick=(t)=>{pose(reduce?.4:.5-.5*Math.cos(t*Math.PI*2/2.8));tendons()};
   const box=new THREE.Box3();[0,1].forEach(p=>{pose(p);g.updateMatrixWorld(true);ms.forEach(o=>box.union(new THREE.Box3().setFromObject(o)))});
   const c=new THREE.Vector3();g.updateMatrixWorld(true);
@@ -184,6 +185,76 @@ B.handtrack=()=>{
   return Promise.resolve({group:g,box,tick});
 };
 
+
+// Dr. CHA. A low platform with a ramp; a wheelchair rolls up, its rear wheels sit on two
+// pairs of rollers that turn them for cleaning, then it rolls back down.
+B.drcha=()=>{
+  const g=new THREE.Group(),iv=M.ivory(),bl=M.blue(),gd=M.gold();
+  const deck=new THREE.Mesh(new THREE.BoxGeometry(1.2,.14,1.3),iv);deck.position.set(0,.07,-.15);g.add(deck);
+  const rampG=new THREE.BufferGeometry(),L=.9,H=.14,Wd=1.2;
+  const P=[-Wd/2,0,.5, Wd/2,0,.5, Wd/2,H,.5, -Wd/2,H,.5, -Wd/2,0,.5+L, Wd/2,0,.5+L];
+  rampG.setAttribute('position',new THREE.Float32BufferAttribute(P,3));rampG.setIndex([0,1,2,0,2,3, 3,2,5,3,5,4, 0,4,5,0,5,1, 0,3,4, 1,5,2]);rampG.computeVertexNormals();
+  g.add(new THREE.Mesh(rampG,iv));
+  const rol=[];for(const sx of [-1,1])for(const z of [-.42,-.18]){const r=new THREE.Mesh(new THREE.CylinderGeometry(.07,.07,.3,20),bl);r.rotation.z=Math.PI/2;r.position.set(sx*.42,.16,z);g.add(r);rol.push(r)}
+  const brush=new THREE.Mesh(new THREE.BoxGeometry(.06,.12,.3),iv);for(const sx of [-1,1]){const b=brush.clone();b.position.set(sx*.6,.3,-.3);g.add(b)}
+  // wheelchair
+  const wc=new THREE.Group();g.add(wc);
+  const tube=(a,b,r=.022)=>{const d=new THREE.Vector3().subVectors(b,a),m=new THREE.Mesh(new THREE.CylinderGeometry(r,r,d.length(),8),iv);m.position.addVectors(a,b).multiplyScalar(.5);m.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d.normalize());wc.add(m)};
+  const V=(x,y,z)=>new THREE.Vector3(x,y,z);
+  for(const sx of [-1,1]){tube(V(sx*.3,.33,-.3),V(sx*.3,.33,.25));tube(V(sx*.3,.33,-.3),V(sx*.3,.85,-.38));tube(V(sx*.3,.33,.25),V(sx*.3,.12,.3));tube(V(sx*.3,.5,-.3),V(sx*.3,.5,.2))}
+  const seat=new THREE.Mesh(new THREE.BoxGeometry(.6,.04,.5),iv);seat.position.set(0,.36,-.03);wc.add(seat);
+  const back=new THREE.Mesh(new THREE.BoxGeometry(.6,.4,.03),iv);back.position.set(0,.62,-.34);back.rotation.x=-.15;wc.add(back);
+  const wheels=[];
+  for(const sx of [-1,1]){
+    const w=new THREE.Group();w.position.set(sx*.37,.3,-.3);wc.add(w);wheels.push(w);
+    const tire=new THREE.Mesh(new THREE.TorusGeometry(.28,.025,10,40),gd);tire.rotation.y=Math.PI/2;w.add(tire);
+    for(let k=0;k<8;k++){const sp=new THREE.Mesh(new THREE.CylinderGeometry(.006,.006,.54,4),iv);sp.rotation.x=k*Math.PI/8;w.add(sp)}
+    const c=new THREE.Mesh(new THREE.CylinderGeometry(.05,.05,.03,16),gd);c.rotation.z=Math.PI/2;c.position.set(sx*.3,.05,.3);wc.add(c);
+  }
+  const on=new THREE.Vector3(0,.14,-.0),off=new THREE.Vector3(0,0,1.55);
+  const tick=(t)=>{
+    const T=12,u=(t%T)/T;let p,spin=0;
+    if(u<.3){p=THREE.MathUtils.smoothstep(u,0,.3)}else if(u<.7){p=1;spin=(u-.3)*60}else{p=1-THREE.MathUtils.smoothstep(u,.7,1)}
+    wc.position.lerpVectors(off,on,p);const z=wc.position.z;
+    wc.position.y=z<=.5?H:z<.5+L?H*(1-(z-.5)/L):0;wc.rotation.x=z>.5&&z<.5+L?Math.atan(H/L):0;
+    wheels.forEach(w=>w.rotation.x=-wc.position.z/.28-spin);rol.forEach(r=>r.rotation.x=spin*4);
+  };
+  tick(0);const box=new THREE.Box3(V(-.7,0,-.85),V(.7,.9,1.45));
+  return Promise.resolve({group:g,box,tick});
+};
+
+// DEXTRA. Lower body of a 12-DOF Dynamixel humanoid, six servos per leg
+// (hip yaw, roll, pitch, knee, ankle pitch, roll), stepping in place.
+B.dextra=()=>{
+  const g=new THREE.Group(),iv=M.ivory(),bl=M.blue();
+  const servo=(rx)=>{const s=new THREE.Group();const b=new THREE.Mesh(new THREE.BoxGeometry(.28,.46,.34),bl);s.add(b);const h=new THREE.Mesh(new THREE.CylinderGeometry(.1,.1,.04,20),iv);h.rotation.z=Math.PI/2;h.position.x=.16;s.add(h);if(rx)s.rotation.z=rx;return s};
+  const plate=(w,h,d)=>new THREE.Mesh(new THREE.BoxGeometry(w,h,d),iv);
+  const pel=plate(1.05,.08,.5);pel.position.y=2.3;g.add(pel);
+  const legs=[];
+  for(const sx of [-1,1]){
+    const J={};const yaw=new THREE.Group();yaw.position.set(sx*.3,2.26,0);g.add(yaw);
+    const s1=servo();s1.rotation.x=Math.PI/2;s1.position.y=-.2;yaw.add(s1);
+    const roll=new THREE.Group();roll.position.y=-.42;yaw.add(roll);const s2=servo();s2.position.y=-.12;s2.rotation.y=Math.PI/2;roll.add(s2);
+    const pitch=new THREE.Group();pitch.position.y=-.34;roll.add(pitch);const s3=servo();s3.position.y=-.1;pitch.add(s3);
+    const th=plate(.3,.62,.06);th.position.set(0,-.5,.2);pitch.add(th);const th2=th.clone();th2.position.z=-.2;pitch.add(th2);
+    const knee=new THREE.Group();knee.position.y=-.82;pitch.add(knee);const s4=servo();s4.position.y=-.06;knee.add(s4);
+    const sh=plate(.3,.62,.06);sh.position.set(0,-.5,.2);knee.add(sh);const sh2=sh.clone();sh2.position.z=-.2;knee.add(sh2);
+    const ank=new THREE.Group();ank.position.y=-.82;knee.add(ank);const s5=servo();s5.position.y=0;ank.add(s5);
+    const ar=new THREE.Group();ar.position.y=-.32;ank.add(ar);const s6=servo();s6.rotation.y=Math.PI/2;s6.position.y=0;ar.add(s6);
+    const foot=plate(.5,.06,.8);foot.position.set(0,-.26,.1);ar.add(foot);
+    legs.push({sx,roll,pitch,knee,ank,ar});
+  }
+  const tick=(t)=>{
+    const w=t*Math.PI*2/3.2;
+    legs.forEach((l,i)=>{const ph=w+i*Math.PI,lift=Math.max(0,Math.sin(ph));
+      l.pitch.rotation.x=-.35-.35*lift;l.knee.rotation.x=.7+.7*lift;l.ank.rotation.x=-.35-.35*lift;
+      l.roll.rotation.z=.06*Math.sin(w);l.ar.rotation.z=-.06*Math.sin(w)});
+    g.position.y=-.05*Math.abs(Math.sin(w));
+  };
+  tick(0);g.updateMatrixWorld(true);const box=new THREE.Box3().setFromObject(g);box.expandByScalar(.05);
+  return Promise.resolve({group:g,box,tick});
+};
+
 // ---- views ----
 const views=[];
 const io=new IntersectionObserver(es=>es.forEach(e=>{const v=e.target.__cad;if(v)v.on=e.isIntersecting}),{rootMargin:'80px'});
@@ -211,8 +282,8 @@ function frame(now){
     if(v.cv.width!==w||v.cv.height!==hh){v.cv.width=w;v.cv.height=hh}
     if(W!==w||H!==hh){R.setSize(w,hh,false);W=w;H=hh}
     const tt=reduce?0:t+v.t0;
-    v.o.tick(tt);
-    v.piv.rotation.y=v.key==='handtrack'?0:v.yaw+(reduce?0:tt*.35);v.piv.position.y=reduce?0:Math.sin(tt*1.1)*v.dist*.012;
+    v.o.tick(tt*.5);
+    v.piv.rotation.y=v.key==='handtrack'?0:v.yaw+(reduce?0:tt*.1);v.piv.position.y=reduce?0:Math.sin(tt*.6)*v.dist*.01;
     // overlapped frames show only their left part: sit the model in the part you can see
     const pf=v.h.closest('.pf'),nx=pf&&pf.nextElementSibling;
     let vis=1;if(nx&&!pf.matches(':hover')){vis=Math.min(1,Math.max(.2,(nx.getBoundingClientRect().left-r.left)/r.width))}
