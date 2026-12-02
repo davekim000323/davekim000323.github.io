@@ -33,8 +33,8 @@ function recolor(root,map){root.traverse(o=>{if(o.isMesh){const n=(o.material&&o
 function fit(view,box,pad){
   const c=box.getCenter(new THREE.Vector3()),sz=box.getSize(new THREE.Vector3());
   const k=pad||1.12,t=Math.tan(THREE.MathUtils.degToRad(view.cam.fov/2));
-  view.hy=.5*sz.y*k;
-  view.hx=.5*(view.key==='handtrack'?sz.x:Math.max(sz.x,sz.z)*.95)*k;
+  // every model framed by its largest dimension, so they all read at a similar size
+  const D=Math.max(sz.x,sz.y,sz.z);view.hy=.5*D*k;view.hx=.5*D*k;
   view.center=c;view.tanv=t;view.dist=view.hy/t;
 }
 function bone(a,b,r,mat){ // capsule between two points, updated every frame
@@ -239,7 +239,7 @@ holders.forEach((h,i)=>{
   B[key]().then(o=>{
     const piv=new THREE.Group();piv.add(o.group);v.scene.add(piv);v.piv=piv;v.o=o;
     const c=o.box.getCenter(new THREE.Vector3());o.group.position.sub(c);o.box.translate(c.clone().negate());
-    fit(v,o.box,{g1:1.06,skeleton:1.04,mckibben:.92,panda:1.12,so101:1.1,bibliobot:1.04,drcha:1.0,dextra:1.1,dta:1.1}[key]||1.1);v.ready=true;h.classList.add('cad-on');
+    fit(v,o.box,1.02);v.ready=true;h.classList.add('cad-on');
   }).catch(()=>{});
 });
 
