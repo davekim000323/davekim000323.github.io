@@ -829,6 +829,36 @@ html.light mark.hi{background:linear-gradient(transparent 55%,rgba(39,116,174,.2
 .sec-head h2{color:var(--name);font-size:calc(var(--nf,96px)*.62);line-height:.85;letter-spacing:-.045em;margin-left:-.03em}
 .sec{--nf:calc(min(var(--hl-w),56svh)*.23)}#about{--nf:calc(min(var(--hl-w),56svh)*.23)}
 .sec-head h2 em{color:var(--name);opacity:.55}
+/* Dec 2: Intro page, same two blocks as the hero, fills one screen */
+.intro-pg{--nf:calc(min(var(--hl-w),56svh)*.23);min-height:calc(100svh - var(--nav-h));display:flex;align-items:center;padding:64px 0;border-top:1px solid var(--border)}
+.ip-in{width:100%;display:grid;grid-template-columns:var(--hero-cols);align-items:center}
+.ip-l{grid-column:2;min-width:0}.ip-r{grid-column:4;min-width:0}
+.ip-title{font-family:var(--display);font-weight:400;font-size:var(--nf);line-height:.8;letter-spacing:-.045em;color:var(--name);margin:0 0 24px -.04em}
+.intro-pg .role{width:100%;margin:0 0 16px;font-size:20px}
+.intro-pg .lead{font-size:16px;line-height:1.65;color:var(--sub);max-width:none}
+.intro-pg .lead+.lead{margin-top:12px}
+.intro-pg .lead a,.intro-pg .highlights a,.intro-pg .intro-side a{color:var(--text);background:none;text-decoration:none;transition:color .2s}
+.intro-pg .lead a:hover,.intro-pg .highlights a:hover,.intro-pg .intro-side a:hover{color:var(--gold);background:none}
+html.light .intro-pg .lead a:hover,html.light .intro-pg .highlights a:hover{color:#8A6D1E}
+.intro-pg .intro-int{margin:0;max-width:none}
+.intro-pg .highlights{margin:24px 0 0;max-width:none}
+.intro-pg .intro-side{display:grid;grid-template-columns:1fr 1fr;gap:40px;margin-top:40px}
+.intro-pg .intro-side>div+div{margin-top:0}
+.intro-pg .intro-side .news{max-height:220px}
+.ip-hob{display:grid;grid-template-columns:1fr 1fr 1.3fr;gap:24px;margin-top:32px;padding-top:20px;border-top:1px solid var(--rule)}
+.ip-h{display:block;font-family:var(--display);font-size:18px;color:var(--text);margin-bottom:8px}
+.ip-h small{font-family:var(--sans);font-size:12px;color:var(--muted);margin-left:6px}
+.ip-hob b{display:block;font-weight:500;font-size:14px;color:var(--text)}
+.ip-hob p,.ip-hob li{font-size:13px;line-height:1.5;color:var(--sub)}
+.ip-hob ol{list-style:none;margin:0;padding:0}
+.ip-hob li a{color:var(--sub);text-decoration:none;transition:color .2s}.ip-hob li a:hover{color:var(--gold)}
+.ip-hob li i{font-style:normal;color:var(--muted)}
+.ip-films{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.ip-films a{display:block;aspect-ratio:2/3;overflow:hidden;background:var(--lift);outline:1px solid transparent;transition:transform .25s var(--ease),outline-color .2s}
+.ip-films a:hover{transform:translateY(-4px);outline-color:var(--gold)}
+.ip-films img{width:100%;height:100%;object-fit:cover;display:block}
+@media (max-width:1100px){.ip-l,.ip-r{grid-column:2}.ip-r{margin-top:40px}}
+@media (max-width:640px){.ip-hob{grid-template-columns:1fr 1fr}.ip-hob>div:last-child{grid-column:1/-1}.intro-pg .intro-side{grid-template-columns:1fr}}
 </style></head>
 <body><div id="ch"></div><div id="cv"></div>
 
@@ -871,15 +901,16 @@ html.light mark.hi{background:linear-gradient(transparent 55%,rgba(39,116,174,.2
   </div>
 </section>
 
-<section class="wrap intro" id="about">
-  <div class="intro-grid rv">
-    <div class="sec-head intro-head"><div><span class="idx">Introduction</span><h2>In Detail</h2></div></div>
-    
-
-  
-    <div class="intro-text">
+<section class="intro-pg" id="about">
+  <div class="ip-in">
+    <div class="ip-l">
+      <h2 class="ip-title">Intro</h2>
+      <p class="role">In Detail</p>
       <p class="lead">I'm a Mechanical Engineering Ph.D. student at UCLA with a focus on Robotics (DRoM), Systems &amp; Control, where I am fortunate to be co-advised by <a href="https://clites.seas.ucla.edu" target="_blank" rel="noopener">Prof. Clites</a> and <a href="https://flexible.seas.ucla.edu/group" target="_blank" rel="noopener">Prof. Hopkins</a>. My research spans the full-stack design of bioinspired robots, from mechanism design to control for safe physical interaction and robot learning for dexterous manipulation.</p>
       <p class="lead lead-2">The central question of my Ph.D. is how to optimally design and control a robot hand that can safely and dexterously interact with unstructured environments. Before doing research at UCLA, I graduated Summa Cum Laude from Yonsei University. I have experience working on the Jump Enhancing Textile-Suit at Yonsei&rsquo;s <a href="https://hcr.yonsei.ac.kr/" target="_blank" rel="noopener">HCAIR Lab</a>, and the Dual-Transmission Actuator for prosthetics at Seoul National University&rsquo;s <a href="https://www.biorobotics.snu.ac.kr/" target="_blank" rel="noopener">Biorobotics Lab</a>. At <a href="https://y-yai.com/" target="_blank" rel="noopener">Yonsei Artificial Intelligence</a>, I worked on sim-to-real of IMU-free bipedal humanoids and a zero-demonstration VLA fine-tuning method using reinforcement-learned rollouts for the SO-101.</p>
+      <div class="ip-hob" id="intro-hob" aria-label="Outside the lab"></div>
+    </div>
+    <div class="ip-r">
       <ol class="interests intro-int">
         <li><svg viewBox="0 0 36 32" fill="none"><path d="M6 13 L20 10 L25 13 L11 16 Z" stroke="currentColor" stroke-width="1.2"/><path d="M6 13 L6 19 L11 22 L11 16 Z" stroke="currentColor" stroke-width="1.2"/><path d="M11 16 L25 13 L25 19 L11 22 Z" stroke="currentColor" stroke-width="1.2"/><line x1="22" y1="11.5" x2="22" y2="7.5" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/><rect x="17" y="5" width="10" height="4" rx="1" stroke="currentColor" stroke-width="1.1"/><polyline points="6,19 4,23 5,29" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/><polyline points="11,22 9.5,26 10.5,29" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/><polyline points="25,19 27,23 26,29" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/><polyline points="20,22 21.5,26 20.5,29" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span><b>01</b>Bioinspired Robot Design</span></li>
         <li><svg viewBox="0 0 32 34" fill="none"><g><path d="M16 3 L23 7 L16 11 L9 7 Z" stroke="currentColor" stroke-width="1.15" stroke-linejoin="round"/><path d="M23 7 L23 15 L16 19 L16 11 Z" stroke="currentColor" stroke-width="1.15" stroke-linejoin="round"/><path d="M9 7 L16 11 L16 19 L9 15 Z" stroke="currentColor" stroke-width="1.15" stroke-linejoin="round"/></g><rect x="8.5" y="22" width="2" height="5" rx="1" stroke="currentColor" stroke-width="1.05"/><rect x="11" y="20.5" width="2.3" height="6.5" rx="1.15" stroke="currentColor" stroke-width="1.05"/><rect x="13.8" y="19.5" width="2.7" height="7.5" rx="1.35" stroke="currentColor" stroke-width="1.1"/><rect x="17" y="20.5" width="2.3" height="6.5" rx="1.15" stroke="currentColor" stroke-width="1.05"/><path d="M20.5 25 Q23.5 24 24.2 26 Q24.8 28.2 22.5 28.8 L20.5 28.2" stroke="currentColor" stroke-width="1.05" stroke-linecap="round" fill="none"/><path d="M8.5 27 Q8 31 11 31 L20 31 Q22.5 31 22.5 28.5" stroke="currentColor" stroke-width="1.1" fill="none"/></svg><span><b>02</b>Physical Control</span></li>
@@ -889,9 +920,7 @@ html.light mark.hi{background:linear-gradient(transparent 55%,rgba(39,116,174,.2
         <li><span class="hl-tag">New</span><span>JOSE has been accepted at four humanoid workshops, with a spotlight at the <a href="#research">Humanoids 2026</a> workshop on Multimodal Data for Humanoid Whole-Body Control and Manipulation.</span></li>
         <li><span class="hl-tag alt">Open</span><span>I'm open to working with students on my current research in robot hands, compliant joints, and tendon-driven actuation. If you're interested, <a href="mailto:davekim0323@ucla.edu?subject=Research%20collaboration">email me</a> with your background and what you'd like to work on.</span></li>
       </ul>
-      
-    </div>
-    <aside class="intro-side">
+      <aside class="intro-side">
       <div><h4>Recent <small>scroll</small></h4><ul class="news"><li><span>Nov 2026</span><p>JOSE accepted at four humanoid workshops, spotlight at Humanoids 2026</p></li><li><span>Jul 2026</span><p>Awarded the Kwanjeong Educational Foundation Fellowship</p></li><li><span>Apr 2026</span><p>Committed to UCLA as Waldron Robotics Fellow</p></li><li><span>Feb 2026</span><p>Graduated Summa Cum Laude from Yonsei University</p></li><li><span>Oct 2025</span><p>Published first paper in Advanced Intelligent Systems</p></li><li><span>Jul 2025</span><p>Joined SNU&rsquo;s Biorobotics Lab to work on prosthetics</p></li><li><span>Jun 2025</span><p>Finished work on the JET-Suit at HCAIR Lab</p></li><li><span>Dec 2023</span><p>Joined Yonsei&rsquo;s HCAIR Lab to work on wearables</p></li></ul></div>
   
       <div><h4>Education</h4><ul class="edu">
@@ -899,6 +928,7 @@ html.light mark.hi{background:linear-gradient(transparent 55%,rgba(39,116,174,.2
     <li><span class="yr">2019 &ndash; 2026</span><b>B.S. Mechanical Engineering</b><p>Yonsei University, Seoul<br>GPA 3.99 / 4.00, D.M. in Computer Science</p></li>
   </ul></div>
     </aside>
+    </div>
   </div>
 </section>
 
@@ -1440,6 +1470,13 @@ var LIFE = {
     x.link=x.link||'https://open.spotify.com/search/'+encodeURIComponent(x.title+' '+x.artist);
     return '<li>'+(x.link?'<a href="'+esc(x.link)+'" target="_blank" rel="noopener">'+inner+'</a>':'<span class="row">'+inner+'</span>')+'</li>';
   }).join('');
+
+  var hob=document.getElementById('intro-hob');
+  if(hob){
+    hob.innerHTML='<div><span class="ip-h">Football</span><b>'+esc(LIFE.club.name)+'</b><p>'+esc(LIFE.club.note)+', I play at 10</p></div>'
+     +'<div><span class="ip-h">On repeat</span><ol>'+LIFE.songs.slice(-3).reverse().map(function(x){return '<li><a href="'+esc(x.link||('https://open.spotify.com/search/'+encodeURIComponent(x.title+' '+x.artist)))+'" target="_blank" rel="noopener">'+esc(x.title)+' <i>'+esc(x.artist)+'</i></a></li>'}).join('')+'</ol></div>'
+     +'<div><span class="ip-h">Films</span><div class="ip-films">'+LIFE.films.map(function(f){return '<a href="'+esc(f.link)+'" target="_blank" rel="noopener" title="'+esc(f.title)+'"><img src="'+esc(f.poster)+'" alt="'+esc(f.title)+'" loading="lazy"></a>'}).join('')+'</div></div>';
+  }
   var reel=document.getElementById('reel'),pal=[['#2774AE','#141210'],['#8A6D00','#141210'],['#3B3530','#0D0C0A'],['#1F4E70','#241C10']];
   if(reel)reel.innerHTML=LIFE.films.map(function(f,i){
     var c=f.c||pal[i%pal.length];
