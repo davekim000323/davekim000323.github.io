@@ -1,6 +1,6 @@
 <!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="color-scheme" content="dark light">
-<title>RTJ Hand Lab, Dave (Hyeonjung) Kim</title>
+<title>Hand Lab, Dave (Hyeonjung) Kim</title>
 <meta name="description" content="Drive the reinforced-tensegrity robot hand tendon by tendon, through fixed grasps, or from your own hand on camera. Joint model fitted on the bench, lenses from FEBio.">
 <script>try{if(localStorage.getItem('theme')==='light')document.documentElement.classList.add('light')}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -15,7 +15,7 @@ html.light{--bg:#F2F1EB;--panel:rgba(255,255,255,.88);--ink:#0B0B09;--muted:rgba
 html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:500 11px/1.2 'Instrument Sans',system-ui,sans-serif;font-stretch:85%;overflow:hidden}
 .top{position:fixed;left:max(16px,env(safe-area-inset-left,0px));top:calc(14px + env(safe-area-inset-top,0px));z-index:5;display:grid;gap:2px}
-.top a{color:var(--muted);text-decoration:none;font-size:12px}.top a:hover{color:var(--acc)}
+.top a{color:var(--muted);text-decoration:none;font-size:20px;line-height:1}.top a:hover{color:var(--acc)}
 .top h1{font:400 30px/1 'Instrument Serif',Georgia,serif;letter-spacing:-.01em;margin:4px 0 0}
 .top p{color:var(--muted);font-size:12px;max-width:34ch;line-height:1.35}
 #stage{position:fixed;inset:0}#stage canvas{display:block;width:100%;height:100%;touch-action:none}
@@ -28,7 +28,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:500 11px/1.2 'Instrumen
 .key{display:grid;grid-template-columns:72px 1fr;gap:8px;align-items:center;color:var(--muted);font-size:10px}
 .grad,.gradk{display:block;height:6px}
 .grad{background:linear-gradient(90deg,#e6cf8f,#d9a23a,#d2521f,#a8160f)}
-.gradk{background:linear-gradient(90deg,#6aa9e8,#3c63c9,#8a3bb5,#d23a2a)}
+.gradk{background:linear-gradient(90deg,#bfe0ff,#2774ae,#8a3bb5,#d23a2a)}
 .modes{position:fixed;right:max(12px,env(safe-area-inset-right,0px));top:calc(12px + env(safe-area-inset-top,0px));display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px;max-width:calc(100% - 24px)}
 .modes button{width:42px;height:42px;display:grid;place-items:center;background:var(--panel);border:1px solid var(--rule);color:var(--ink);cursor:pointer;padding:0}
 .modes button:hover,.modes button[aria-pressed=true]{border-color:var(--acc);color:var(--acc)}
@@ -45,7 +45,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-of
 @media(max-width:640px){.top h1{font-size:24px}.top p{display:none}}
 </style>
 <div id="stage"></div><div id="msg">Loading the hand</div>
-<header class="top"><a href="../#research">&larr; Dave Kim</a><h1>RTJ hand lab</h1><p>Push a finger, pick a grasp, or drive it with your own hand. Set the pretension below.</p></header>
+<header class="top"><a href="../#research" aria-label="Back to the home page">&larr;</a><h1>Hand Lab</h1><p>A tendon-driven hand on a novel soft finger joint, running a joint model characterized on the bench. Push a finger, pick a grasp, or drive it with your own hand.</p></header>
 <div class="modes" id="modes">
   <button data-m="fiddle" title="Fiddle" aria-label="Fiddle, push the fingers" aria-pressed="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21v-6l-3-4 1.5-1.5L9 12V4.5a1.5 1.5 0 0 1 3 0V11V3.5a1.5 1.5 0 0 1 3 0V11V5a1.5 1.5 0 0 1 3 0v9c0 4-2 7-6 7z"/></svg></button>
   <button data-m="poses" title="Poses" aria-label="Fixed poses"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><rect x="14" y="14" width="6" height="6" rx="1"/></svg></button>
@@ -137,7 +137,7 @@ function drawTendons(){ for(const t of TEN){ const list=rig.tendons[t.name], p=[
   const c=ramp(stops,x); tm[t.name].material.color.copy(c); tm[t.name].material.emissive.copy(c).multiplyScalar(0.18*x); } }
 
 // ---------- FEBio lenses (DS10, 2 N floor), outline from the solved case at the joint angle, coloured by joint stiffness ----------
-const kst=[0x6aa9e8,0x3c63c9,0x8a3bb5,0xd23a2a].map(c=>new THREE.Color(c));
+const kst=[0xbfe0ff,0x2774ae,0x8a3bb5,0xd23a2a].map(c=>new THREE.Color(c));   // pale when a tendon goes slack and the joint softens, silicone blue at pretension, red as it stiffens
 const LENS=[];
 for(const [name,r] of Object.entries(REG)){ const LF=LFR[name], n=LF.f[0].length/2;
   const frames=LF.f.map(f=>Float32Array.from(f,v=>v/1e5));   // section outline in the joint plane, m, FEBio lens kept at its rest area inside the hook cavity
@@ -159,7 +159,7 @@ function lenses(){ for(const L of LENS){ const th=L.th, deg=L.j.q/D2R-30; let k=
   const idx=[]; for(const t of THREE.ShapeUtils.triangulateShape(ct,[])){ idx.push(t[0],t[2],t[1]); idx.push(L.n+t[0],L.n+t[1],L.n+t[2]); }
   for(let i=0;i<L.n;i++){ const k=(i+1)%L.n; idx.push(i,k,L.n+i, k,L.n+k,L.n+i); } L.mesh.geometry.setIndex(idx);
   pos.needsUpdate=true; L.mesh.geometry.computeVertexNormals();
-  const x=Math.log(Math.max(1,L.j.K/L.j.K0))/Math.log(5); L.mesh.material.color.copy(ramp(kst,x)); } }
+  const j=L.j, x=j.K<j.K0?Math.max(0,(j.K-j.kj)/(j.K0-j.kj))/3:1/3+2/3*Math.log(j.K/j.K0)/Math.log(5); L.mesh.material.color.copy(ramp(kst,x)); L.mesh.material.emissive.copy(L.mesh.material.color).multiplyScalar(0.25); } }
 
 // ---------- contact: each link is a capsule, digits push each other and the palm apart instead of passing through ----------
 const DIGIT=b=>['thumb','index','middle','ring','little'].find(d=>b.startsWith(d))||'palm';
@@ -281,11 +281,11 @@ let last=performance.now(), frame=0;
 function loop(now){ const dt=Math.min(0.05,(now-last)/1000); last=now;
   const driven=mode==='camera'||(mode==='poses'&&POSES[poseName]); if(driven) setTargets();
   external(); const n=10; for(let i=0;i<n;i++){ if(driven) drive(dt/n); else if(mode==='poses') for(const t of TEN) t.p=pre(t); step(dt/n); }
-  if(mode==='fiddle'&&grab) for(const t of TEN){ t.p=Math.max(PMIN,Math.min(PMAX,follow(t))); t.pc=t.p; }
+  // a pushed finger works against tendons held by their motors, so the tendons load and the joints stiffen
   if(mode!=='fiddle'||grab) for(const t of TEN) bars[t.name].value=t.p;
   pose(); if(frame++%2===0) drawTendons(); lenses(); orbit.update(); renderer.render(scene,cam); requestAnimationFrame(loop); }
 for(let i=0;i<200;i++) step(0.01); pose(); drawTendons(); lenses(); msg.hidden=true; document.querySelectorAll('#modes button,#poses button').forEach(b=>b.addEventListener('click',()=>{})); window.__ready=1;
-window.__dbg={J,TEN,setMode,trk,cam,orbit,CAPS,PAIRS,POSES,pick:k=>poseBox.querySelector(`[data-p=${k}]`).click()}; requestAnimationFrame(loop);
+window.__dbg={J,TEN,node,LENS,setMode,trk,cam,orbit,CAPS,PAIRS,POSES,pick:k=>poseBox.querySelector(`[data-p=${k}]`).click()}; requestAnimationFrame(loop);
 }catch(err){ msg.textContent='The model could not load. '+err.message; console.error(err); }
 </script>
 
