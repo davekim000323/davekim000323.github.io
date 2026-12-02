@@ -870,7 +870,7 @@ html.light .intro-pg a:hover{color:#8A6D1E}
 .ip-films a:hover span{outline-color:var(--gold)}
 .ip-films img{width:100%;height:100%;object-fit:cover;display:block}
 .ip-films small{display:none}
-.ip-films a:hover small{color:var(--gold)}
+.ip-films a:hover small{color:#fff}
 @media (max-width:1100px){.ip-l,.ip-r,.ip-title{grid-column:2}.ip-r{grid-row:3;margin-top:40px}}
 @media (max-width:1100px){.ip-p{grid-column:2;grid-row:4}}
 @media (max-width:900px){.ip-hob{grid-template-columns:1fr 1fr}.ip-films-w{grid-column:1/-1}}
@@ -900,6 +900,24 @@ html.light .intro-pg a:hover{color:#8A6D1E}
 @media (max-width:1280px){.ip-hob{grid-template-columns:auto minmax(0,1fr)!important}.ip-films-w{grid-column:1/-1}}
 @media (max-width:900px){.ip-hob{grid-template-columns:1fr!important}.ip-fb{grid-template-columns:auto 1fr}.intro-pg{--hh:150px}}
 .intro-pg .ip-cover img{z-index:1}.intro-pg .ip-cover .ip-cv-t{z-index:2;opacity:0;transition:opacity .2s}.intro-pg .ip-cover:hover .ip-cv-t{opacity:1}.intro-pg .ip-cover::after{content:'';position:absolute;inset:0;z-index:1;background:linear-gradient(transparent 45%,rgba(0,0,0,.65));opacity:0;transition:opacity .2s}.intro-pg .ip-cover:hover::after{opacity:1}
+/* Dec 2: three Personal blocks the same width, films fan out like a deck */
+.ip-p{container-type:inline-size}
+.intro-pg .ip-p{--hh:calc((100cqw - 80px)/6 - 4px)}
+.ip-hob{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+.ip-fb{grid-template-columns:auto minmax(0,1fr)}
+.ip-music{grid-template-columns:var(--hh) var(--hh)}
+.ip-films{position:relative;display:block!important;height:var(--hh)}
+.ip-films a{position:absolute;top:0;height:100%!important;width:calc(var(--hh)*2/3);left:calc(var(--i)*(100% - var(--hh)*2/3)/4);z-index:var(--i);box-shadow:-6px 0 14px -6px rgba(0,0,0,.7);overflow:hidden}
+.ip-films a:hover{z-index:9;transform:translateY(-6px)}
+.ip-films span{display:block;height:100%;outline:0!important}
+.ip-films a::after{content:'';position:absolute;inset:0;background:linear-gradient(transparent 45%,rgba(0,0,0,.75));opacity:0;transition:opacity .2s}
+.ip-films a:hover::after{opacity:1}
+.intro-pg .ip-films .ip-cv-t{font-style:normal;z-index:2;opacity:0;transition:opacity .2s;color:#fff}
+.intro-pg .ip-films a:hover .ip-cv-t{opacity:1}
+.intro-pg .ip-cover,.intro-pg .ip-cover[style*="#FFD100"],.intro-pg .ip-cover[style*="#d9d2c3"],.intro-pg .ip-cover:hover{color:#fff}
+@media (max-width:1280px){.ip-hob{grid-template-columns:repeat(3,minmax(0,1fr))!important}.ip-films-w{grid-column:auto}}
+@media (max-width:900px){.ip-hob{grid-template-columns:1fr!important}.intro-pg .ip-p{--hh:min(176px,calc((100cqw - 8px)/2))}.ip-films{max-width:calc(var(--hh)*2.67 + 0px)}}
+.intro-pg .ip-films a,.intro-pg .ip-films a:hover,.intro-pg .ip-cv-t,.intro-pg .ip-cv-t small{color:#fff}.intro-pg .ip-cv-t small{opacity:.8}
 </style></head>
 <body><div id="ch"></div><div id="cv"></div>
 
@@ -1491,9 +1509,9 @@ var LIFE = {
     var cover=function(x,big){var c=x.c||['#2774AE','#141210'];
       return '<a class="ip-cover'+(big?' big':'')+'" href="'+esc(sp(x))+'" target="_blank" rel="noopener" title="'+esc(x.title+' · '+x.artist)+'" style="--c1:'+c[0]+';--c2:'+c[1]+'"><span class="ip-cv-t">'+esc(x.title)+'<small>'+esc(x.artist)+'</small></span><img src="images/albums/'+slug(x.artist+' '+x.title)+'.jpg" alt="" loading="lazy" onerror="this.remove()"></a>'};
     var S=LIFE.songs;
-    hob.innerHTML='<div class="ip-col"><span class="ip-h">Football</span><div class="ip-media ip-fb">'+pitch+'<div><b>'+esc(LIFE.club.name)+'</b><p>'+esc(LIFE.club.note)+'.</p><p>I play at 10 in a 4-2-3-1, style closer to Vitinha.</p></div></div></div>'
+    hob.innerHTML='<div class="ip-col"><span class="ip-h">Football</span><div class="ip-media ip-fb">'+pitch+'<div><b>Big fan of Man U.</b><p>'+esc(LIFE.club.note)+'.</p><p>I play at 10 in a 4-2-3-1, style closer to Vitinha.</p></div></div></div>'
      +'<div class="ip-col"><span class="ip-h">Music</span><div class="ip-media ip-music">'+cover(S[0],true)+'<div class="ip-small">'+S.slice(1).map(function(x){return cover(x)}).join('')+'</div></div></div>'
-     +'<div class="ip-col ip-films-w"><span class="ip-h">Films</span><div class="ip-media ip-films">'+LIFE.films.map(function(f){return '<a href="'+esc(f.link)+'" target="_blank" rel="noopener" title="'+esc(f.title)+'"><span><img src="'+esc(f.poster)+'" alt="'+esc(f.title)+' poster" loading="lazy"></span></a>'}).join('')+'</div></div>';
+     +'<div class="ip-col ip-films-w"><span class="ip-h">Films</span><div class="ip-media ip-films">'+LIFE.films.map(function(f,i){var m=String(f.meta||'').split(' · ');return '<a href="'+esc(f.link)+'" target="_blank" rel="noopener" style="--i:'+i+'"><span><img src="'+esc(f.poster)+'" alt="'+esc(f.title)+' poster" loading="lazy"></span><em class="ip-cv-t">'+esc(f.title)+'<small>'+esc(m[1]||'')+(m[0]?', '+esc(m[0]):'')+'</small></em></a>'}).join('')+'</div></div>';
   }
   var reel=document.getElementById('reel'),pal=[['#2774AE','#141210'],['#8A6D00','#141210'],['#3B3530','#0D0C0A'],['#1F4E70','#241C10']];
   if(reel)reel.innerHTML=LIFE.films.map(function(f,i){
