@@ -11,10 +11,10 @@
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"Person","name":"Dave (Hyeonjung) Kim","url":"https://davekim000323.github.io/","image":"https://davekim000323.github.io/images/portrait-1.jpg","jobTitle":"Ph.D. Student","affiliation":{"@type":"Organization","name":"University of California, Los Angeles"},"sameAs":["https://scholar.google.com/citations?user=IaoH-tEAAAAJ","https://github.com/davekim000323","https://www.linkedin.com/in/davekim0323"]}</script>
 <script>document.documentElement.classList.add('js');try{if(localStorage.getItem('theme')==='light')document.documentElement.classList.add('light')}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Instrument+Sans:wdth,wght@75..100,400..700&display=swap" rel="stylesheet">
-<link rel="preload" as="image" href="images/portrait-1.jpg">
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+<link rel="preload" as="image" href="images/portrait-2.jpg">
 <style>
-:root{--bg:#0D0C0A;--mid:#141210;--lift:#1B1815;--blue:#2774AE;--gold:#FFD100;--border:rgba(255,255,255,.09);--rule:rgba(255,255,255,.16);--text:#F4F1E9;--sub:rgba(244,241,233,.74);--muted:rgba(244,241,233,.48);--hl:var(--gold);--hl-soft:rgba(255,209,0,.12);--paper:#EFECE4;--nav-h:58px;--display:'Instrument Serif',Georgia,serif;--sans:'Instrument Sans',system-ui,sans-serif;--ease:cubic-bezier(.2,.8,.2,1)}
+:root{--bg:#0D0C0A;--mid:#141210;--lift:#1B1815;--blue:#2774AE;--gold:#FFD100;--border:rgba(255,255,255,.09);--rule:rgba(255,255,255,.16);--text:#F4F1E9;--sub:rgba(244,241,233,.74);--muted:rgba(244,241,233,.48);--hl:var(--gold);--hl-soft:rgba(255,209,0,.12);--paper:#EFECE4;--nav-h:58px;--display:'Newsreader',Georgia,serif;--sans:'IBM Plex Sans',system-ui,sans-serif;--ease:cubic-bezier(.2,.8,.2,1)}
 html.light{--bg:#F2F1EB;--mid:#EAE8E0;--lift:#FFFFFF;--border:rgba(0,0,0,.1);--rule:rgba(0,0,0,.2);--text:#0B0B09;--sub:rgba(11,11,9,.78);--muted:rgba(11,11,9,.5);--hl:var(--blue);--hl-soft:rgba(39,116,174,.1);--paper:#FFFFFF}
 *{box-sizing:border-box;margin:0;padding:0}
 html{scroll-behavior:smooth;overflow-x:clip;scroll-padding-top:calc(var(--nav-h) + 16px);background:var(--bg)}
@@ -646,6 +646,24 @@ html.light{--name:#2774AE}
 .intro-grid{grid-template-columns:minmax(0,1fr) 300px}
 @media (max-width:1100px){.intro-grid{grid-template-columns:minmax(0,1fr)}}
 @media (max-width:900px){.duo-text{--nf:24vw}.duo-head{width:100%;padding-right:14px}.duo-head .stack{height:calc(var(--nf)*1.42)}.atrium.duo{overflow-x:clip}}
+
+/* Dec 2026 pass: plain role line, nav marks its section in yellow, no underlines, no photo captions */
+.nav-links a::after{display:none}
+.nav-links a.on{color:var(--gold)}
+html.light .nav-links a.on{color:#B58F00}
+.role{font-stretch:normal;letter-spacing:0;font-size:16px;color:var(--sub);display:block}
+.role::before{display:none}
+.print{padding:10px}
+.p4{transform:rotate(9deg) translate(30px,-12px)}
+.stack:hover .p4{transform:rotate(15deg) translate(80px,-14px)}
+.hero-btns{margin:0 0 30px}
+.view{border:0;background:none!important}
+.duo .view .lab,.view .lab{font-stretch:normal;font-size:16px;padding:0;border:0;color:var(--text);text-decoration:underline;text-decoration-color:var(--hl);text-underline-offset:4px;background:none}
+.view .lab:hover{background:none;color:var(--hl)}
+.lab-line{margin-top:auto;padding-top:16px}
+.lab-line a{color:inherit;font:inherit;text-decoration:underline;text-decoration-color:#9C7724;text-underline-offset:3px;margin-right:4px}
+.lb-cap{font-family:var(--sans);font-style:normal;font-size:13px;color:var(--sub)}
+.lb-count{display:none}
 </style></head>
 <body><div id="ch"></div><div id="cv"></div>
 
@@ -661,13 +679,20 @@ html.light{--name:#2774AE}
 <section class="atrium duo" id="hall">
   <div class="wrap duo-in">
     <div class="duo-text">
-      <div class="duo-head"><h1 class="duo-name"><span>Dave</span><span>Kim</span></h1><button type="button" class="stack" id="portrait" aria-label="Open photos, 3 images">
-      <figure class="print p3" aria-hidden="true"><img src="images/portrait-3.jpg" alt="" loading="lazy"><figcaption>With friends<span>3</span></figcaption></figure>
-      <figure class="print p2" aria-hidden="true"><img src="images/portrait-2.jpg" alt="" loading="lazy"><figcaption>Commencement<span>2</span></figcaption></figure>
-      <figure class="print p1"><img src="images/portrait-1.jpg" alt="Dave (Hyeonjung) Kim"><figcaption>Dave, 2026<span>1 / 3</span></figcaption></figure>
+      <div class="duo-head"><h1 class="duo-name"><span>Dave</span><span>Kim</span></h1><button type="button" class="stack" id="portrait" aria-label="Open photos, 4 images">
+      <figure class="print p4" aria-hidden="true"><img src="images/photo-night.jpg" alt="" loading="lazy"></figure>
+      <figure class="print p3" aria-hidden="true"><img src="images/photo-drawing.jpg" alt="" loading="lazy"></figure>
+      <figure class="print p2" aria-hidden="true"><img src="images/portrait-1.jpg" alt="" loading="lazy"></figure>
+      <figure class="print p1"><img src="images/portrait-2.jpg" alt="Dave (Hyeonjung) Kim"></figure>
     </button></div>
-      <p class="role">Ph.D. Student, UCLA</p>
-      <p class="h-intro">I design and control robot hands that can safely and dexterously interact with unstructured environments, from the mechanism itself to control for safe physical interaction and robot learning for dexterous manipulation.</p>
+      <p class="role">Mechanical Engineering Ph.D. student at UCLA</p>
+      <p class="h-intro">I design and control robot hands that can safely and dexterously interact with unstructured environments, from the mechanism itself to control for safe physical interaction and robot learning for dexterous manipulation. Right now that means building and optimizing the hand you see here, a tendon-driven hand on reinforced-tensegrity joints that stay soft in contact and stiffen on demand.</p>
+      <div class="btns hero-btns">
+        <a class="btn pri" id="email-btn" href="mailto:davekim0323@ucla.edu" title="Copy email address"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14"/><path d="m3 7 9 6 9-6"/></svg><span class="lbl">Email</span><span class="copied">Copied</span></a>
+        <a class="btn" href="https://scholar.google.com/citations?user=IaoH-tEAAAAJ&hl=en" target="_blank" rel="noopener"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12 3 1 9l11 6 9-4.9V17h2V9L12 3zm-6.8 9.2v3.5L12 19.5l6.8-3.8v-3.5L12 16l-6.8-3.8z"/></svg>Scholar</a>
+        <a class="btn" href="https://github.com/davekim000323" target="_blank" rel="noopener"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12 .5a11.5 11.5 0 0 0-3.6 22.4c.6.1.8-.3.8-.6v-2c-3.2.7-3.9-1.5-3.9-1.5-.5-1.3-1.3-1.7-1.3-1.7-1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.7-1.6-2.6-.3-5.3-1.3-5.3-5.7 0-1.3.5-2.3 1.2-3.1-.1-.3-.5-1.5.1-3.2 0 0 1-.3 3.2 1.2a11 11 0 0 1 5.8 0c2.2-1.5 3.2-1.2 3.2-1.2.6 1.7.2 2.9.1 3.2.8.8 1.2 1.8 1.2 3.1 0 4.4-2.7 5.4-5.3 5.7.4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6A11.5 11.5 0 0 0 12 .5z"/></svg>GitHub</a>
+        <a class="btn" href="https://www.linkedin.com/in/davekim0323" target="_blank" rel="noopener"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5zM3 9.5h4V21H3V9.5zm6.5 0h3.8v1.6h.1c.5-1 1.8-2 3.8-2 4 0 4.8 2.6 4.8 6V21h-4v-5.2c0-1.2 0-2.8-1.7-2.8s-2 1.3-2 2.7V21h-4V9.5z"/></svg>LinkedIn</a>
+      </div>
       <ol class="interests">
         <li><svg viewBox="0 0 36 32" fill="none"><path d="M6 13 L20 10 L25 13 L11 16 Z" stroke="currentColor" stroke-width="1.2"/><path d="M6 13 L6 19 L11 22 L11 16 Z" stroke="currentColor" stroke-width="1.2"/><path d="M11 16 L25 13 L25 19 L11 22 Z" stroke="currentColor" stroke-width="1.2"/><line x1="22" y1="11.5" x2="22" y2="7.5" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/><rect x="17" y="5" width="10" height="4" rx="1" stroke="currentColor" stroke-width="1.1"/><polyline points="6,19 4,23 5,29" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/><polyline points="11,22 9.5,26 10.5,29" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/><polyline points="25,19 27,23 26,29" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/><polyline points="20,22 21.5,26 20.5,29" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span><b>01</b>Bioinspired Robot Design</span></li>
         <li><svg viewBox="0 0 32 34" fill="none"><g><path d="M16 3 L23 7 L16 11 L9 7 Z" stroke="currentColor" stroke-width="1.15" stroke-linejoin="round"/><path d="M23 7 L23 15 L16 19 L16 11 Z" stroke="currentColor" stroke-width="1.15" stroke-linejoin="round"/><path d="M9 7 L16 11 L16 19 L9 15 Z" stroke="currentColor" stroke-width="1.15" stroke-linejoin="round"/></g><rect x="8.5" y="22" width="2" height="5" rx="1" stroke="currentColor" stroke-width="1.05"/><rect x="11" y="20.5" width="2.3" height="6.5" rx="1.15" stroke="currentColor" stroke-width="1.05"/><rect x="13.8" y="19.5" width="2.7" height="7.5" rx="1.35" stroke="currentColor" stroke-width="1.1"/><rect x="17" y="20.5" width="2.3" height="6.5" rx="1.15" stroke="currentColor" stroke-width="1.05"/><path d="M20.5 25 Q23.5 24 24.2 26 Q24.8 28.2 22.5 28.8 L20.5 28.2" stroke="currentColor" stroke-width="1.05" stroke-linecap="round" fill="none"/><path d="M8.5 27 Q8 31 11 31 L20 31 Q22.5 31 22.5 28.5" stroke="currentColor" stroke-width="1.1" fill="none"/></svg><span><b>02</b>Physical Control</span></li>
@@ -678,7 +703,7 @@ html.light{--name:#2774AE}
       <img class="fallback" src="images/rtj-open.webp" alt="Reinforced-tensegrity robot hand" decoding="async">
       <canvas aria-label="3D model of the reinforced-tensegrity robot hand. Drag to turn it, hover a part to name it."></canvas>
       <div class="probe" aria-hidden="true"></div>
-      <div class="view" role="group" aria-label="Hand lab"><a class="lab" href="rtj/">Open the hand lab &#8599;</a></div>
+      <div class="view" role="group" aria-label="Hand lab"><a class="lab" href="rtj/">Hand Lab &#8599;</a></div>
     </figure>
   </div>
 </section>
@@ -696,13 +721,7 @@ html.light{--name:#2774AE}
         <li><span class="hl-tag">New</span><span>JOSE has been accepted at four humanoid workshops, with a spotlight at the <a href="#research">Humanoids 2026</a> workshop on Multimodal Data for Humanoid Whole-Body Control and Manipulation.</span></li>
         <li><span class="hl-tag alt">Open</span><span>I'm open to working with students on my current research in robot hands, compliant joints, and tendon-driven actuation. If you're interested, <a href="mailto:davekim0323@ucla.edu?subject=Research%20collaboration">email me</a> with your background and what you'd like to work on.</span></li>
       </ul>
-      <div class="btns">
-        <a class="btn pri" id="email-btn" href="mailto:davekim0323@ucla.edu" title="Copy email address"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14"/><path d="m3 7 9 6 9-6"/></svg><span class="lbl">Email</span><span class="copied">Copied</span></a>
-        <a class="btn" href="https://scholar.google.com/citations?user=IaoH-tEAAAAJ&hl=en" target="_blank" rel="noopener"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12 3 1 9l11 6 9-4.9V17h2V9L12 3zm-6.8 9.2v3.5L12 19.5l6.8-3.8v-3.5L12 16l-6.8-3.8z"/></svg>Scholar</a>
-        <a class="btn" href="https://github.com/davekim000323" target="_blank" rel="noopener"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12 .5a11.5 11.5 0 0 0-3.6 22.4c.6.1.8-.3.8-.6v-2c-3.2.7-3.9-1.5-3.9-1.5-.5-1.3-1.3-1.7-1.3-1.7-1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.7-1.6-2.6-.3-5.3-1.3-5.3-5.7 0-1.3.5-2.3 1.2-3.1-.1-.3-.5-1.5.1-3.2 0 0 1-.3 3.2 1.2a11 11 0 0 1 5.8 0c2.2-1.5 3.2-1.2 3.2-1.2.6 1.7.2 2.9.1 3.2.8.8 1.2 1.8 1.2 3.1 0 4.4-2.7 5.4-5.3 5.7.4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6A11.5 11.5 0 0 0 12 .5z"/></svg>GitHub</a>
-        <a class="btn" href="https://www.linkedin.com/in/davekim0323" target="_blank" rel="noopener"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5zM3 9.5h4V21H3V9.5zm6.5 0h3.8v1.6h.1c.5-1 1.8-2 3.8-2 4 0 4.8 2.6 4.8 6V21h-4v-5.2c0-1.2 0-2.8-1.7-2.8s-2 1.3-2 2.7V21h-4V9.5z"/></svg>LinkedIn</a>
-        <a class="btn" href="cv.pdf" target="_blank" rel="noopener"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6v18h12V7z"/><path d="M14 3v4h4M9 13h6M9 17h6"/></svg>CV</a>
-      </div>
+      
     </div>
     <aside class="intro-side">
       <div><h4>Recent <small>scroll</small></h4><ul class="news"><li><span>Nov 2026</span><p>JOSE accepted at four humanoid workshops, spotlight at Humanoids 2026</p></li><li><span>Jul 2026</span><p>Awarded the Kwanjeong Educational Foundation Fellowship</p></li><li><span>Apr 2026</span><p>Committed to UCLA as Waldron Robotics Fellow</p></li><li><span>Feb 2026</span><p>Graduated Summa Cum Laude from Yonsei University</p></li><li><span>Oct 2025</span><p>Published first paper in Advanced Intelligent Systems</p></li><li><span>Jul 2025</span><p>Joined SNU&rsquo;s Biorobotics Lab to work on prosthetics</p></li><li><span>Jun 2025</span><p>Finished work on the JET-Suit at HCAIR Lab</p></li><li><span>Dec 2023</span><p>Joined Yonsei&rsquo;s HCAIR Lab to work on wearables</p></li></ul></div>
@@ -747,7 +766,7 @@ html.light{--name:#2774AE}
         <p class="medium">Tendon-driven hand, reinforced-tensegrity joints, impedance control</p>
         <p class="by"><b class="me">Hyeonjung Kim</b>, advised by Tyler Clites and Jonathan Hopkins</p>
         <p class="txt">A tendon-driven robot hand built on reinforced-tensegrity joints, compliant joints that stay soft for safe contact, stiffen on demand for force, and switch quickly between the two. Two tracks run in parallel, the hand itself and extending the joints' fatigue life under cyclic load toward implant-level durability.</p>
-        <div class="w-links"><a class="tl" href="rtj/">Open the hand lab &#8599;</a><span class="tl" style="border:0;color:var(--muted)">Push the fingers, run grasps, or track your own hand on camera</span></div>
+        <p class="txt lab-line"><a href="rtj/">Hand Lab &#8599;</a> Push the fingers, run grasps, or track your own hand on camera.</p>
       </div>
     </article>
     <article class="card paper ex rv" data-tags="pub a1 a2">
@@ -1029,15 +1048,16 @@ html.light{--name:#2774AE}
   <div class="lb-card">
     <div class="lb-view" id="lb-view">
       <div class="lb-track" id="lb-track">
-        <img src="images/portrait-1.jpg" alt="Portrait" draggable="false">
-        <img src="images/portrait-2.jpg" alt="At Yonsei commencement" draggable="false" loading="lazy">
-        <img src="images/portrait-3.jpg" alt="With friends" draggable="false" loading="lazy">
+        <img src="images/portrait-2.jpg" alt="At the Yonsei commencement" draggable="false">
+        <img src="images/portrait-1.jpg" alt="Portrait" draggable="false" loading="lazy">
+        <img src="images/photo-drawing.jpg" alt="Drawing of a penguin in a blue scarf" draggable="false" loading="lazy">
+        <img src="images/photo-night.jpg" alt="Dave at night" draggable="false" loading="lazy">
       </div>
-      <span class="lb-count" id="lb-count">1 / 3</span>
+      <span class="lb-count" id="lb-count">1 / 4</span>
       <button type="button" class="lb-nav lb-prev" id="lb-prev" aria-label="Previous"><svg width="12" height="12" viewBox="0 0 12 12"><path d="M8 2 4 6l4 4" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button>
       <button type="button" class="lb-nav lb-next" id="lb-next" aria-label="Next"><svg width="12" height="12" viewBox="0 0 12 12"><path d="M4 2l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button>
     </div>
-    <div class="lb-foot"><span class="lb-cap" id="lb-cap">Dave, 2026</span><span class="lb-dots" id="lb-dots"><i class="on"></i><i></i><i></i></span></div>
+    <div class="lb-foot"><span class="lb-cap" id="lb-cap">1 / 4</span><span class="lb-dots" id="lb-dots"><i class="on"></i><i></i><i></i><i></i></span></div>
   </div>
 </div>
 
@@ -1076,9 +1096,9 @@ eb.addEventListener('click',function(e){if(!navigator.clipboard||matchMedia('(ho
   var lb=document.getElementById('lb'),tr=document.getElementById('lb-track'),view=document.getElementById('lb-view'),
       imgs=tr.querySelectorAll('img'),dots=document.querySelectorAll('#lb-dots i'),cnt=document.getElementById('lb-count'),
       cap=document.getElementById('lb-cap'),prev=document.getElementById('lb-prev'),next=document.getElementById('lb-next'),
-      caps=['Dave, 2026','Yonsei commencement, 2026','With friends'],i=0,n=imgs.length,last=null;
+      caps=null,i=0,n=imgs.length,last=null;
   function go(k){i=Math.max(0,Math.min(n-1,k));tr.style.transform='translateX('+(-100*i)+'%)';
-    dots.forEach(function(d,j){d.classList.toggle('on',j===i)});cnt.textContent=(i+1)+' / '+n;cap.textContent=caps[i];
+    dots.forEach(function(d,j){d.classList.toggle('on',j===i)});cnt.textContent=(i+1)+' / '+n;cap.textContent=(i+1)+' / '+n;
     prev.disabled=i===0;next.disabled=i===n-1}
   function open(){last=document.activeElement;lb.classList.add('on');go(0);document.body.style.overflow='hidden';next.focus()}
   function close(){lb.classList.remove('on');document.body.style.overflow='';if(last)last.focus()}
@@ -1287,7 +1307,7 @@ function material(name){
 }
 function hl(){return new THREE.Color(document.documentElement.classList.contains('light')?0x2774AE:0xFFD100)}
 function viewer(stage){
-  const canvas=stage.querySelector('canvas'),probe=stage.querySelector('.probe');
+  const canvas=stage.querySelector('canvas'),probe=stage.querySelector('.probe');if(probe)probe.remove();
   let renderer;
   try{renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true})}catch(e){stage.classList.add('fail');return}
   renderer.setPixelRatio(Math.min(devicePixelRatio,2));
@@ -1381,6 +1401,24 @@ const flowB=flow.clone();flowB.needsUpdate=true;
 const TEND={flex:new THREE.MeshStandardMaterial({color:0xd9a23a,metalness:.7,roughness:.32,emissive:0xffd27a,emissiveMap:flow,emissiveIntensity:.35}),
             ext:new THREE.MeshStandardMaterial({color:0xe6cf8f,metalness:.7,roughness:.32,emissive:0xffe2a0,emissiveMap:flowB,emissiveIntensity:.3})};
 const pickables=[],parts=[];let tendons=[];
+
+/* what each part stands in for in a human hand */
+const FN={index:'Index',middle:'Middle',ring:'Ring',little:'Little',thumb:'Thumb'},JN={Mcp:'MCP',Pip:'PIP',Dip:'DIP',Ip:'IP',CmcAa:'CMC'};
+const TB={thumbThruFlexor:'Thumb flexor tendon, like the flexor pollicis longus',thumbThruExtensor:'Thumb extensor tendon, like the extensor pollicis longus',
+  thumbCmcFlexor:'Thumb base flexor, like the thenar muscles',thumbCmcExtensor:'Thumb base extensor, like the abductor pollicis longus',
+  thumbCmcAbd:'Thumb abductor, like the abductor pollicis brevis',thumbCmcAdd:'Thumb adductor, like the adductor pollicis'};
+function bio(n){
+  if(TB[n])return TB[n];
+  let m=n.match(/^(index|middle|ring|little)(Flexor|Extensor|Mcp\d)$/);
+  if(m)return FN[m[1]]+(m[2]==='Flexor'?' flexor tendon, like the flexor digitorum profundus':m[2]==='Extensor'?' extensor tendon, like the extensor digitorum':' knuckle tendon, like the interossei and lumbricals');
+  if(n==='palm')return 'Palm, like the metacarpals';
+  if(n==='thumbM1'||n==='thumbCmcStem')return 'Thumb, like the first metacarpal';
+  m=n.match(/^(index|middle|ring|little)L([123])$/);if(m)return FN[m[1]]+', like the '+['proximal','middle','distal'][m[2]-1]+' phalanx';
+  m=n.match(/^thumbP([12])$/);if(m)return 'Thumb, like the '+(m[1]==='1'?'proximal':'distal')+' phalanx';
+  m=n.match(/^(index|middle|ring|little|thumb)(Mcp|Pip|Dip|Ip|CmcAa)(Prox|Dist|Lens)$/);
+  if(m)return FN[m[1]]+' '+JN[m[2]]+' joint, '+(m[3]==='Lens'?'silicone lens, like the cartilage between the bones':'like the bone ends that meet there');
+  return '';
+}
 function kind(n){n=n||'';if(/Lens$/.test(n))return 'lens';if(/(Prox|Dist)$/.test(n))return 'joint';return 'link'}
 const ACR={mcp:'MCP',pip:'PIP',dip:'DIP',cmc:'CMC',ip:'IP',fe:'FE',aa:'AA'};
 function pretty(n){
@@ -1399,14 +1437,14 @@ function frame(box){
 function done(){if(++ready===2){stage.classList.add('ready');loop()}}
 loader.load(stage.dataset.hand,function(gl){
   gl.scene.traverse(function(o){if(o.isMesh){if(!o.geometry.attributes.normal)o.geometry=toCreasedNormals(o.geometry,Math.PI/5.5);
-    o.material=MAT[kind(o.name)];o.userData.label=pretty(o.name);pickables.push(o);parts.push(o)}});apply();
+    let q=o;while(q&&(!q.name||/^mesh_\d+/.test(q.name)))q=q.parent;const nm=q?q.name:'';o.material=MAT[kind(nm)];o.userData.label=bio(nm);if(o.userData.label)pickables.push(o);parts.push(o)}});apply();
   inner.add(gl.scene);frame(new THREE.Box3().setFromObject(gl.scene));done();
 },undefined,function(){stage.classList.add('fail')});
 fetch(stage.dataset.tendons).then(function(r){return r.json()}).then(function(T){
   Object.keys(T).forEach(function(name){
     const pts=T[name].map(function(p){return new THREE.Vector3(p[0],p[1],p[2])});
     const curve=new THREE.CatmullRomCurve3(pts),geo=new THREE.TubeGeometry(curve,pts.length*3,.06,8,false);
-    const m=new THREE.Mesh(geo,/Flexor/.test(name)?TEND.flex:TEND.ext);m.name=name;m.userData.label=pretty(name);m.renderOrder=1;
+    const m=new THREE.Mesh(geo,/Flexor/.test(name)?TEND.flex:TEND.ext);m.name=name;m.userData.label=bio(name);m.renderOrder=1;
     inner.add(m);tendons.push(m);pickables.push(m)});done();
 }).catch(done);
 const inside=true;function apply(){}
