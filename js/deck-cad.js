@@ -20,7 +20,7 @@ const M={
   ivory:()=>new THREE.MeshStandardMaterial({color:0xDCD6C8,roughness:.6,metalness:0}),
   steel:()=>new THREE.MeshPhysicalMaterial({color:0x2774AE,roughness:.3,metalness:.05,clearcoat:.6}),
   blue:()=>new THREE.MeshPhysicalMaterial({color:0x2774AE,roughness:.3,metalness:.05,clearcoat:.6}),
-  gold:()=>new THREE.MeshStandardMaterial({color:0xFFD100,roughness:.42,metalness:.15}),
+  gold:()=>new THREE.MeshStandardMaterial({color:0xFFD100,roughness:.45,metalness:0,emissive:0xFFD100,emissiveIntensity:.32}),
   glow:()=>new THREE.MeshStandardMaterial({color:0xFFD100,roughness:.5,emissive:0xFFB800,emissiveIntensity:.35})
 };
 function scene0(){
@@ -32,8 +32,10 @@ function scene0(){
 function recolor(root,map){root.traverse(o=>{if(o.isMesh){const n=(o.material&&o.material.name)||'';o.material=(M[map?map(n,o):n]||M.ivory)();o.castShadow=false}})}
 function fit(view,box,pad){
   const c=box.getCenter(new THREE.Vector3()),sz=box.getSize(new THREE.Vector3());
-  const r=.5*Math.max(sz.x*.92,sz.y,sz.z*.92)*(pad||1.12);
-  view.center=c;view.dist=r/Math.tan(THREE.MathUtils.degToRad(view.cam.fov/2));
+  const k=pad||1.12,t=Math.tan(THREE.MathUtils.degToRad(view.cam.fov/2));
+  view.hy=.5*Math.max(sz.y,.6*Math.max(sz.x,sz.z))*k;
+  view.hx=.5*(view.key==='handtrack'?sz.x:Math.max(sz.x,sz.z)*.95)*k;
+  view.center=c;view.tanv=t;view.dist=view.hy/t;
 }
 function bone(a,b,r,mat){ // capsule between two points, updated every frame
   const m=new THREE.Mesh(new THREE.CapsuleGeometry(r,1,4,10),mat);m.userData={a,b};return m;
@@ -48,7 +50,7 @@ function placeBone(m,P){
 // ---- builders: each returns {group, tick(t), box} ----
 const B={};
 B.glbAnim=(url,map)=>new Promise((ok,no)=>loader.load(url,g=>{
-  recolor(g.scene,map);const mix=new THREE.AnimationMixer(g.scene),clip=g.animations[0];
+  recolor(g.scene,map||(()=>'ivory'));const mix=new THREE.AnimationMixer(g.scene),clip=g.animations[0];
   if(clip)mix.clipAction(clip).play();
   const box=new THREE.Box3();
   if(clip){for(let i=0;i<8;i++){mix.setTime(clip.duration*i/8);g.scene.updateMatrixWorld(true);box.union(new THREE.Box3().setFromObject(g.scene))}mix.setTime(0)}
@@ -56,8 +58,12 @@ B.glbAnim=(url,map)=>new Promise((ok,no)=>loader.load(url,g=>{
   ok({group:g.scene,box,tick:(t)=>{if(clip)mix.setTime(t%clip.duration)}});
 },undefined,no));
 
-B.g1=()=>B.glbAnim('models/cad/g1-dance.glb',n=>n==='steel'?'ivory':n);
-B.panda=()=>B.glbAnim('models/cad/panda.glb',n=>n==='steel'?'blue':n==='blue'?'gold':n);
+B.g1=()=>B.glbAnim('models/cad/g1-dance.glb');
+B.panda=()=>B.glbAnim('models/cad/panda.glb');
+B.bibliobot=()=>B.glbAnim('models/cad/bibliobot.glb').then(o=>{
+  // the tower shell is drawn see-through so the shelf sliders and the gripper inside stay visible
+  o.group.traverse(n=>{if(n.isMesh&&(n.name==='world'||n.parent&&n.parent.name==='world')){n.material=new THREE.MeshStandardMaterial({color:0xDCD6C8,roughness:.6,transparent:true,opacity:.22,depthWrite:false,side:THREE.DoubleSide});n.renderOrder=2}});
+  return o;});
 B.so101=()=>B.glbAnim('models/cad/so101.glb');
 
 // D-TA finger flexing. Four links along z, flexing toward -y about x; each pivot sits
@@ -67,19 +73,36 @@ B.dta=()=>new Promise((ok,no)=>loader.load('models/cad/dta-finger.glb',f=>{
   ms.forEach(o=>{if(!o.geometry.attributes.normal){o.geometry=o.geometry.toNonIndexed();o.geometry.computeVertexNormals()}});
   f.scene.updateMatrixWorld(true);
   const bx=ms.map(o=>new THREE.Box3().setFromObject(o)),ord=ms.map((o,i)=>i).sort((i,j)=>bx[i].min.z-bx[j].min.z);
-  const g=new THREE.Group(),links=[];let par=g,prev=new THREE.Vector3();
+  const all=new THREE.Box3();bx.forEach(b=>all.union(b));const cx=(all.min.x+all.max.x)/2,wx=all.max.x-all.min.x;
+  const g=new THREE.Group(),links=[],pivW=[],pal=[],dor=[];let par=g,prev=new THREE.Vector3();
+  const pin=M.blue(),pinG=new THREE.CylinderGeometry(.2,.2,wx+.08,24);pinG.rotateZ(Math.PI/2);
   ord.forEach((i,k)=>{
-    const o=ms[i];o.material=(k===0?M.blue:M.ivory)();
+    const o=ms[i];o.material=M.ivory();
     const j=new THREE.Group();let piv=new THREE.Vector3();
-    if(k){const A=bx[ord[k-1]],Bx=bx[i];piv.set(0,(Math.max(A.min.y,Bx.min.y)+Math.min(A.max.y,Bx.max.y))/2,(Bx.min.z+A.max.z)/2)}
+    if(k){const A=bx[ord[k-1]],Bx=bx[i],lo=Math.max(A.min.y,Bx.min.y),hi=Math.min(A.max.y,Bx.max.y);
+      piv.set(cx,(lo+hi)/2,(Bx.min.z+A.max.z)/2);pal.push(lo);dor.push(hi);
+      const p=new THREE.Mesh(pinG,pin);j.add(p);}
     j.position.copy(piv).sub(prev);par.add(j);
     o.removeFromParent();o.position.sub(piv);o.updateMatrix();j.add(o);
-    links.push(j);par=j;prev=piv;
+    links.push(j);pivW.push(piv.clone());par=j;prev=piv;
   });
-  g.rotation.x=-Math.PI/2;g.updateMatrixWorld(true);
-  const tick=(t)=>{const p=reduce?.4:.5-.5*Math.cos(t*Math.PI*2/2.8),q=[0,.95,.8,.6];
-    for(let k=1;k<links.length;k++)links[k].rotation.x=.18-q[k]*p*1.15};
-  const box=new THREE.Box3();[0,1].forEach(p=>{links.forEach((l,k)=>{if(k)l.rotation.x=.18-[0,.95,.8,.6][k]*p*1.15});g.updateMatrixWorld(true);box.union(new THREE.Box3().setFromObject(g))});
+  // tendon via points, each fixed to one link: flexor on the palmar side, extensor on the dorsal side
+  const via=(side)=>{const v=[];const y=side<0?pal:dor,off=side<0?-.06:.06;
+    v.push([0,new THREE.Vector3(cx,y[0]+off,all.min.z+.2)]);
+    for(let k=1;k<links.length;k++){const pz=pivW[k].z,py=y[k-1]+off;v.push([k-1,new THREE.Vector3(cx,py,pz-.35)]);v.push([k,new THREE.Vector3(cx,py,pz+.35)])}
+    const L=links.length-1,last=bx[ord[L]];v.push([L,new THREE.Vector3(cx,(side<0?last.min.y+.25:last.max.y-.25),last.max.z-.4)]);
+    return v.map(([k,p])=>[k,p.sub(pivW[k])]);};
+  const T=[via(-1),via(1)].map(v=>({v,mesh:new THREE.Mesh(new THREE.BufferGeometry(),M.gold())}));T.forEach(t=>g.add(t.mesh));
+  const w=new THREE.Vector3(),inv=new THREE.Matrix4();
+  const tendons=()=>{g.updateMatrixWorld(true);inv.copy(g.matrixWorld).invert();
+    T.forEach(t=>{const pts=t.v.map(([k,p])=>w.copy(p).applyMatrix4(links[k].matrixWorld).applyMatrix4(inv).clone());
+      t.mesh.geometry.dispose();t.mesh.geometry=new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts,false,'centripetal'),48,.07,6,false)})};
+  g.rotation.x=-Math.PI/2;
+  // hard stop at the exported pose: the finger only flexes from there, never past straight
+  const Q=[0,.95,.85,.7],pose=p=>{for(let k=1;k<links.length;k++)links[k].rotation.x=-Q[k]*p*1.1};
+  const tick=(t)=>{pose(reduce?.4:.5-.5*Math.cos(t*Math.PI*2/2.8));tendons()};
+  const box=new THREE.Box3();[0,1].forEach(p=>{pose(p);g.updateMatrixWorld(true);ms.forEach(o=>box.union(new THREE.Box3().setFromObject(o)))});
+  const c=new THREE.Vector3();g.updateMatrixWorld(true);
   tick(0);ok({group:g,box,tick});
 },undefined,no));
 
@@ -89,13 +112,13 @@ B.mckibben=()=>{
   const g=new THREE.Group(),n=3.2,b=1.62,th0=.32,th1=.62;
   const body=new THREE.Group();g.add(body);
   const prof=[];for(let i=0;i<=24;i++){const y=i/24,s=Math.sin(Math.PI*y);prof.push(new THREE.Vector2(.5*(.55+.45*Math.pow(s,.35)),y-.5))}
-  const blad=new THREE.Mesh(new THREE.LatheGeometry(prof,40),M.ivory());body.add(blad);
-  const fib=M.gold(),fib2=M.ivory();
+  const blad=new THREE.Mesh(new THREE.LatheGeometry(prof,40),M.gold());body.add(blad);
+  const fib=M.gold(),fib2=M.gold();
   for(let h=0;h<2;h++)for(let k=0;k<8;k++){
     const pts=[];for(let i=0;i<=120;i++){const y=i/120,s=Math.sin(Math.PI*y),a=(h?1:-1)*2*Math.PI*n*y+k*Math.PI/4,r=.51*(.55+.45*Math.pow(s,.35));pts.push(new THREE.Vector3(r*Math.cos(a),y-.5,r*Math.sin(a)))}
     body.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),160,.012,5,false),h?fib:fib2));
   }
-  const st=M.blue(),cw=M.ivory();
+  const st=M.ivory(),cw=M.ivory();
   const cap=()=>{const c=new THREE.Group();const a=new THREE.Mesh(new THREE.CylinderGeometry(.2,.2,.16,28),cw);const n2=new THREE.Mesh(new THREE.CylinderGeometry(.13,.13,.12,6),st);n2.position.y=.13;const t=new THREE.Mesh(new THREE.CylinderGeometry(.05,.05,.16,14),st);t.position.y=.25;c.add(a,n2,t);return c};
   const c0=cap(),c1=cap();c1.rotation.x=Math.PI;g.add(c0,c1);
   const hose=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([new THREE.Vector3(0,0,0),new THREE.Vector3(0,.12,0),new THREE.Vector3(.1,.24,0),new THREE.Vector3(.26,.28,0)]),30,.035,8,false),M.ivory());
@@ -110,8 +133,22 @@ B.mckibben=()=>{
   return Promise.resolve({group:g,box,tick});
 };
 
-// human skeleton jumping. Bones from the OpenSim full-body model (Rajagopal 2016), each segment driven by the G1 jump clip
-B.skeleton=()=>B.glbAnim('models/cad/skeleton.glb');
+// human skeleton jumping. Bones from the OpenSim full-body model (Rajagopal 2016), each segment driven by the G1 jump clip.
+// Blue spheres are motion-capture markers on bony landmarks, in the model's default frame (x forward, y up, z right).
+const MK={pelvis:[[.01,.02,.12],[-.14,.03,.04]],femur:[[-.02,-.25,.12],[-.064,-.486,.125]],tibia:[[-.03,-.70,.11],[-.066,-.883,.12]],
+  foot:[[-.13,-.905,.084],[.12,-.90,.085]],humerus:[[-.11,.32,.2],[-.09,.167,.205]],forearm:[[-.08,-.082,.23],[-.12,-.082,.17]],
+  torso:[[-.1,.49,.17],[-.03,.70,.06],[-.17,.69,.06]],torsoMid:[[-.17,.52,0],[.0,.47,0],[.02,.35,0]]};
+B.skeleton=()=>B.glbAnim('models/cad/skeleton.glb').then(o=>{
+  const mat=M.blue(),geo=new THREE.SphereGeometry(.016,12,8);
+  o.group.traverse(n=>{
+    const m=/^(\w+?)(?:_([rl]))?$/.exec(n.name||'');if(!m||!n.isObject3D||n.isMesh&&n.parent&&n.parent.name===n.name)return;
+    const seg=m[1],side=m[2],list=(MK[seg]||[]).slice();if(!list.length)return;
+    const add=(p,z)=>{const s=new THREE.Mesh(geo,mat);s.position.set(p[0],p[1],p[2]*z);n.add(s)};
+    if(seg==='pelvis'||seg==='torso'){list.forEach(p=>{add(p,1);add(p,-1)});if(seg==='torso')MK.torsoMid.forEach(p=>add(p,1))}
+    else list.forEach(p=>add(p,side==='l'?-1:1));
+  });
+  return o;
+});
 
 // 21-landmark hand tracker, the layout MediaPipe uses, cycling through gestures
 B.handtrack=()=>{
@@ -143,7 +180,7 @@ B.handtrack=()=>{
     if(!reduce){hand.position.set(-.2+.55*Math.sin(t*.7),.42+.38*Math.sin(t*1.1+1),0);hand.rotation.set(.35*Math.sin(t*.5),.6*Math.sin(t*.8),.3*Math.sin(t*.6+2))}else hand.position.set(-.2,.42,0);
     const a=lg.attributes.position.array;E.forEach((e,k)=>{a.set([P[e[0]].x,P[e[0]].y,P[e[0]].z,P[e[1]].x,P[e[1]].y,P[e[1]].z],k*6)});lg.attributes.position.needsUpdate=true;
   };
-  tick(0);const box=new THREE.Box3(new THREE.Vector3(-1.75,-.6,-.6),new THREE.Vector3(1.35,2.7,.6));
+  tick(0);const box=new THREE.Box3(new THREE.Vector3(-1.8,-.6,-.4),new THREE.Vector3(1.4,2.7,.4));
   return Promise.resolve({group:g,box,tick});
 };
 
@@ -158,7 +195,7 @@ holders.forEach((h,i)=>{
   B[key]().then(o=>{
     const piv=new THREE.Group();piv.add(o.group);v.scene.add(piv);v.piv=piv;v.o=o;
     const c=o.box.getCenter(new THREE.Vector3());o.group.position.sub(c);o.box.translate(c.clone().negate());
-    fit(v,o.box,{g1:1.1,skeleton:1.0,mckibben:.8,handtrack:1.0,panda:1.22,so101:1.15}[key]||1.08);v.ready=true;h.classList.add('cad-on');
+    fit(v,o.box,{g1:1.1,skeleton:1.0,mckibben:1.02,handtrack:1.0,panda:1.22,so101:1.12,bibliobot:1.05}[key]||1.08);v.ready=true;h.classList.add('cad-on');
   }).catch(()=>{});
 });
 
@@ -181,6 +218,7 @@ function frame(now){
     let vis=1;if(nx&&!pf.matches(':hover')){vis=Math.min(1,Math.max(.2,(nx.getBoundingClientRect().left-r.left)/r.width))}
     v.vis=v.vis==null?vis:v.vis+(vis-v.vis)*.12;
     const z=Math.min(1,Math.max(.62,v.vis*1.35));
+    v.dist=Math.max(v.hy,v.hx/(w/hh))/v.tanv;
     v.cam.aspect=w/hh;v.cam.setViewOffset(w,hh,(.5-v.vis/2)*w,0,w,hh);v.cam.updateProjectionMatrix();
     v.cam.position.set(0,v.dist*.18/z,v.dist/z);v.cam.lookAt(0,0,0);
     R.render(v.scene,v.cam);
