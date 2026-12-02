@@ -194,11 +194,11 @@ B.drcha=()=>{
   const PW=1.1,PL=1.35,PH=.22,RL=.38;
   const box=new THREE.Mesh(new THREE.BoxGeometry(PW,PH,PL),iv);box.position.y=PH/2;g.add(box);
   const ramp=(dir)=>{const G=new THREE.BufferGeometry(),z0=dir*PL/2,z1=dir*(PL/2+RL),w=PW*.9/2;
-    G.setAttribute('position',new THREE.Float32BufferAttribute([-w,0,z0, w,0,z0, w,PH,z0, -w,PH,z0, -w,0,z1, w,0,z1],3));
-    G.setIndex(dir>0?[0,1,2,0,2,3,3,2,5,3,5,4,0,4,5,0,5,1,0,3,4,1,5,2]:[0,2,1,0,3,2,3,5,2,3,4,5,0,5,4,0,1,5,0,4,3,1,2,5]);G.computeVertexNormals();g.add(new THREE.Mesh(G,iv))};
+    const zz=z0+dir*.004;G.setAttribute('position',new THREE.Float32BufferAttribute([-w,0,zz, w,0,zz, w,PH,zz, -w,PH,zz, -w,0,z1, w,0,z1],3));
+    G.setIndex(dir>0?[3,2,5,3,5,4,0,4,3,1,2,5]:[3,5,2,3,4,5,0,3,4,1,5,2]);G.computeVertexNormals();const rm=M.ivory();rm.side=THREE.DoubleSide;g.add(new THREE.Mesh(G,rm))};
   ramp(1);ramp(-1);
   const spin=[],brushes=[];
-  const cradle=(x,z)=>{for(const dz of [-.09,.09]){const r=new THREE.Mesh(new THREE.CylinderGeometry(.06,.06,.26,20),iv);r.rotation.z=Math.PI/2;r.position.set(x,PH+.01,z+dz);g.add(r);spin.push(r)}
+  const cradle=(x,z)=>{for(const dz of [-.09,.09]){const r=new THREE.Mesh(new THREE.CylinderGeometry(.06,.06,.26,20),M.blue());r.rotation.z=Math.PI/2;r.position.set(x,PH+.01,z+dz);g.add(r);spin.push(r)}
     const b=new THREE.Mesh(new THREE.CylinderGeometry(.045,.045,.22,14),gd);b.rotation.z=Math.PI/2;b.position.set(x,PH+.08,z);g.add(b);brushes.push(b);
     const n=new THREE.Mesh(new THREE.CylinderGeometry(.012,.012,.12,8),iv);n.position.set(x+.17*Math.sign(x),PH+.06,z);n.rotation.z=.5*Math.sign(x);g.add(n)};
   const RZ=.32;for(const x of [-.36,.36])for(const z of [-RZ,RZ])cradle(x,z);
@@ -217,20 +217,15 @@ B.drcha=()=>{
     w.add(new THREE.Mesh(new THREE.TorusGeometry(R,big?.022:.02,10,big?44:20),iv).rotateY(Math.PI/2));
     if(big){w.add(new THREE.Mesh(new THREE.TorusGeometry(R*.88,.008,6,40),iv).rotateY(Math.PI/2));for(let k=0;k<12;k++){const sp=new THREE.Mesh(new THREE.CylinderGeometry(.004,.004,2*R,4),iv);sp.rotation.x=k*Math.PI/12;w.add(sp)}}};
   for(const sx of [-1,1]){wheel(sx*.36,-RZ,R1,true);wheel(sx*.36,RZ,R2,false)}
-  const tick=(t)=>{
-    const T=14,u=(t%T)/T,Lz=PL/2+RL+.5;let z,s=0;
-    if(u<.3)z=-Lz+(Lz)*THREE.MathUtils.smootherstep(u,0,.3);else if(u<.7){z=0;s=(u-.3)*T}else z=Lz*THREE.MathUtils.smootherstep(u,.7,1);
-    // height follows the deck and both ramps under the wheelchair's centre
-    const az=Math.abs(z),y=az<=PL/2?PH:az<PL/2+RL?PH*(1-(az-PL/2)/RL):0;
-    wc.position.set(0,y,z);wc.rotation.x=az>PL/2&&az<PL/2+RL?Math.sign(z)*Math.atan(PH/RL):0;
-    wheels.forEach(([w,R])=>w.rotation.x=(z+s*.6)/R);spin.forEach(r=>r.rotation.x=-s*8);brushes.forEach(b=>b.rotation.x=s*14);
-  };
-  tick(0);const bx=new THREE.Box3(V(-.65,0,-1.25),V(.65,1.15,1.25));
-  return Promise.resolve({group:g,box:bx,tick,dur:14});
+  // the chair sits on the rollers; the rollers turn the wheels against the brushes
+  wc.position.set(0,PH+.05,0);
+  const tick=(t)=>{const s=t*1.2;wheels.forEach(([w,R])=>w.rotation.x=s/R);spin.forEach(r=>r.rotation.x=-s/.06);brushes.forEach(b=>b.rotation.x=s*14)};
+  tick(0);const bx=new THREE.Box3(V(-.65,0,-1.0),V(.65,1.2,1.0));
+  return Promise.resolve({group:g,box:bx,tick});
 };
 
 // DEXTRA. A 12-DOF Dynamixel biped: the ROBOTIS OP3 body and legs (MuJoCo Menagerie), arms and head left off, stepping in place.
-B.dextra=()=>B.glbAnim('models/cad/dextra.glb');
+B.dextra=()=>B.glbAnim('models/cad/dextra.glb',(n,o)=>anc(o,/_ank_roll_link$/)?'blue':'ivory');
 
 
 // ---- views ----
@@ -261,9 +256,8 @@ function frame(now){
     if(W!==w||H!==hh){R.setSize(w,hh,false);W=w;H=hh}
     const tt=reduce?0:t+v.t0,dt=Math.min(.1,v.last?t-v.last:0);v.last=t;
     // still by default, the movement plays only while the pointer is on it, then finishes its loop and rests
-    const hov=!reduce&&v.h.closest('.pf')?.matches(':hover');v.at=v.at||0;
-    if(hov){v.at+=dt*.6;v.stop=null}
-    else if(v.at>0){if(!v.o.dur)v.at=v.at;else{if(v.stop==null)v.stop=Math.ceil(v.at/v.o.dur)*v.o.dur;v.at+=dt*.6;if(v.at>=v.stop){v.at=0;v.stop=null}}}
+    // the movement plays only while the pointer is on it and stops on the spot when it leaves
+    const hov=!reduce&&v.h.closest('.pf')?.matches(':hover');v.at=v.at||0;if(hov)v.at+=dt*.6;
     v.o.tick(v.at);
     v.piv.rotation.y=v.key==='handtrack'?0:v.yaw+(reduce?0:tt*.1);v.piv.position.y=reduce?0:Math.sin(tt*.6)*v.dist*.01;
     // overlapped frames show only their left part: sit the model in the part you can see
