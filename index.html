@@ -664,6 +664,18 @@ html.light .nav-links a.on{color:#B58F00}
 .lb-cap{font-family:var(--sans);font-style:normal;font-size:13px;color:var(--sub)}
 .lb-count{display:none}
 .intro-int{margin:26px 0 8px;max-width:640px}
+/* hero block on one column: name and photos share a top and bottom edge, the role line runs to the column edge, four equal buttons */
+.duo-head{margin-bottom:22px;align-items:flex-end}
+.duo-head .stack{height:calc(var(--nf)*1.52);width:auto;align-self:flex-end;margin:0 0 .02em}
+.duo .print{padding:8px;box-shadow:0 1px 2px rgba(0,0,0,.25),0 16px 32px -16px rgba(0,0,0,.6)}
+.duo .p1{transform:none}.duo .p2{transform:rotate(-3deg) translate(-8px,2px)}.duo .p3{transform:rotate(3deg) translate(8px,-2px)}.duo .p4{transform:rotate(-5deg) translate(-14px,-3px)}
+.duo .stack:hover .p1{transform:translateY(-4px)}.duo .stack:hover .p2{transform:rotate(-8deg) translate(-40px,6px)}.duo .stack:hover .p3{transform:rotate(8deg) translate(40px,-4px)}.duo .stack:hover .p4{transform:rotate(-13deg) translate(-70px,-6px)}
+.duo .role{width:var(--col);margin:0 0 18px;font-size:22px}
+.duo .role::after{content:'';flex:1;height:1px;background:var(--rule)}
+.duo .h-intro{margin:0 0 26px}
+.hero-btns{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;width:var(--col);margin:0}
+.hero-btns .btn{justify-content:center;padding:0 10px}
+@media (max-width:520px){.hero-btns{grid-template-columns:repeat(2,minmax(0,1fr))}.duo .role{width:100%}}
 </style></head>
 <body><div id="ch"></div><div id="cv"></div>
 
@@ -686,7 +698,7 @@ html.light .nav-links a.on{color:#B58F00}
       <figure class="print p1"><img src="images/portrait-2.jpg" alt="Dave (Hyeonjung) Kim"></figure>
     </button></div>
       <p class="role">Ph.D. Student, UCLA</p>
-      <p class="h-intro">I design robot hands. TL;DR, I&rsquo;m designing and controlling this hand here, feel free to interact as I update designs frequently.</p>
+      <p class="h-intro">I design and control robot hands that can safely and dexterously interact with unstructured environments, from the mechanism itself to control for safe physical interaction and robot learning for dexterous manipulation. TL;DR, I&rsquo;m designing and controlling this hand here, feel free to interact as I update designs frequently.</p>
       <div class="btns hero-btns">
         <a class="btn pri" id="email-btn" href="mailto:davekim0323@ucla.edu" title="Copy email address"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14"/><path d="m3 7 9 6 9-6"/></svg><span class="lbl">Email</span><span class="copied">Copied</span></a>
         <a class="btn" href="https://scholar.google.com/citations?user=IaoH-tEAAAAJ&hl=en" target="_blank" rel="noopener"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12 3 1 9l11 6 9-4.9V17h2V9L12 3zm-6.8 9.2v3.5L12 19.5l6.8-3.8v-3.5L12 16l-6.8-3.8z"/></svg>Scholar</a>
