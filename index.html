@@ -875,13 +875,37 @@ html.light .intro-pg a:hover{color:#8A6D1E}
 @media (max-width:1100px){.ip-p{grid-column:2;grid-row:4}}
 @media (max-width:900px){.ip-hob{grid-template-columns:1fr 1fr}.ip-films-w{grid-column:1/-1}}
 @media (max-width:640px){.ip-int{grid-template-columns:1fr;gap:12px}.intro-pg .edu{grid-template-columns:1fr}.ip-hob{grid-template-columns:1fr}.ip-films{grid-template-columns:repeat(3,minmax(0,1fr))}}
+/* Dec 2: Personal row, three columns at one height with pictures */
+.intro-pg{--hh:176px}
+.ip-hob{grid-template-columns:auto auto minmax(0,1fr)!important;gap:24px 40px;align-items:stretch}
+.ip-col{display:flex;flex-direction:column;min-width:0}
+.ip-media{height:var(--hh)}
+.ip-fb{display:grid;grid-template-columns:auto 200px;gap:20px;align-items:center}
+.ip-pitch{height:var(--hh);width:auto;max-width:none;margin:0}
+.ip-fb b{font-size:22px;margin-bottom:8px}
+.ip-fb p{margin:0 0 6px}
+.ip-music{display:grid;grid-template-columns:var(--hh) calc((var(--hh) - 8px)) ;gap:8px}
+.ip-small{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:8px}
+.intro-pg .ip-cover{position:relative;display:block;overflow:hidden;background:linear-gradient(150deg,var(--c1),var(--c2));color:#F4F1E9;text-decoration:none;outline:1px solid transparent;transition:transform .25s var(--ease),outline-color .2s}
+.intro-pg .ip-cover:hover{color:inherit;transform:translateY(-3px);outline-color:var(--gold)}
+.ip-cover img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.ip-cv-t{position:absolute;left:8px;right:8px;bottom:7px;font-family:var(--display);font-size:13px;line-height:1.1;text-shadow:0 1px 3px rgba(0,0,0,.5)}
+.ip-cover.big .ip-cv-t{font-size:20px;left:12px;bottom:10px}
+.ip-cv-t small{display:block;font-family:var(--sans);font-size:10px;opacity:.75;margin-top:2px}
+.ip-cover.big .ip-cv-t small{font-size:12px}
+.intro-pg .ip-cover[style*="#FFD100"],.intro-pg .ip-cover[style*="#d9d2c3"]{color:#141210}
+.ip-films{grid-template-columns:repeat(5,minmax(0,1fr))!important;height:var(--hh)}
+.ip-films a,.ip-films span{height:100%}
+.ip-films span{aspect-ratio:auto!important}
+@media (max-width:1280px){.ip-hob{grid-template-columns:auto minmax(0,1fr)!important}.ip-films-w{grid-column:1/-1}}
+@media (max-width:760px){.ip-hob{grid-template-columns:1fr!important}.ip-fb{grid-template-columns:auto 1fr}.intro-pg{--hh:150px}}
 </style></head>
 <body><div id="ch"></div><div id="cv"></div>
 
 <header class="nav"><div class="wrap nav-in">
   <a href="#top" class="brand" aria-label="Back to top"><span>Dave <i>(Hyeonjung)</i> Kim</span></a>
   <ul class="nav-links">
-    <li><a href="#about">Intro</a></li><li><a href="#research">Research</a></li><li><a href="#projects">Projects</a></li><li class="opt"><a href="#skills">Skills</a></li><li class="opt"><a href="#awards">Awards</a></li><li class="opt"><a href="#ec">E.C.</a></li><li><a href="#life">OtL</a></li><li><a href="#cv-section">CV</a></li>
+    <li><a href="#about">Intro</a></li><li><a href="#research">Research</a></li><li><a href="#projects">Projects</a></li><li class="opt"><a href="#skills">Skills</a></li><li class="opt"><a href="#awards">Awards</a></li><li class="opt"><a href="#ec">E.C.</a></li><li><a href="#cv-section">CV</a></li>
     <li><button class="tbtn" id="tbtn" aria-label="Switch light or dark"><svg id="ticon" width="15" height="15" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="3" stroke="currentColor" stroke-width="1.3"/><path d="M8 1v2M8 13v2M1 8h2M13 8h2M3.05 3.05l1.41 1.41M11.54 11.54l1.41 1.41M3.05 12.95l1.41-1.41M11.54 4.46l1.41-1.41" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg></button></li>
   </ul>
 </div></header>
@@ -1118,31 +1142,6 @@ html.light .intro-pg a:hover{color:#8A6D1E}
   </div>
 </section>
 
-<section class="wrap sec" id="life">
-  <div class="sec-head rv"><div><span class="idx">Gallery 04</span><h2>Outside <em>the</em> Lab</h2></div><p>Football, records on repeat, and films I keep going back to.</p></div>
-  <div class="life-grid">
-    <div class="lc rv">
-      <div class="lc-h">Football <small>4-2-3-1</small></div>
-      <div class="lc-big" id="club-name"></div>
-      <div class="lc-sub" id="club-note"></div>
-      <svg class="pitch" viewBox="0 0 120 170" aria-label="4-2-3-1 formation with my position, the number 10, highlighted">
-        <rect class="ln" x="4" y="4" width="112" height="162"/>
-        <line class="ln" x1="4" y1="85" x2="116" y2="85"/><circle class="ln" cx="60" cy="85" r="14"/>
-        <rect class="ln" x="32" y="4" width="56" height="22"/><rect class="ln" x="32" y="144" width="56" height="22"/>
-        <g id="formation"></g>
-      </svg>
-      <div class="pitch-cap">I play at 10, style closer to Vitinha</div>
-    </div>
-    <div class="lc rv">
-      <div class="lc-h">Albums on repeat <small>10</small></div>
-      <div class="tracks-wrap"><ol class="tracklist" id="tracks"></ol></div>
-    </div>
-    <div class="lc rv">
-      <div class="lc-h">Films I love <small>5</small></div>
-      <div class="reel" id="reel"></div>
-    </div>
-  </div>
-</section>
 
 <section class="wrap sec" id="cv-section">
   <div class="sec-head rv"><div><span class="idx">Gallery 05</span><h2>CV</h2></div><p><a class="tl" href="cv.pdf" download="Dave_Hyeonjung_Kim_CV.pdf">Download the PDF</a></p></div>
@@ -1353,16 +1352,11 @@ eb.addEventListener('click',function(e){if(!navigator.clipboard||matchMedia('(ho
 var LIFE = {
   club: { name: 'Manchester United', note: 'Favourite player Bruno Fernandes' },
   songs: [
-    { title: 'More Chaos', artist: 'Ken Carson' },
-    { title: 'MUSIC', artist: 'Playboi Carti' },
-    { title: 'Slime Season 3', artist: 'Young Thug' },
-    { title: 'AM', artist: 'Arctic Monkeys' },
-    { title: 'Boogie Nights', artist: 'Ghostcluv' },
-    { title: '킁', artist: 'C Jamm' },
-    { title: 'After Hours', artist: 'The Weeknd' },
-    { title: 'Starboy', artist: 'The Weeknd' },
-    { title: 'channel ORANGE', artist: 'Frank Ocean' },
-    { title: 'Blonde', artist: 'Frank Ocean' }
+    { title: 'Half Blood (BloodLuxe)', artist: 'Slayr', c: ['#7a1d1d', '#140a0a'] },
+    { title: 'KYOMI', artist: 'XXX', c: ['#d9d2c3', '#1a1916'] },
+    { title: 'Sakanaction', artist: 'Sakanaction', c: ['#2774AE', '#0d1a26'] },
+    { title: '부기나이트', artist: 'Ghvstclub', c: ['#FFD100', '#1d1806'] },
+    { title: 'MUSIC', artist: 'Playboi Carti', c: ['#8a8680', '#0D0C0A'] }
   ],
   films: [
     { title: 'A Clockwork Orange', meta: '1971 · Stanley Kubrick', poster: 'images/films/a-clockwork-orange.jpg', c: ['#E2531C', '#120d0a'], link: 'https://letterboxd.com/film/a-clockwork-orange/' },
@@ -1488,9 +1482,17 @@ var LIFE = {
   var hob=document.getElementById('intro-hob');
   if(hob){
     var sp=function(x){return x.link||('https://open.spotify.com/search/'+encodeURIComponent(x.title+' '+x.artist))};
-    hob.innerHTML='<div><span class="ip-h">Football</span><b>'+esc(LIFE.club.name)+'</b><p>'+esc(LIFE.club.note)+'.<br>I play at 10 in a 4-2-3-1, style closer to Vitinha.</p></div>'
-     +'<div><span class="ip-h">Music <small>on repeat</small></span><ol>'+LIFE.songs.slice().reverse().slice(0,5).map(function(x){return '<li><a href="'+esc(sp(x))+'" target="_blank" rel="noopener">'+esc(x.title)+'</a> <i>'+esc(x.artist)+'</i></li>'}).join('')+'</ol></div>'
-     +'<div class="ip-films-w"><span class="ip-h">Films</span><div class="ip-films">'+LIFE.films.map(function(f){return '<a href="'+esc(f.link)+'" target="_blank" rel="noopener"><span><img src="'+esc(f.poster)+'" alt="'+esc(f.title)+' poster" loading="lazy"></span><small>'+esc(f.title)+'</small></a>'}).join('')+'</div></div>';
+    var slug=function(t){return String(t).toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')};
+    var XI=[[60,156],[18,128],[45,134],[75,134],[102,128],[45,108],[75,108],[20,64],[100,64],[60,40]];
+    var pitch='<svg class="pitch ip-pitch" viewBox="0 0 120 170" aria-label="4-2-3-1, I play at 10"><rect class="ln" x="4" y="4" width="112" height="162"/><line class="ln" x1="4" y1="85" x2="116" y2="85"/><circle class="ln" cx="60" cy="85" r="14"/><rect class="ln" x="32" y="4" width="56" height="22"/><rect class="ln" x="32" y="144" width="56" height="22"/>'
+      +XI.map(function(p){return '<circle class="pos" cx="'+p[0]+'" cy="'+p[1]+'" r="4.5"/>'}).join('')
+      +'<circle class="ring" cx="60" cy="66" r="6"/><circle class="pos me" cx="60" cy="66" r="6"/><text class="num" x="60" y="66">10</text></svg>';
+    var cover=function(x,big){var c=x.c||['#2774AE','#141210'];
+      return '<a class="ip-cover'+(big?' big':'')+'" href="'+esc(sp(x))+'" target="_blank" rel="noopener" title="'+esc(x.title+' · '+x.artist)+'" style="--c1:'+c[0]+';--c2:'+c[1]+'"><span class="ip-cv-t">'+esc(x.title)+'<small>'+esc(x.artist)+'</small></span><img src="images/albums/'+slug(x.artist+' '+x.title)+'.jpg" alt="" loading="lazy" onerror="this.remove()"></a>'};
+    var S=LIFE.songs;
+    hob.innerHTML='<div class="ip-col"><span class="ip-h">Football</span><div class="ip-media ip-fb">'+pitch+'<div><b>'+esc(LIFE.club.name)+'</b><p>'+esc(LIFE.club.note)+'.</p><p>I play at 10 in a 4-2-3-1, style closer to Vitinha.</p></div></div></div>'
+     +'<div class="ip-col"><span class="ip-h">Music <small>on repeat</small></span><div class="ip-media ip-music">'+cover(S[0],true)+'<div class="ip-small">'+S.slice(1).map(function(x){return cover(x)}).join('')+'</div></div></div>'
+     +'<div class="ip-col ip-films-w"><span class="ip-h">Films</span><div class="ip-media ip-films">'+LIFE.films.map(function(f){return '<a href="'+esc(f.link)+'" target="_blank" rel="noopener" title="'+esc(f.title)+'"><span><img src="'+esc(f.poster)+'" alt="'+esc(f.title)+' poster" loading="lazy"></span></a>'}).join('')+'</div></div>';
   }
   var reel=document.getElementById('reel'),pal=[['#2774AE','#141210'],['#8A6D00','#141210'],['#3B3530','#0D0C0A'],['#1F4E70','#241C10']];
   if(reel)reel.innerHTML=LIFE.films.map(function(f,i){
