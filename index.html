@@ -752,24 +752,28 @@ html.light .nav-links a.on{color:#B58F00}
 }
 @media (max-width:560px){.nav .nav-in{grid-template-columns:16px minmax(0,1fr) auto 16px}.nav .nav-links{grid-column:3;gap:16px}.atrium.duo .duo-in{padding-top:24px}.atrium.duo .hero-btns{flex-wrap:wrap}.atrium.duo .hero-btns .btn{width:calc((100% - 8px)/2);max-width:none}.atrium.duo .role{font-size:20px}}
 
-/* framed stills under each block, the same paper frame as the portrait. Research on the left, projects on the right, video plays on hover */
+/* two files of framed stills under the blocks, the same paper frame as the portrait. Research left (JET-Suit, D-TA, JOSE, SCOPE),
+   projects right in date order. Frames overlap, the one under the cursor comes forward and the rest spread aside.
+   The paper strip carries the project code from the PhD registry and the year */
 .atrium.duo .duo-text{grid-row:1}.atrium.duo .hero3d{grid-row:1}
 .shelf{grid-row:2;padding:0 0 24px}
 .shelf-l{grid-column:2}.shelf-r{grid-column:4}
-.shelf-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
-.shelf-r .shelf-row{width:min(100%,var(--hl-w));margin-left:auto}
-.pf{display:block;text-decoration:none;color:var(--sub);transform:rotate(var(--r,0deg));transition:transform .45s var(--ease)}
-.pf1{--r:-2deg}.pf2{--r:1.5deg}.pf3{--r:-1deg}
-.pf-frame{display:block;background:var(--paper);padding:8px 8px 24px;aspect-ratio:4/3.6;box-shadow:0 1px 2px rgba(0,0,0,.25),0 22px 40px -18px rgba(0,0,0,.65)}
-html.light .pf-frame{box-shadow:0 1px 2px rgba(0,0,0,.08),0 22px 40px -20px rgba(0,0,0,.28)}
-.pf-frame video{width:100%;height:100%;object-fit:cover;display:block;background:#0b0a09}
-.pf-tag{display:block;margin-top:12px;font-size:12px}
-.pf-tag b{font-weight:600;color:var(--text)}
-.pf:hover,.pf:focus-visible{transform:rotate(0) translateY(-6px)}
-mark.hi{background:linear-gradient(transparent 58%,var(--hl-soft2,rgba(255,209,0,.28)) 58%);color:inherit;padding:0 1px}
-html.light mark.hi{--hl-soft2:rgba(39,116,174,.2)}
+.deck{position:relative;container-type:inline-size;height:calc(var(--wf)*100cqi*.86 + 16px)}
+.pf{position:absolute;top:8px;left:calc(var(--i)*(100% - var(--wf)*100%)/(var(--n) - 1));width:calc(var(--wf)*100%);z-index:var(--i);display:block;text-decoration:none;transform:rotate(var(--r));transition:transform .45s var(--ease)}
+.pf-frame{display:block;background:var(--paper);padding:6px 6px 0;box-shadow:0 1px 2px rgba(0,0,0,.3),0 18px 34px -16px rgba(0,0,0,.75)}
+html.light .pf-frame{box-shadow:0 1px 2px rgba(0,0,0,.1),0 18px 34px -18px rgba(0,0,0,.35)}
+.pf-media{display:block;aspect-ratio:4/3;overflow:hidden;background:#0b0a09}
+.pf-media video,.pf-media img{width:100%;height:100%;object-fit:cover;display:block}
+.pf-strip{display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding:6px 2px 7px;color:#1A1916;font-size:12px;line-height:1.2;white-space:nowrap;overflow:hidden}
+.pf-strip b{font-weight:600;letter-spacing:.02em;overflow:hidden;text-overflow:ellipsis}
+.pf-strip i{font-style:normal;color:#7A766C}
+.deck:hover .pf{transform:translateX(-28px) rotate(var(--r))}
+.deck .pf:hover~.pf{transform:translateX(28px) rotate(var(--r))}
+.deck .pf:hover,.deck .pf:focus-visible{z-index:20;transform:translateY(-12px) rotate(0) scale(1.06)}
+mark.hi{background:linear-gradient(transparent 55%,rgba(39,116,174,.6) 55%);color:inherit;padding:0 1px}
+html.light mark.hi{background:linear-gradient(transparent 55%,rgba(39,116,174,.25) 55%)}
 @media (max-width:1100px){.atrium.duo .duo-text,.atrium.duo .hero3d,.shelf{grid-row:auto}.shelf-l,.shelf-r{grid-column:2}}
-@media (max-width:560px){.shelf-row{gap:12px}.pf-frame{padding:5px 5px 14px}}
+@media (max-width:560px){.deck:hover .pf,.deck .pf:hover~.pf{transform:rotate(var(--r))}.pf-strip{font-size:10px}}
 .atrium.duo .hero3d{height:min(60svh,640px);min-height:400px}
 .atrium.duo .duo-text{--nf:calc(min(var(--hl-w),56svh)*.23)}
 .atrium.duo .duo-head{margin-bottom:16px}.atrium.duo .h-intro{margin-bottom:24px}
@@ -805,14 +809,14 @@ html.light mark.hi{--hl-soft2:rgba(39,116,174,.2)}
         <a class="btn" href="https://www.linkedin.com/in/davekim0323" target="_blank" rel="noopener"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5zM3 9.5h4V21H3V9.5zm6.5 0h3.8v1.6h.1c.5-1 1.8-2 3.8-2 4 0 4.8 2.6 4.8 6V21h-4v-5.2c0-1.2 0-2.8-1.7-2.8s-2 1.3-2 2.7V21h-4V9.5z"/></svg>LinkedIn</a>
       </div>
     </div>
-    <div class="shelf shelf-l" aria-label="Research"><div class="shelf-row"><a class="pf pf1" href="#research" aria-label="JET-Suit, 2025"><span class="pf-frame"><video muted loop playsinline preload="none" poster="images/posters/jetsuit.jpg"><source src="video/jetsuit.mp4" type="video/mp4"></video></span><span class="pf-tag"><b>JET-Suit</b> 2025</span></a><a class="pf pf2" href="#research" aria-label="JOSE, 2026"><span class="pf-frame"><video muted loop playsinline preload="none" poster="images/posters/jose_teacher.jpg"><source src="video/jose_teacher.mp4" type="video/mp4"></video></span><span class="pf-tag"><b>JOSE</b> 2026</span></a><a class="pf pf3" href="#research" aria-label="SCOPE, 2026"><span class="pf-frame"><video muted loop playsinline preload="none" poster="images/posters/scope_success.jpg"><source src="video/scope_success.mp4" type="video/mp4"></video></span><span class="pf-tag"><b>SCOPE</b> 2026</span></a></div></div>
+    <div class="shelf shelf-l"><div class="deck" style="--n:4;--wf:0.36" aria-label="Research"><a class="pf" href="#research" style="--i:0;--r:-2deg" aria-label="JET-Suit, 2025"><span class="pf-frame"><span class="pf-media"><video muted loop playsinline preload="none" poster="images/posters/jetsuit.jpg"><source src="video/jetsuit.mp4" type="video/mp4"></video></span><span class="pf-strip"><b>Z07-TEXTILESUIT</b><i>2025</i></span></span></a><a class="pf" href="#research" style="--i:1;--r:1.5deg" aria-label="D-TA, 2026"><span class="pf-frame"><span class="pf-media"><img src="images/posters/dta.jpg" alt="" loading="lazy"></span><span class="pf-strip"><b>RH03-DTA</b><i>2026</i></span></span></a><a class="pf" href="#research" style="--i:2;--r:-1deg" aria-label="JOSE, 2026"><span class="pf-frame"><span class="pf-media"><video muted loop playsinline preload="none" poster="images/posters/jose_teacher.jpg"><source src="video/jose_teacher.mp4" type="video/mp4"></video></span><span class="pf-strip"><b>RA01-JOSE</b><i>2026</i></span></span></a><a class="pf" href="#research" style="--i:3;--r:2deg" aria-label="SCOPE, 2026"><span class="pf-frame"><span class="pf-media"><video muted loop playsinline preload="none" poster="images/posters/scope_success.jpg"><source src="video/scope_success.mp4" type="video/mp4"></video></span><span class="pf-strip"><b>RA02-SCOPE</b><i>2026</i></span></span></a></div></div>
     <figure class="stage hero3d" id="stage" data-hand="models/rtj-hand.glb" data-tendons="models/rtj-tendons.json">
       <img class="fallback" src="images/rtj-open.webp" alt="Reinforced-tensegrity robot hand" decoding="async">
       <canvas aria-label="3D model of the reinforced-tensegrity robot hand. Drag to turn it, hover a part to name it."></canvas>
       <div class="probe" aria-hidden="true"></div>
       <div class="view" role="group" aria-label="Hand lab"><a class="btn lab-btn" href="rtj/">Hand Lab &#8599;</a></div>
     </figure>
-    <div class="shelf shelf-r" aria-label="Projects"><div class="shelf-row"><a class="pf pf1" href="#projects" aria-label="JARVIS, 2026"><span class="pf-frame"><video muted loop playsinline preload="none" poster="images/posters/jarvis.jpg"><source src="video/jarvis.mp4" type="video/mp4"></video></span><span class="pf-tag"><b>JARVIS</b> 2026</span></a><a class="pf pf2" href="#projects" aria-label="DEXTRA, 2025"><span class="pf-frame"><video muted loop playsinline preload="none" poster="images/posters/yaicon.jpg"><source src="video/yaicon.mp4" type="video/mp4"></video></span><span class="pf-tag"><b>DEXTRA</b> 2025</span></a><a class="pf pf3" href="#projects" aria-label="YAKEMON, 2025"><span class="pf-frame"><video muted loop playsinline preload="none" poster="images/posters/yaicon_yakemon.jpg"><source src="video/yaicon_yakemon.mp4" type="video/mp4"></video></span><span class="pf-tag"><b>YAKEMON</b> 2025</span></a></div></div>
+    <div class="shelf shelf-r"><div class="deck" style="--n:7;--wf:0.3" aria-label="Projects"><a class="pf" href="#projects" style="--i:0;--r:-2deg" aria-label="JET-Suit Evaluator, 2023"><span class="pf-frame"><span class="pf-media"><video muted loop playsinline preload="none" poster="images/posters/hcair.jpg"><source src="video/hcair.mp4" type="video/mp4"></video></span><span class="pf-strip"><b>JET-Suit Evaluator</b><i>2023</i></span></span></a><a class="pf" href="#projects" style="--i:1;--r:1.5deg" aria-label="YAI Computer Vision, 2024"><span class="pf-frame"><span class="pf-media"><video muted loop playsinline preload="none" poster="images/posters/yaicv.jpg"><source src="video/yaicv.mp4" type="video/mp4"></video></span><span class="pf-strip"><b>Z10-YAICV</b><i>2024</i></span></span></a><a class="pf" href="#projects" style="--i:2;--r:-1deg" aria-label="Bibliobot, 2025"><span class="pf-frame"><span class="pf-media"><video muted loop playsinline preload="none" poster="images/posters/bibliobot.jpg"><source src="video/bibliobot.mp4" type="video/mp4"></video></span><span class="pf-strip"><b>Z01-BIBLIOBOT</b><i>2025</i></span></span></a><a class="pf" href="#projects" style="--i:3;--r:2deg" aria-label="Dr. CHA, 2025"><span class="pf-frame"><span class="pf-media"><video muted loop playsinline preload="none" poster="images/posters/drcha.jpg"><source src="video/drcha.mp4" type="video/mp4"></video></span><span class="pf-strip"><b>Z11-DRCHA</b><i>2025</i></span></span></a><a class="pf" href="#projects" style="--i:4;--r:-1.5deg" aria-label="YAKEMON, 2025"><span class="pf-frame"><span class="pf-media"><video muted loop playsinline preload="none" poster="images/posters/yaicon_yakemon.jpg"><source src="video/yaicon_yakemon.mp4" type="video/mp4"></video></span><span class="pf-strip"><b>Z03-YAKEMON</b><i>2025</i></span></span></a><a class="pf" href="#projects" style="--i:5;--r:1deg" aria-label="DEXTRA, 2025"><span class="pf-frame"><span class="pf-media"><video muted loop playsinline preload="none" poster="images/posters/yaicon.jpg"><source src="video/yaicon.mp4" type="video/mp4"></video></span><span class="pf-strip"><b>DEXTRA</b><i>2025</i></span></span></a><a class="pf" href="#projects" style="--i:6;--r:-2.5deg" aria-label="JARVIS, 2026"><span class="pf-frame"><span class="pf-media"><video muted loop playsinline preload="none" poster="images/posters/jarvis.jpg"><source src="video/jarvis.mp4" type="video/mp4"></video></span><span class="pf-strip"><b>Z02-JARVIS</b><i>2026</i></span></span></a></div></div>
 
   </div>
 </section>
@@ -1606,5 +1610,5 @@ apply();
 function place(){if(innerWidth<=1100){v.style.top=v.style.right=v.style.bottom='';return}var s=st.getBoundingClientRect(),b=bt.getBoundingClientRect();v.style.bottom='auto';v.style.right='0';v.style.top=(b.top-s.top)+'px'}
 place();addEventListener('resize',place);addEventListener('load',place);if(document.fonts)document.fonts.ready.then(place);new ResizeObserver(place).observe(st)})();
 </script>
-<script>(function(){document.querySelectorAll('.pf').forEach(function(a){var v=a.querySelector('video');a.addEventListener('mouseenter',function(){var p=v.play();if(p)p.catch(function(){})});a.addEventListener('mouseleave',function(){v.pause()});a.addEventListener('focus',function(){var p=v.play();if(p)p.catch(function(){})});a.addEventListener('blur',function(){v.pause()})})})();</script>
+<script>(function(){document.querySelectorAll('.pf').forEach(function(a){var v=a.querySelector('video');if(!v)return;a.addEventListener('mouseenter',function(){var p=v.play();if(p)p.catch(function(){})});a.addEventListener('mouseleave',function(){v.pause()});a.addEventListener('focus',function(){var p=v.play();if(p)p.catch(function(){})});a.addEventListener('blur',function(){v.pause()})})})();</script>
 </body></html>
