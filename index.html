@@ -1431,19 +1431,17 @@ const pickables=[],parts=[];let tendons=[];
 
 /* what each part stands in for in a human hand */
 const FN={index:'Index',middle:'Middle',ring:'Ring',little:'Little',thumb:'Thumb'},JN={Mcp:'MCP',Pip:'PIP',Dip:'DIP',Ip:'IP',CmcAa:'CMC'};
-const TB={thumbThruFlexor:'Thumb flexor tendon, like the flexor pollicis longus',thumbThruExtensor:'Thumb extensor tendon, like the extensor pollicis longus',
-  thumbCmcFlexor:'Thumb base flexor, like the thenar muscles',thumbCmcExtensor:'Thumb base extensor, like the abductor pollicis longus',
-  thumbCmcAbd:'Thumb abductor, like the abductor pollicis brevis',thumbCmcAdd:'Thumb adductor, like the adductor pollicis'};
+const TB={thumbThruFlexor:'Flexor pollicis longus',thumbThruExtensor:'Extensor pollicis longus',thumbCmcFlexor:'Flexor pollicis brevis',thumbCmcExtensor:'Abductor pollicis longus',thumbCmcAbd:'Abductor pollicis brevis',thumbCmcAdd:'Adductor pollicis'};
 function bio(n){
   if(TB[n])return TB[n];
   let m=n.match(/^(index|middle|ring|little)(Flexor|Extensor|Mcp\d)$/);
-  if(m)return FN[m[1]]+(m[2]==='Flexor'?' flexor tendon, like the flexor digitorum profundus':m[2]==='Extensor'?' extensor tendon, like the extensor digitorum':' knuckle tendon, like the interossei and lumbricals');
-  if(n==='palm')return 'Palm, like the metacarpals';
-  if(n==='thumbM1'||n==='thumbCmcStem')return 'Thumb, like the first metacarpal';
-  m=n.match(/^(index|middle|ring|little)L([123])$/);if(m)return FN[m[1]]+', like the '+['proximal','middle','distal'][m[2]-1]+' phalanx';
-  m=n.match(/^thumbP([12])$/);if(m)return 'Thumb, like the '+(m[1]==='1'?'proximal':'distal')+' phalanx';
+  if(m)return m[2]==='Flexor'?'Flexor digitorum profundus':m[2]==='Extensor'?'Extensor digitorum':'Interossei';
+  if(n==='palm')return 'Metacarpals';
+  if(n==='thumbM1'||n==='thumbCmcStem')return 'First metacarpal';
+  m=n.match(/^(index|middle|ring|little)L([123])$/);if(m)return ['Proximal','Middle','Distal'][m[2]-1]+' phalanx';
+  m=n.match(/^thumbP([12])$/);if(m)return (m[1]==='1'?'Proximal':'Distal')+' phalanx';
   m=n.match(/^(index|middle|ring|little|thumb)(Mcp|Pip|Dip|Ip|CmcAa)(Prox|Dist|Lens)$/);
-  if(m)return FN[m[1]]+' '+JN[m[2]]+' joint, '+(m[3]==='Lens'?'silicone lens, like the cartilage between the bones':'like the bone ends that meet there');
+  if(m)return m[3]==='Lens'?'Articular cartilage':JN[m[2]]+' joint';
   return '';
 }
 function kind(n){n=n||'';if(/Lens$/.test(n))return 'lens';if(/(Prox|Dist)$/.test(n))return 'joint';return 'link'}
