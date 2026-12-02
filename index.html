@@ -899,6 +899,7 @@ html.light .intro-pg a:hover{color:#8A6D1E}
 .ip-films span{aspect-ratio:auto!important}
 @media (max-width:1280px){.ip-hob{grid-template-columns:auto minmax(0,1fr)!important}.ip-films-w{grid-column:1/-1}}
 @media (max-width:900px){.ip-hob{grid-template-columns:1fr!important}.ip-fb{grid-template-columns:auto 1fr}.intro-pg{--hh:150px}}
+.intro-pg .ip-cover img{z-index:1}.intro-pg .ip-cover .ip-cv-t{z-index:2;opacity:0;transition:opacity .2s}.intro-pg .ip-cover:hover .ip-cv-t{opacity:1}.intro-pg .ip-cover::after{content:'';position:absolute;inset:0;z-index:1;background:linear-gradient(transparent 45%,rgba(0,0,0,.65));opacity:0;transition:opacity .2s}.intro-pg .ip-cover:hover::after{opacity:1}
 </style></head>
 <body><div id="ch"></div><div id="cv"></div>
 
@@ -1352,11 +1353,11 @@ eb.addEventListener('click',function(e){if(!navigator.clipboard||matchMedia('(ho
 var LIFE = {
   club: { name: 'Manchester United', note: 'Favourite player Bruno Fernandes' },
   songs: [
-    { title: 'Half Blood (BloodLuxe)', artist: 'Slayr', c: ['#7a1d1d', '#140a0a'] },
-    { title: 'KYOMI', artist: 'XXX', c: ['#d9d2c3', '#1a1916'] },
-    { title: 'Sakanaction', artist: 'Sakanaction', c: ['#2774AE', '#0d1a26'] },
-    { title: '부기나이트', artist: 'Ghvstclub', c: ['#FFD100', '#1d1806'] },
-    { title: 'MUSIC', artist: 'Playboi Carti', c: ['#8a8680', '#0D0C0A'] }
+    { title: 'Half Blood (BloodLuxe)', artist: 'Slayr', img: 'images/albums/slayr-half-blood-bloodluxe.jpg', c: ['#7a1d1d', '#140a0a'] },
+    { title: 'KYOMI', artist: 'XXX', img: 'images/albums/xxx-kyomi.jpg', c: ['#d9d2c3', '#1a1916'] },
+    { title: 'sakanaction', artist: 'Sakanaction', img: 'images/albums/sakanaction-sakanaction.jpg', c: ['#2774AE', '#0d1a26'] },
+    { title: '부기나이트', artist: 'Ghvstclub', img: 'images/albums/ghvstclub.jpg', c: ['#FFD100', '#1d1806'] },
+    { title: 'MUSIC', artist: 'Playboi Carti', img: 'images/albums/playboi-carti-music.jpg', c: ['#8a8680', '#0D0C0A'] }
   ],
   films: [
     { title: 'A Clockwork Orange', meta: '1971 · Stanley Kubrick', poster: 'images/films/a-clockwork-orange.jpg', c: ['#E2531C', '#120d0a'], link: 'https://letterboxd.com/film/a-clockwork-orange/' },
@@ -1491,7 +1492,7 @@ var LIFE = {
       return '<a class="ip-cover'+(big?' big':'')+'" href="'+esc(sp(x))+'" target="_blank" rel="noopener" title="'+esc(x.title+' · '+x.artist)+'" style="--c1:'+c[0]+';--c2:'+c[1]+'"><span class="ip-cv-t">'+esc(x.title)+'<small>'+esc(x.artist)+'</small></span><img src="images/albums/'+slug(x.artist+' '+x.title)+'.jpg" alt="" loading="lazy" onerror="this.remove()"></a>'};
     var S=LIFE.songs;
     hob.innerHTML='<div class="ip-col"><span class="ip-h">Football</span><div class="ip-media ip-fb">'+pitch+'<div><b>'+esc(LIFE.club.name)+'</b><p>'+esc(LIFE.club.note)+'.</p><p>I play at 10 in a 4-2-3-1, style closer to Vitinha.</p></div></div></div>'
-     +'<div class="ip-col"><span class="ip-h">Music <small>on repeat</small></span><div class="ip-media ip-music">'+cover(S[0],true)+'<div class="ip-small">'+S.slice(1).map(function(x){return cover(x)}).join('')+'</div></div></div>'
+     +'<div class="ip-col"><span class="ip-h">Music</span><div class="ip-media ip-music">'+cover(S[0],true)+'<div class="ip-small">'+S.slice(1).map(function(x){return cover(x)}).join('')+'</div></div></div>'
      +'<div class="ip-col ip-films-w"><span class="ip-h">Films</span><div class="ip-media ip-films">'+LIFE.films.map(function(f){return '<a href="'+esc(f.link)+'" target="_blank" rel="noopener" title="'+esc(f.title)+'"><span><img src="'+esc(f.poster)+'" alt="'+esc(f.title)+' poster" loading="lazy"></span></a>'}).join('')+'</div></div>';
   }
   var reel=document.getElementById('reel'),pal=[['#2774AE','#141210'],['#8A6D00','#141210'],['#3B3530','#0D0C0A'],['#1F4E70','#241C10']];
