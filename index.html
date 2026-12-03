@@ -1048,10 +1048,10 @@ html.light .intro-pg a:hover{color:#8A6D1E}
 @media (max-width:640px){.pj-pg .rs-item{height:auto!important}.pj-pg .ip-l,.pj-pg .ip-r{grid-template-rows:auto!important}}
 /* Dec 2: Awards, E.C., Skills and CV in the Intro layout */
 .aw-pg .ip-l,.aw-pg .ip-r,.cv-pg .ip-l,.cv-pg .ip-r{display:flex!important;flex-direction:column}
-.aw-pg .ip-role2{margin-top:16px!important}
-.aw-pg .rl li{grid-template-columns:92px minmax(0,1fr) auto;gap:14px;padding:6.4px 0}
-.aw-pg .r-name{font-size:16px}
-.aw-pg .r-sub{font-size:12px;line-height:1.4;margin-top:1px}
+.aw-pg .ip-role2{margin-top:24px!important}
+.aw-pg .rl li{grid-template-columns:92px minmax(0,1fr) auto;gap:14px;padding:var(--awp,15.3px) 0;align-items:center}
+.aw-pg .r-name{font-size:18px}
+.aw-pg .r-sub{font-size:13px;line-height:1.4;margin-top:2px}
 .aw-pg .r-org{font-size:11.5px;max-width:130px}
 .aw-pg .skills{flex:1;display:grid;grid-template-columns:1fr;grid-auto-rows:1fr;gap:0;padding:0}
 .aw-pg .sk{display:flex;flex-direction:column;justify-content:center;gap:6px;padding:0;border-top:1px solid var(--border)}
@@ -1070,6 +1070,12 @@ html.light .intro-pg a:hover{color:#8A6D1E}
 .cv-pg{--cvh:815px}.cv-pg .ip-l,.cv-pg .ip-r{height:var(--cvh)}
 .cv-pg .cv-dl{color:inherit;text-decoration:none}.cv-pg .cv-dl:hover{color:var(--blue)}
 @media (max-width:1100px){.cv-pg .ip-l,.cv-pg .ip-r{height:auto}.cv-pg .cv-page{height:80vh}.aw-pg .sk{padding:12px 0}}
+/* Dec 2: one CV scroller */
+.cv-pg .ip-l,.cv-pg .ip-r{height:auto!important}
+.cv-pg .cv-scroll{grid-column:2/5;grid-row:3;height:771px;background:#26231f;border:1px solid var(--border);padding:16px 0}
+.cv-pg .cv-scroll canvas{box-shadow:0 10px 30px -12px rgba(0,0,0,.7);margin:0 auto 16px}
+.cv-pg .cv-scroll canvas+canvas{border-top:0}
+@media (max-width:1100px){.cv-pg .cv-scroll{grid-column:2;grid-row:4;height:80vh}.cv-pg .ip-r{margin-top:0}}
 </style></head>
 <body><div id="ch"></div><div id="cv"></div>
 
@@ -1244,9 +1250,9 @@ html.light .intro-pg a:hover{color:#8A6D1E}
 
 <section class="intro-pg rs-pg aw-pg" id="awards-sec"><div class="ip-in"><h2 class="ip-title">Awards &amp; Activities</h2>
     <div class="ip-l"><p class="role" id="awards">Awards</p>
-      <ul class="rl"><li><span class="yr">2026 &ndash; 2028</span><div><div class="r-name">Waldron Robotics Fellowship</div><div class="r-sub">Fully funded for 2 years</div></div><span class="r-org">UCLA</span></li><li><span class="yr">2026 &ndash; 2031</span><div><div class="r-name">Kwanjeong Educational Foundation Fellowship</div><div class="r-sub">Funded a minimum of $25K annually for 5 years</div></div><span class="r-org">Kwanjeong Educational Foundation</span></li><li><span class="yr">Feb 2026</span><div><div class="r-name">Summa Cum Laude</div><div class="r-sub">Top 1% of cohort, College of Engineering</div></div><span class="r-org">Yonsei University</span></li><li><span class="yr">Spring 2025</span><div><div class="r-name">Creative Coursework Achievement Award</div><div class="r-sub">For Dr. CHA project</div></div><span class="r-org">Yonsei University</span></li><li><span class="yr">2019, 2024</span><div><div class="r-name">Jinri Scholarship</div><div class="r-sub">Merit-based placement scholarship for exceptional grades</div></div><span class="r-org">Yonsei University</span></li><li><span class="yr">Nov 2020</span><div><div class="r-name">KU Medical Hackathon Excellence Prize</div><div class="r-sub">Built a posture feedback cushion using a load cell array</div></div><span class="r-org">Konkuk University Hospital</span></li><li><span class="yr">Spring 2019</span><div><div class="r-name">Dean&rsquo;s List</div><div class="r-sub">Top academic performers, College of Engineering</div></div><span class="r-org">Yonsei University</span></li></ul>
+      <ul class="rl"><li><span class="yr">2026 &ndash; 2028</span><div><div class="r-name">Waldron Robotics Fellowship</div></div><span class="r-org">UCLA</span></li><li><span class="yr">2026 &ndash; 2031</span><div><div class="r-name">Kwanjeong Educational Foundation Fellowship</div></div><span class="r-org">Kwanjeong Educational Foundation</span></li><li><span class="yr">Feb 2026</span><div><div class="r-name">Summa Cum Laude</div></div><span class="r-org">Yonsei University</span></li><li><span class="yr">Spring 2025</span><div><div class="r-name">Creative Coursework Achievement Award</div></div><span class="r-org">Yonsei University</span></li><li><span class="yr">2019, 2024</span><div><div class="r-name">Jinri Scholarship</div></div><span class="r-org">Yonsei University</span></li><li><span class="yr">Nov 2020</span><div><div class="r-name">KU Medical Hackathon Excellence Prize</div></div><span class="r-org">Konkuk University Hospital</span></li><li><span class="yr">Spring 2019</span><div><div class="r-name">Dean&rsquo;s List</div></div><span class="r-org">Yonsei University</span></li></ul>
       <p class="role ip-role2" id="ec">Extra Curricular</p>
-      <ul class="rl"><li><span class="yr">2026 &ndash; 2026</span><div><div class="r-name">Yonsei Drone</div><div class="r-sub">Mechanical Engineering Club, attended ROS and drone control seminars, collected training data and implemented YOLO-based object detection on a fixed-wing UAV for the 24th Korea Robot Aircraft Competition</div></div><span class="r-org">Yonsei University</span></li><li><span class="yr">2024 &ndash; 2026</span><div><div class="r-name">Yonsei Artificial Intelligence (YAI)</div><div class="r-sub">Academic Student Society, executive staff managing member attendance, seminar logistics, and club operations, led study groups on computer vision and reinforcement learning</div></div><span class="r-org">Yonsei University</span></li><li><span class="yr">2020 &ndash; 2025</span><div><div class="r-name">Eagle Tutor</div><div class="r-sub">Tutoring Program, tutored 32 undergraduate students across Engineering Mathematics I&ndash;IV and Mechanical Engineering Experiment I</div></div><span class="r-org">Yonsei University</span></li><li><span class="yr">2020 &ndash; 2021</span><div><div class="r-name">RoboIn</div><div class="r-sub">Mechanical Engineering Club, attended seminars on embedded systems and hardware design, designed a posture feedback cushion using a load cell array and built an SVM classifier for real-time sitting posture detection at the KU Medical Hackathon</div></div><span class="r-org">Yonsei University</span></li></ul>
+      <ul class="rl"><li><span class="yr">2026 &ndash; 2026</span><div><div class="r-name">Yonsei Drone</div><div class="r-sub">YOLO object detection on a fixed-wing UAV</div></div><span class="r-org">Yonsei University</span></li><li><span class="yr">2024 &ndash; 2026</span><div><div class="r-name">Yonsei Artificial Intelligence (YAI)</div><div class="r-sub">Executive staff, led CV and RL study groups</div></div><span class="r-org">Yonsei University</span></li><li><span class="yr">2020 &ndash; 2025</span><div><div class="r-name">Eagle Tutor</div><div class="r-sub">Tutored 32 students in Engineering Mathematics</div></div><span class="r-org">Yonsei University</span></li><li><span class="yr">2020 &ndash; 2021</span><div><div class="r-name">RoboIn</div><div class="r-sub">Posture feedback cushion for the KU Medical Hackathon</div></div><span class="r-org">Yonsei University</span></li></ul>
     </div>
     <div class="ip-r"><p class="role" id="skills">Skills</p>
       <div class="skills"><div class="sk"><span>Programming</span><p>Python, C++, C, Java, MATLAB/Simulink, LaTeX</p></div><div class="sk"><span>AI &amp; Robotics</span><p>PyTorch, TensorFlow, PyBullet, MuJoCo, Isaac Sim, Isaac Lab</p></div><div class="sk"><span>Motion capture</span><p>Qualisys, Theia, Visual3D, OpenSim</p></div><div class="sk"><span>CAD</span><p>SolidWorks, Creo, Autodesk Fusion</p></div><div class="sk"><span>Embedded</span><p>Arduino, ESP32, Raspberry Pi, Dynamixel</p></div><div class="sk"><span>Languages</span><p>English (TOEFL 119, GRE 163V/170Q/5.0AW), Korean (native)</p></div></div>
@@ -1256,12 +1262,9 @@ html.light .intro-pg a:hover{color:#8A6D1E}
 
 
 <section class="intro-pg rs-pg cv-pg" id="cv-section"><div class="ip-in"><h2 class="ip-title">CV</h2>
-    <div class="ip-l"><p class="role">Curriculum Vitae</p>
-      <div class="cv-page" data-pages="1" role="img" aria-label="CV, page 1"></div>
-    </div>
-    <div class="ip-r"><p class="role"><a class="cv-dl" href="cv.pdf" download="Dave_Hyeonjung_Kim_CV.pdf">Download the PDF &#8599;</a></p>
-      <div class="cv-page cv-scroll" data-pages="2,3" role="img" aria-label="CV, pages 2 and 3"></div>
-    </div>
+    <div class="ip-l"><p class="role">Curriculum Vitae</p></div>
+    <div class="ip-r"><p class="role"><a class="cv-dl" href="cv.pdf" download="Dave_Hyeonjung_Kim_CV.pdf">Download the PDF &#8599;</a></p></div>
+    <div class="cv-page cv-scroll" data-pages="all" role="img" aria-label="CV"></div>
   </div>
 </section>
 
@@ -1851,11 +1854,11 @@ place();addEventListener('resize',place);addEventListener('load',place);if(docum
 <script>
 /* CV pages drawn with pdf.js so they stay current with cv.pdf */
 (function(){var boxes=document.querySelectorAll('.cv-pg .cv-page[data-pages]');if(!boxes.length)return;var started=false;
-function fallback(){boxes.forEach(function(b){var n=b.dataset.pages.split(',')[0];b.innerHTML='<iframe src="cv.pdf#page='+n+'&toolbar=0&navpanes=0&view=FitH" title="CV"></iframe>'})}
+function fallback(){boxes.forEach(function(b){b.innerHTML='<iframe src="cv.pdf#view=FitH" title="CV"></iframe>'})}
 function go(){if(started)return;started=true;var s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';
 s.onload=function(){var L=window.pdfjsLib;if(!L)return fallback();L.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
-L.getDocument('cv.pdf').promise.then(function(doc){boxes.forEach(function(b){var ps=b.dataset.pages.split(',').map(Number).filter(function(n){return n<=doc.numPages});
-ps.reduce(function(pr,n){return pr.then(function(){return doc.getPage(n).then(function(pg){var w=b.clientWidth||600,hh=b.clientHeight||800,dpr=Math.min(window.devicePixelRatio||1,2),v0=pg.getViewport({scale:1}),k=b.classList.contains('cv-scroll')?w/v0.width:Math.min(w/v0.width,hh/v0.height),v=pg.getViewport({scale:k*dpr});
+L.getDocument('cv.pdf').promise.then(function(doc){boxes.forEach(function(b){var ps=b.dataset.pages==='all'?Array.from({length:doc.numPages},function(_,k){return k+1}):b.dataset.pages.split(',').map(Number).filter(function(n){return n<=doc.numPages});
+ps.reduce(function(pr,n){return pr.then(function(){return doc.getPage(n).then(function(pg){var w=b.clientWidth||600,hh=b.clientHeight||800,dpr=Math.min(window.devicePixelRatio||1,2),v0=pg.getViewport({scale:1}),k=b.classList.contains('cv-scroll')?Math.min(w-32,860)/v0.width:Math.min(w/v0.width,hh/v0.height),v=pg.getViewport({scale:k*dpr});
 var c=document.createElement('canvas');c.width=v.width;c.height=v.height;c.style.width=(v.width/dpr)+'px';b.appendChild(c);return pg.render({canvasContext:c.getContext('2d'),viewport:v}).promise})})},Promise.resolve())})}).catch(fallback)};
 s.onerror=fallback;document.head.appendChild(s)}
 if('IntersectionObserver' in window){var io=new IntersectionObserver(function(es){if(es.some(function(e){return e.isIntersecting})){go();io.disconnect()}},{rootMargin:'800px 0px'});boxes.forEach(function(b){io.observe(b)})}else go()})();
