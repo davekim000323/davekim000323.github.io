@@ -1912,7 +1912,7 @@ if('IntersectionObserver' in window){var io=new IntersectionObserver(function(es
 <script>
 /* Guestbook. Notes live in a Supabase table; fill in GB.url and GB.key (the public anon key) to switch it on. */
 (function(){
-var GB={url:'https://vltinpealwhpdyakqcyj.supabase.co',key:''};
+var GB={url:'https://vltinpealwhpdyakqcyj.supabase.co',key:'sb_publishable_RTaFpRMVsX2bujgdsePWNw_pq7hCZIf'};
 var f=document.getElementById('gb-form'),L=document.getElementById('gb-list'),st=document.getElementById('gb-status'),cnt=document.getElementById('gb-count');if(!f)return;
 var on=!!(GB.url&&GB.key),btn=f.querySelector('.gb-send');
 var H=on?{apikey:GB.key,'Content-Type':'application/json'}:null;if(on&&/^eyJ/.test(GB.key))H.Authorization='Bearer '+GB.key;
