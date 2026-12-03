@@ -1016,6 +1016,26 @@ html.light .intro-pg a:hover{color:#8A6D1E}
 .rs-pg .rs-hero{flex:none!important;min-height:0!important;aspect-ratio:600/722;width:100%}
 .rs-pg .rs-hero video{object-fit:cover;object-position:center}
 .rs-pg .rs-feat{justify-content:flex-start}
+/* Dec 2: Research v5, same height as Intro, uniform crops */
+.rs-pg .rs-hero{aspect-ratio:4/3!important}
+.rs-pg .ip-r{grid-template-rows:auto var(--rsh) var(--rsh) auto var(--rsh) var(--rsh)!important}
+.rs-pg{--rsh:162px}
+.rs-item{height:var(--rsh)!important;overflow:hidden!important;grid-template-columns:170px minmax(0,1fr)!important;margin:0 0 0!important;padding:0!important;border-bottom:0!important}
+.rs-pg .ip-r{row-gap:13px}
+.rs-item .rs-media{height:100%!important;min-height:0!important}
+.rs-item .c-title{font-size:15.5px!important;line-height:1.25!important}
+.rs-item .txt{font-size:12.5px!important;line-height:1.5!important}
+.rs-item .tags{margin-bottom:6px!important}.rs-item .t{font-size:11px!important;padding:1px 7px!important}
+.rs-pg .w-links{margin-top:6px!important}.rs-pg .w-links .tl{padding:3px 12px;font-size:12px}
+.rs-pg .ip-r .ip-role2{margin-top:6px!important}
+.rs-item{grid-template-columns:150px minmax(0,1fr)!important;gap:16px!important}
+.rs-item .by{font-size:11.5px!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rs-pg .w-links.in-tags{display:inline-flex;margin:0 0 0 auto!important;gap:6px}
+.rs-pg .w-links.in-tags .tl{padding:1px 10px;font-size:11px;line-height:18px}
+.rs-item .tags{flex-wrap:nowrap}.rs-pg .w-links.in-tags{flex:none;white-space:nowrap;padding-top:0}
+.rs-item .tags{align-items:center}
+.rs-pg .abs-text{position:absolute;z-index:5;background:var(--bg);border:1px solid var(--rule);padding:12px;max-width:520px;box-shadow:0 20px 40px -20px rgba(0,0,0,.8)}
+.rs-item{position:relative}
 </style></head>
 <body><div id="ch"></div><div id="cv"></div>
 
@@ -1104,16 +1124,16 @@ html.light .intro-pg a:hover{color:#8A6D1E}
     <div class="ip-r">
       <p class="role">Publications</p>
       <article class="rs-item pub"><div class="rs-media"><video class="rv-vid" muted playsinline preload="none" poster="images/posters/jetsuit.jpg"><source src="video/jetsuit.mp4" type="video/mp4"></video></div><div class="rs-body">
-        <div class="tags"><span class="t">Advanced Intelligent Systems 2025</span><span class="t">IROS LBR 2025</span></div>
+        <div class="tags"><span class="t">Advanced Intelligent Systems 2025</span><span class="t">IROS LBR 2025</span><span class="w-links in-tags"><button type="button" class="tl" data-abs="abs1">Abstract</button><a class="tl" href="https://doi.org/10.1002/aisy.202500844" target="_blank" rel="noopener">DOI &#8599;</a></span></div>
         <h3 class="c-title">A Soft Wearable Robot for Vertical Jump Enhancement via a Pneumatic Energy-Storing Propulsion Actuator and Triarticular Kinetic-Chained Structure</h3>
         <p class="by">Sunghun Kim, Hyeokjun Seo, <b class="me">Hyeonjung Kim</b>, Sengryeol Lee, Namho Kim, Dongjun Shin</p>
-        <p class="txt">We present the Jump Enhancing Textile (JET)-Suit, a soft wearable exoskeleton that increases the user's vertical jump height through a Pneumatic Energy-Storing Actuator (PESPA) and a Triarticular Kinetic-Chained Structure (TKiCS), raising it by 3.74 cm on average.</p><div class="w-links"><button type="button" class="tl" data-abs="abs1">Abstract</button><a class="tl" href="https://doi.org/10.1002/aisy.202500844" target="_blank" rel="noopener">DOI &#8599;</a></div><div class="abs-text" id="abs1">Soft wearable robots have garnered increasing attention across various fields; however, they remain insufficient in overcoming the physical limitations of the human body. In particular, enhancing vertical jump height, a commonly used indicator of physical capability, requires improving actuator power density and the efficiency of soft structures. To address these challenges, this study proposes the Jump-Enhancing Textile Suit (JET Suit), which integrates the Pneumatic Energy-Storing Propulsion Actuator (PESPA) and the Triarticular Kinetic-Chained Structure (TKiCS). PESPA enhances propulsion through elastic energy storage and release, while TKiCS optimizes kinetic chain interactions for improved force transmission. Experimental validation reveals a statistically significant increase in vertical jump height, with an average improvement of 3.74 cm and a maximum of 9.04 cm, alongside increased joint torques at the hip, knee, and ankle. Under isotonic testing conditions, PESPA achieves a high power density of 2298.69 W/kg, outperforming commercial pneumatic actuators. Additionally, accurate force prediction using an MCK-based model enables precise actuation control for effective assistance. These findings lay a solid foundation for pneumatic wearable robotics, offering promising applications in jump augmentation, rehabilitation, and athletic performance enhancement.</div>
+        <p class="txt">The JET-Suit is a soft wearable exoskeleton that raises vertical jump height by 3.74 cm on average with a pneumatic energy-storing actuator.</p><div class="abs-text" id="abs1">Soft wearable robots have garnered increasing attention across various fields; however, they remain insufficient in overcoming the physical limitations of the human body. In particular, enhancing vertical jump height, a commonly used indicator of physical capability, requires improving actuator power density and the efficiency of soft structures. To address these challenges, this study proposes the Jump-Enhancing Textile Suit (JET Suit), which integrates the Pneumatic Energy-Storing Propulsion Actuator (PESPA) and the Triarticular Kinetic-Chained Structure (TKiCS). PESPA enhances propulsion through elastic energy storage and release, while TKiCS optimizes kinetic chain interactions for improved force transmission. Experimental validation reveals a statistically significant increase in vertical jump height, with an average improvement of 3.74 cm and a maximum of 9.04 cm, alongside increased joint torques at the hip, knee, and ankle. Under isotonic testing conditions, PESPA achieves a high power density of 2298.69 W/kg, outperforming commercial pneumatic actuators. Additionally, accurate force prediction using an MCK-based model enables precise actuation control for effective assistance. These findings lay a solid foundation for pneumatic wearable robotics, offering promising applications in jump augmentation, rehabilitation, and athletic performance enhancement.</div>
       </div></article>
       <article class="rs-item pub"><div class="rs-media"><video class="rv-vid" muted playsinline preload="none" poster="images/posters/jose.jpg"><source src="video/jose.mp4" type="video/mp4"></video></div><div class="rs-body">
         <div class="tags"><span class="t">Humanoids 2026 Workshop Spotlight</span><span class="t o">Submitted, ICRA 2027</span></div>
         <h3 class="c-title">JOSE: Reconstructing Privileged State from Joint History for Humanoid Motion Control</h3>
         <p class="by"><b class="me">Hyeonjung Kim</b>, Sunghyun Park</p>
-        <p class="txt">JOSE (Joint-Only State Estimator) is a recurrent estimator that reconstructs a teacher policy&rsquo;s privileged state, including the base orientation and angular velocity normally read from an IMU, from joint-encoder history, so a frozen teacher runs with no IMU in the loop.</p>
+        <p class="txt">JOSE (Joint-Only State Estimator) is a recurrent estimator that reconstructs a teacher policy&rsquo;s privileged state, including base orientation and angular velocity, from joint-encoder history, so the frozen teacher runs with no IMU.</p>
       </div></article>
       <p class="role ip-role2">Working Papers</p>
       <article class="rs-item wp"><div class="rs-media"><video class="rv-vid" muted playsinline preload="none" poster="images/posters/dta.jpg"><source src="video/dta.mp4" type="video/mp4"></video></div><div class="rs-body">
@@ -1126,7 +1146,7 @@ html.light .intro-pg a:hover{color:#8A6D1E}
         <div class="tags"><span class="t o">In preparation</span></div>
         <h3 class="c-title">SCOPE: Steer or Fine-tune? A Cheap Test for What a Frozen VLA Can Already Do</h3>
         <p class="by"><b class="me">Hyeonjung Kim</b></p>
-        <p class="txt">A cheap, demonstration-free, weight-free test of whether a frozen flow-matching VLA already has the latent competence for a task. SCOPE searches a low-dimensional causal noise subspace to decide whether to steer the frozen policy or fine-tune it.</p>
+        <p class="txt">A cheap, demonstration-free test of whether a frozen flow-matching VLA already holds the competence for a task. SCOPE searches a low-dimensional causal noise subspace to decide whether to steer the policy or fine-tune it.</p>
       </div></article>
     </div>
   </div>
