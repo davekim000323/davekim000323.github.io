@@ -17,7 +17,7 @@
 :root{--bg:#0D0C0A;--mid:#141210;--lift:#1B1815;--blue:#2774AE;--gold:#FFD100;--border:rgba(255,255,255,.09);--rule:rgba(255,255,255,.16);--text:#F4F1E9;--sub:rgba(244,241,233,.74);--muted:rgba(244,241,233,.48);--hl:var(--gold);--hl-soft:rgba(255,209,0,.12);--paper:#EFECE4;--nav-h:58px;--display:'Newsreader',Georgia,serif;--sans:'IBM Plex Sans',system-ui,sans-serif;--ease:cubic-bezier(.2,.8,.2,1)}
 html.light{--bg:#F2F1EB;--mid:#EAE8E0;--lift:#FFFFFF;--border:rgba(0,0,0,.1);--rule:rgba(0,0,0,.2);--text:#0B0B09;--sub:rgba(11,11,9,.78);--muted:rgba(11,11,9,.5);--hl:var(--blue);--hl-soft:rgba(39,116,174,.1);--paper:#FFFFFF}
 *{box-sizing:border-box;margin:0;padding:0}
-html{scroll-behavior:smooth;overflow-x:clip;scroll-padding-top:calc(var(--nav-h) + 16px);background:var(--bg)}
+html{scroll-behavior:smooth;overflow-x:clip;scroll-padding-top:var(--nav-h);background:var(--bg)}
 body{background:var(--bg);color:var(--text);font-family:var(--sans);font-size:16px;line-height:1.6;-webkit-font-smoothing:antialiased;transition:background .4s,color .4s;font-variant-numeric:tabular-nums}
 body::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:90;opacity:.06;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 .55 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");mix-blend-mode:overlay}
 html.light body::after{opacity:.09;mix-blend-mode:multiply}
@@ -830,7 +830,7 @@ html.light mark.hi{background:linear-gradient(transparent 55%,rgba(39,116,174,.2
 .sec{--nf:calc(min(var(--hl-w),56svh)*.23)}#about{--nf:calc(min(var(--hl-w),56svh)*.23)}
 .sec-head h2 em{color:var(--name);opacity:.55}
 /* Dec 2: Intro page, same two blocks as the hero, fills one screen */
-#about{scroll-margin-top:var(--nav-h)}
+
 .intro-pg{--nf:calc(min(var(--hl-w),56svh)*.23);min-height:calc(100svh - var(--nav-h));display:flex;align-items:center;padding:56px 0;border-top:1px solid var(--border)}
 .ip-in{width:100%;display:grid;grid-template-columns:var(--hero-cols);grid-template-rows:auto 1fr;align-items:start}
 .ip-title{grid-column:2;grid-row:1;font-family:var(--display);font-weight:400;font-size:var(--nf);line-height:.8;letter-spacing:-.045em;color:var(--name);margin:0 0 32px -.04em}
@@ -919,7 +919,7 @@ html.light .intro-pg a:hover{color:#8A6D1E}
 @media (max-width:900px){.ip-hob{grid-template-columns:1fr!important}.intro-pg .ip-p{--hh:min(176px,calc((100cqw - 8px)/2))}.ip-films{max-width:calc(var(--hh)*2.67 + 0px)}}
 .intro-pg .ip-films a,.intro-pg .ip-films a:hover,.intro-pg .ip-cv-t,.intro-pg .ip-cv-t small{color:#fff}.intro-pg .ip-cv-t small{opacity:.8}
 /* Dec 2: Research page in the same two blocks as Intro */
-#research{scroll-margin-top:var(--nav-h)}
+
 .rs-pg .rs-media{position:relative;overflow:hidden;background:#0b0a09}
 .rs-pg .rs-media .frame{aspect-ratio:16/10!important;height:auto!important;min-height:0!important;width:100%}
 .rs-pg .rs-media.big .frame{aspect-ratio:4/3!important}
@@ -956,6 +956,31 @@ html.light .intro-pg a:hover{color:#8A6D1E}
 .rs-pg .ws li::before{display:none!important}
 .rs-pg .rs-media.big .frame{aspect-ratio:1/1!important}
 .role::before{flex:none}
+/* Dec 2: Research v2, real clips that play on hover, equal blocks */
+.rs-pg .ip-in{align-items:stretch}
+.rs-pg .ip-l,.rs-pg .ip-r{display:flex;flex-direction:column}
+.rs-pg .rs-feat{flex:1;display:flex;flex-direction:column}
+.rs-trio{flex:1;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:minmax(0,1.6fr) minmax(0,1fr);gap:8px;min-height:360px}
+.rs-trio .rs-a{grid-column:1/-1}
+.rs-pg .rs-media{position:relative;overflow:hidden;background:#0b0a09}
+.rs-pg .rs-media video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.rs-cap{position:absolute;left:8px;bottom:6px;font-size:12px;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.7);pointer-events:none}
+.rs-pg .rs-media::after{content:'';position:absolute;right:8px;top:8px;width:0;height:0;border-left:9px solid rgba(255,255,255,.85);border-top:6px solid transparent;border-bottom:6px solid transparent;opacity:.8;transition:opacity .2s;pointer-events:none}
+.rs-pg .rs-media.playing::after{opacity:0}
+.rs-item{flex:1;display:grid;grid-template-columns:200px minmax(0,1fr);gap:20px;align-items:stretch;padding:0 0 16px;margin:0 0 16px;border-bottom:1px solid var(--border);min-height:0}
+.rs-item .rs-media{aspect-ratio:auto;min-height:150px}
+.rs-item:last-child{margin-bottom:0;padding-bottom:0;border-bottom:0}
+.rs-pg .ip-r .ip-role2{margin-top:24px}
+.rs-item.pub .t{background:var(--blue);border-color:var(--blue);color:#fff}
+.rs-feat .rs-body{margin-top:16px}
+.rs-feat .lab-line{margin-top:16px}
+.rs-item{flex:none;height:250px;overflow:hidden}
+.rs-item .rs-media{min-height:0;height:100%}
+.rs-item .txt{-webkit-line-clamp:2!important}
+.rs-item:hover .txt{-webkit-line-clamp:2!important}
+.rs-pg .ws li{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rs-pg .rs-body .w-links{margin-top:6px}
+.rs-item .by{display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
 </style></head>
 <body><div id="ch"></div><div id="cv"></div>
 
@@ -1031,46 +1056,43 @@ html.light .intro-pg a:hover{color:#8A6D1E}
   <div class="ip-in">
     <h2 class="ip-title">Research</h2>
     <div class="ip-l">
-      <p class="role">Modeling, Designing and Controlling Bioinspired Systems</p>
-      <article class="rs-feat" id="current"><div class="rs-media big"><div class="frame rtj-thumb" id="rtj">
-          <img class="r1" src="images/rtj-open.webp" alt="Tendon-driven robot hand render, open" decoding="async">
-          <img class="r2" src="images/rtj-tuck.webp" alt="Same hand with the thumb opposed" loading="lazy" decoding="async">
-          <div class="rtj-mode" role="group" aria-label="Figure mode"><button type="button" data-m="render" aria-pressed="true">Render</button><button type="button" data-m="live" aria-pressed="false">Live</button></div>
-          <div class="rtj-live" aria-label="Interactive finger. Move to flex, click to switch stiffness.">
-            <svg id="rtj-svg" viewBox="0 0 320 180" preserveAspectRatio="xMidYMid meet"></svg>
-            <div class="rtj-read">Stiffness <b id="rtj-k">SOFT</b>, &theta; <b id="rtj-th">0&deg;</b>, click to stiffen</div>
-          </div>
-        </div></div><div class="rs-body">
-        <div class="tags"><span class="t live-dot">Current research, UCLA</span></div>
-        <h3 class="c-title">Reinforced-Tensegrity Joints for Safe, Dexterous Robot Hands</h3>
-        <p class="medium">Tendon-driven hand, reinforced-tensegrity joints, impedance control</p>
-        <p class="by"><b class="me">Hyeonjung Kim</b>, advised by Tyler Clites and Jonathan Hopkins</p>
-        <p class="txt">A tendon-driven robot hand built on reinforced-tensegrity joints, compliant joints that stay soft for safe contact, stiffen on demand for force, and switch quickly between the two. Two tracks run in parallel, the hand itself and extending the joints' fatigue life under cyclic load toward implant-level durability.</p>
-        <div class="lab-line"><a class="btn" href="rtj/">Hand Lab &#8599;</a><span class="txt">Push the fingers, run grasps, or track your own hand on camera.</span></div>
-      </div></article>
+      <p class="role">Bioinspired Robot Design, Control and Learning</p>
+      <article class="rs-feat" id="current">
+        <div class="rs-trio">
+          <div class="rs-media rs-a"><video class="rv-vid" muted playsinline preload="none" poster="images/posters/rtj_hand.jpg"><source src="video/rtj_hand.mp4" type="video/mp4"></video></div>
+          <div class="rs-media rs-b"><video class="rv-vid" muted playsinline preload="none" poster="images/posters/rtj_joint.jpg"><source src="video/rtj_joint.mp4" type="video/mp4"></video></div>
+          <div class="rs-media rs-c"><video class="rv-vid" muted playsinline preload="none" poster="images/posters/rtj_finger3.jpg"><source src="video/rtj_finger3.mp4" type="video/mp4"></video></div>
+        </div>
+        <div class="rs-body">
+          <div class="tags"><span class="t live-dot">Current research, UCLA</span></div>
+          <h3 class="c-title">Novel Joints for Anthropomorphic Robot Hands</h3>
+          <p class="txt">A new kind of joint for anthropomorphic robot hands, taken from the mechanism itself through modeling, control and learning, and tested from a single joint up to a three-joint finger and a whole hand in simulation. Details will follow publication.</p>
+          <div class="lab-line"><a class="btn" href="rtj/">Hand Lab &#8599;</a></div>
+        </div>
+      </article>
     </div>
     <div class="ip-r">
       <p class="role">Publications</p>
-      <article class="rs-item"><div class="rs-media"><div class="frame"><video class="lv" muted loop playsinline preload="none" poster="images/posters/jetsuit.jpg"><source src="video/jetsuit.mp4" type="video/mp4"></video></div></div><div class="rs-body">
+      <article class="rs-item pub"><div class="rs-media"><video class="rv-vid" muted playsinline preload="none" poster="images/posters/jetsuit.jpg"><source src="video/jetsuit.mp4" type="video/mp4"></video></div><div class="rs-body">
         <div class="tags"><span class="t">Advanced Intelligent Systems 2025</span><span class="t">IROS LBR 2025</span></div>
         <h3 class="c-title">A Soft Wearable Robot for Vertical Jump Enhancement via a Pneumatic Energy-Storing Propulsion Actuator and Triarticular Kinetic-Chained Structure</h3>
         <p class="by">Sunghun Kim, Hyeokjun Seo, <b class="me">Hyeonjung Kim</b>, Sengryeol Lee, Namho Kim, Dongjun Shin</p>
         <p class="txt">We present the Jump Enhancing Textile (JET)-Suit, a soft wearable exoskeleton that increases the user's vertical jump height through a Pneumatic Energy-Storing Actuator (PESPA) and a Triarticular Kinetic-Chained Structure (TKiCS).</p><div class="w-links"><button type="button" class="tl" data-abs="abs1">Abstract</button><a class="tl" href="https://doi.org/10.1002/aisy.202500844" target="_blank" rel="noopener">DOI &#8599;</a></div><div class="abs-text" id="abs1">Soft wearable robots have garnered increasing attention across various fields; however, they remain insufficient in overcoming the physical limitations of the human body. In particular, enhancing vertical jump height, a commonly used indicator of physical capability, requires improving actuator power density and the efficiency of soft structures. To address these challenges, this study proposes the Jump-Enhancing Textile Suit (JET Suit), which integrates the Pneumatic Energy-Storing Propulsion Actuator (PESPA) and the Triarticular Kinetic-Chained Structure (TKiCS). PESPA enhances propulsion through elastic energy storage and release, while TKiCS optimizes kinetic chain interactions for improved force transmission. Experimental validation reveals a statistically significant increase in vertical jump height, with an average improvement of 3.74 cm and a maximum of 9.04 cm, alongside increased joint torques at the hip, knee, and ankle. Under isotonic testing conditions, PESPA achieves a high power density of 2298.69 W/kg, outperforming commercial pneumatic actuators. Additionally, accurate force prediction using an MCK-based model enables precise actuation control for effective assistance. These findings lay a solid foundation for pneumatic wearable robotics, offering promising applications in jump augmentation, rehabilitation, and athletic performance enhancement.</div>
       </div></article>
-      <article class="rs-item"><div class="rs-media"><div class="frame"><div class="split"><video class="lv" muted loop playsinline preload="none" poster="images/posters/jose_teacher.jpg"><source src="video/jose_teacher.mp4" type="video/mp4"></video><video class="lv" muted loop playsinline preload="none" poster="images/posters/jose_estimator.jpg"><source src="video/jose_estimator.mp4" type="video/mp4"></video></div></div></div><div class="rs-body">
-        <div class="tags"><span class="t">Humanoids 2026 Workshops</span><span class="t o">Submitted, ICRA 2027</span></div>
+      <article class="rs-item pub"><div class="rs-media"><video class="rv-vid" muted playsinline preload="none" poster="images/posters/jose.jpg"><source src="video/jose.mp4" type="video/mp4"></video></div><div class="rs-body">
+        <div class="tags"><span class="t">Humanoids 2026 Workshops, Spotlight</span><span class="t o">Submitted, ICRA 2027</span></div>
         <h3 class="c-title">JOSE: Reconstructing Privileged State from Joint History for Humanoid Motion Control</h3>
-        <p class="by"><b class="me">Hyeonjung Kim</b>, Sunghyun Park</p><ul class="ws"><li>Multimodal Data for Humanoid Whole-Body Control and Manipulation<span>Humanoids 2026, Spotlight</span></li><li>Trustworthy Humanoid Systems<span>Humanoids 2026, Presented</span></li><li>Frontiers in Robust Whole-Body Control, Methods, Systems, and Real-World Deployment<span>2026</span></li></ul>
+        <p class="by"><b class="me">Hyeonjung Kim</b>, Sunghyun Park</p><ul class="ws"><li>Multimodal Data for Humanoid Whole-Body Control and Manipulation<span>Humanoids 2026, Spotlight</span></li><li>Trustworthy Humanoid Systems<span>Humanoids 2026, Presented</span></li></ul>
         <p class="txt">JOSE (Joint-Only State Estimator) is a recurrent estimator that reconstructs a teacher policy&rsquo;s privileged state, including the base orientation and angular velocity normally read from an IMU, from a window of joint-encoder history, and feeds it to a frozen teacher that runs with no IMU in the control loop. Across three Adversarial-Motion-Prior motion-tracking teachers and a command-conditioned locomotion teacher, it halves the motion error of joint-only distillation and tracks commands nearly as well as ground-truth observations.</p>
       </div></article>
       <p class="role ip-role2">Working Papers</p>
-      <article class="rs-item"><div class="rs-media"><div class="frame"><div class="split m3d-pair"><figure class="m3d mini" data-model="models/dta-actuator.glb" data-rot="-90,0,0" data-scale="2.05" data-spin="1.4"><canvas aria-label="3D model of the D-TA actuator"></canvas><div class="probe"></div><figcaption>Actuator</figcaption></figure><figure class="m3d mini" data-model="models/dta-finger.glb" data-rot="-90,0,0" data-scale="2.05" data-spin="-1.4"><canvas aria-label="3D model of the D-TA finger"></canvas><div class="probe"></div><figcaption>Finger</figcaption></figure></div></div></div><div class="rs-body">
+      <article class="rs-item wp"><div class="rs-media"><video class="rv-vid" muted playsinline preload="none" poster="images/posters/dta.jpg"><source src="video/dta.mp4" type="video/mp4"></video></div><div class="rs-body">
         <div class="tags"><span class="t o">In preparation</span></div>
         <h3 class="c-title">A Multi-Power Source Dual-Transmission Actuator for Tendon-Driven Systems</h3>
         <p class="by"><b class="me">Hyeonjung Kim</b>, Munhyuk Jang, Kyujin Cho</p>
         <p class="txt">A compact dual-transmission actuator that switches adaptively between high-speed and high-force modes in tendon-driven prosthetic fingers, so the finger closes fast and then grips hard at any contact posture.</p>
       </div></article>
-      <article class="rs-item"><div class="rs-media"><div class="frame"><div class="split"><video class="lv" muted loop playsinline preload="none" poster="images/posters/scope_base.jpg"><source src="video/scope_base.mp4" type="video/mp4"></video><video class="lv" muted loop playsinline preload="none" poster="images/posters/scope_success.jpg"><source src="video/scope_success.mp4" type="video/mp4"></video></div></div></div><div class="rs-body">
+      <article class="rs-item wp"><div class="rs-media"><video class="rv-vid" muted playsinline preload="none" poster="images/posters/scope.jpg"><source src="video/scope.mp4" type="video/mp4"></video></div><div class="rs-body">
         <div class="tags"><span class="t o">In preparation</span></div>
         <h3 class="c-title">SCOPE: Steer or Fine-tune? A Cheap Test for What a Frozen VLA Can Already Do</h3>
         <p class="by"><b class="me">Hyeonjung Kim</b>, Seungmin Jeon, Jiwhan Bong</p>
@@ -1544,6 +1566,13 @@ function fit(){n.style.height='';n.classList.remove('cut','end');if(innerWidth<=
   var h=l.getBoundingClientRect().bottom-n.getBoundingClientRect().top;if(n.scrollHeight>h+1&&h>80){n.style.height=h+'px';n.classList.add('cut')}}
 n.addEventListener('scroll',function(){n.classList.toggle('end',n.scrollTop+n.clientHeight>=n.scrollHeight-2)});
 addEventListener('resize',fit);addEventListener('load',fit);if(document.fonts)document.fonts.ready.then(fit);new ResizeObserver(fit).observe(l);fit()})();
+</script>
+<script>
+/* Research clips: still until hovered, then play once to the end and settle back on the poster */
+(function(){document.querySelectorAll('.rs-pg .rs-media').forEach(function(m){var v=m.querySelector('video');if(!v)return;
+  function go(){if(!v.paused)return;var p=v.play();m.classList.add('playing');if(p&&p.catch)p.catch(function(){m.classList.remove('playing')})}
+  m.addEventListener('mouseenter',go);m.addEventListener('focusin',go);m.addEventListener('click',go);
+  v.addEventListener('ended',function(){m.classList.remove('playing');v.currentTime=0;v.load()});})})();
 </script>
 <script type="module" src="js/deck-cad.js"></script>
 <script type="module">
