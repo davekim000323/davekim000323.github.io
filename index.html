@@ -1078,6 +1078,10 @@ html.light .intro-pg a:hover{color:#8A6D1E}
 .cv-pg .cv-scroll canvas{box-shadow:0 10px 30px -12px rgba(0,0,0,.7);margin:0 auto 16px}
 .cv-pg .cv-scroll canvas+canvas{border-top:0}
 @media (max-width:1100px){.cv-pg .cv-scroll{grid-column:2;grid-row:4;height:80vh}.cv-pg .ip-r{margin-top:0}}
+/* Dec 3: no flash of the old stills before the 3D models load */
+html.js .hero3d:not(.no3d) .fallback{opacity:0}
+html.js .pf-media[data-cad]:not(.cad-fail) img{opacity:0;transition:opacity .6s}
+.hero3d canvas{transition:opacity .8s var(--ease)}
 </style></head>
 <body><div id="ch"></div><div id="cv"></div>
 
@@ -1864,5 +1868,10 @@ ps.reduce(function(pr,n){return pr.then(function(){return doc.getPage(n).then(fu
 var c=document.createElement('canvas');c.width=v.width;c.height=v.height;c.style.width=(v.width/dpr)+'px';b.appendChild(c);return pg.render({canvasContext:c.getContext('2d'),viewport:v}).promise})})},Promise.resolve())})}).catch(fallback)};
 s.onerror=fallback;document.head.appendChild(s)}
 if('IntersectionObserver' in window){var io=new IntersectionObserver(function(es){if(es.some(function(e){return e.isIntersecting})){go();io.disconnect()}},{rootMargin:'800px 0px'});boxes.forEach(function(b){io.observe(b)})}else go()})();
+</script>
+<script>
+/* if the 3D never comes up (no WebGL, blocked CDN), show the stills instead */
+setTimeout(function(){var s=document.getElementById('stage');if(s&&!s.classList.contains('ready'))s.classList.add('no3d');
+document.querySelectorAll('.pf-media[data-cad]').forEach(function(m){if(!m.classList.contains('cad-on'))m.classList.add('cad-fail')})},9000);
 </script>
 </body></html>
