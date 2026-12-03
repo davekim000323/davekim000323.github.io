@@ -1036,6 +1036,16 @@ html.light .intro-pg a:hover{color:#8A6D1E}
 .rs-item .tags{align-items:center}
 .rs-pg .abs-text{position:absolute;z-index:5;background:var(--bg);border:1px solid var(--rule);padding:12px;max-width:520px;box-shadow:0 20px 40px -20px rgba(0,0,0,.8)}
 .rs-item{position:relative}
+/* Dec 2: Projects in the Research layout, 4 and 4 */
+.pj-pg{--psh:179px}
+.pj-pg .ip-l,.pj-pg .ip-r{display:grid!important;grid-template-rows:auto repeat(4,var(--psh))!important;row-gap:13px}
+.pj-pg .rs-item{height:var(--psh)!important}
+.pj-pg .c-title a{color:inherit}
+.pj-pg .pj-sub{font-family:var(--body);font-size:12px;color:var(--muted);margin-left:6px;white-space:nowrap}
+.pj-pg .rs-item .t.aw{border-color:var(--blue);color:var(--blue)}
+.rs-pg .rs-media.still img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.rs-pg .rs-media.still::after{display:none}
+@media (max-width:640px){.pj-pg .rs-item{height:auto!important}.pj-pg .ip-l,.pj-pg .ip-r{grid-template-rows:auto!important}}
 </style></head>
 <body><div id="ch"></div><div id="cv"></div>
 
@@ -1152,86 +1162,59 @@ html.light .intro-pg a:hover{color:#8A6D1E}
   </div>
 </section>
 
-<section class="wrap sec" id="projects">
-  <div class="sec-head rv"><div><span class="idx">Gallery 02</span><h2>Projects</h2></div><p>Coursework, club and lab builds from 2023 to 2026. Hover a card to play its video.</p></div>
-  <div class="projs">
-    <article class="card proj ex rv">
-      <div class="hang"><div class="wood"><div class="frame"><video class="hv" muted loop playsinline preload="none" poster="images/posters/jarvis.jpg"><source src="video/jarvis.mp4" type="video/mp4"></video><span class="lid" style="--x:28%;--y:42%;--r0:54px" aria-hidden="true"></span></div></div></div>
-      <div class="body label">
-        <div class="meta-line">YAICON, 2026</div>
-        <h3 class="c-title"><a href="https://github.com/davekim000323/YAICON_2026-1_JARVIS" target="_blank" rel="noopener">JARVIS <span class="arr">&#8599;</span></a></h3>
-        <p class="sub">RL for Zero-Demo VLA Fine-Tuning</p>
-        <div class="tags"><span class="t">Member's Choice Award</span></div>
-        <p class="txt">Built a demonstration-free pipeline that trains a tool-latent-conditioned RL policy in Isaac Sim and auto-generates demos to fine-tune SmolVLA for general tool pick-place-handover. Deployed the pipeline end-to-end, rolling out 500 episodes per tool to fine-tune SmolVLA for sim deployment on an SO-101 arm.</p>
-        <p class="tools">PyTorch, Isaac Lab, Isaac Sim, SmolVLA, SO-101</p>
-      </div>
-    </article>
-    <article class="card proj ex rv">
-      <div class="hang"><div class="wood"><div class="frame"><video class="hv" muted loop playsinline preload="none" poster="images/posters/yaicon.jpg"><source src="video/yaicon.mp4" type="video/mp4"></video><span class="lid gold" style="--x:66%;--y:36%;--r0:46px" aria-hidden="true"></span></div></div></div>
-      <div class="body label">
-        <div class="meta-line">YAICON, 2025</div>
-        <h3 class="c-title">DEXTRA</h3>
-        <p class="sub">12 DoF AMP Sim2Real</p>
-        <div class="tags"><span class="t">YAICON 2nd Place</span></div>
-        <p class="txt">Developed custom LSTM-based risk-assessment reward for Adversarial Motion Prior (AMP)-based policy training for natural gait emergence on a 12-DoF bipedal humanoid. Successfully deployed the learned locomotion policies on a physical Dynamixel-actuated platform.</p>
-        <p class="tools">PyTorch, Isaac Lab, Isaac Sim, Dynamixel</p>
-      </div>
-    </article>
-    <article class="card proj ex rv">
-      <div class="hang"><div class="wood"><div class="frame"><video class="hv" muted loop playsinline preload="none" poster="images/posters/yaicon_yakemon.jpg"><source src="video/yaicon_yakemon.mp4" type="video/mp4"></video><span class="lid" style="--x:44%;--y:58%;--r0:62px" aria-hidden="true"></span></div></div></div>
-      <div class="body label">
-        <div class="meta-line">YAICON, 2025</div>
-        <h3 class="c-title"><a href="https://yakemon.netlify.app/battle" target="_blank" rel="noopener">YAKEMON <span class="arr">&#8599;</span></a></h3>
-        <p class="sub">Pok&eacute;mon Battle Agent</p>
-        <div class="tags"><span class="t">Member's Choice Award</span></div>
-        <p class="txt">Developed a custom Pok&eacute;mon battle agent trained through self-play reinforcement learning with 96-dim state encoding. Compared DQN, Dueling-DDQN, and PPO agents, with the Dueling-DDQN reaching a 91% peak win rate against the baseline while showing ability to exploit type matchups.</p>
-        <p class="tools">PyTorch, Python</p>
-      </div>
-    </article>
-    <article class="card proj ex rv">
-      <div class="hang"><div class="wood"><div class="frame"><video class="hv" muted loop playsinline preload="none" poster="images/posters/drcha.jpg"><source src="video/drcha.mp4" type="video/mp4"></video><span class="lid" style="--x:72%;--y:62%;--r0:40px" aria-hidden="true"></span></div></div></div>
-      <div class="body label">
-        <div class="meta-line">MEU4300 Creative Product Design, 2025</div>
-        <h3 class="c-title">Dr. CHA</h3>
-        <p class="sub">Wheelchair Wheel Cleaner</p>
-        <div class="tags"><span class="t">Creative Coursework Achievement Award</span></div>
-        <p class="txt">Led development of an app-controlled autonomous wheelchair wheel cleaning robot with vision-guided positioning and mobile app interface. Contributed across design, modeling, control, Convolutional Neural Network implementation and app integration.</p>
-        <p class="tools">TensorFlow, Arduino, React, SolidWorks</p>
-      </div>
-    </article>
-    <article class="card proj ex rv">
-      <div class="hang"><div class="wood"><div class="frame"><video class="hv" muted loop playsinline preload="none" poster="images/posters/bibliobot.jpg"><source src="video/bibliobot.mp4" type="video/mp4"></video><span class="lid gold" style="--x:34%;--y:30%;--r0:58px" aria-hidden="true"></span></div></div></div>
-      <div class="body label">
-        <div class="meta-line">MEU5059 Human Robotics, 2025</div>
-        <h3 class="c-title">Bibliobot</h3>
-        <p class="sub">Library Assistant Robot</p>
-        <div class="tags"></div>
-        <p class="txt">Designed a library assistant robot with a 5-DoF end-effector and derived forward and inverse kinematics for autonomous book retrieval. Developed a hierarchical control system spanning low-level joint control to safety-constrained trajectory planning.</p>
-        <p class="tools">MATLAB, PyBullet, Creo, Autodesk Fusion</p>
-      </div>
-    </article>
-    <article class="card proj ex rv">
-      <div class="hang"><div class="wood"><div class="frame"><video class="hv" muted loop playsinline preload="none" poster="images/posters/hcair.jpg"><source src="video/hcair.mp4" type="video/mp4"></video><span class="lid" style="--x:58%;--y:48%;--r0:50px" aria-hidden="true"></span></div></div></div>
-      <div class="body label">
-        <div class="meta-line">HCAIR Lab Internship, 2023</div>
-        <h3 class="c-title">JET-Suit Evaluator</h3>
-        <p class="sub">Jump Height Calculator</p>
-        <div class="tags"><span class="t">HCAIR Lab Best Poster Award</span></div>
-        <p class="txt">Streamlined the data acquisition protocol for computing JET-Suit users&rsquo; jump height, reducing the setup from 55 motion tracking markers and about an hour of processing down to a single marker and 5 minutes using force plate data. Also implemented a Long Short-Term Memory network to predict ground reaction forces from joint kinematics and dynamics.</p>
-        <p class="tools">Visual3D, Qualisys, Theia, Python</p>
-      </div>
-    </article>
-    <article class="card proj ex rv">
-      <div class="hang"><div class="wood"><div class="frame"><video class="hv" muted loop playsinline preload="none" poster="images/posters/yaicv.jpg"><source src="video/yaicv.mp4" type="video/mp4"></video><span class="lid" style="--x:24%;--y:54%;--r0:44px" aria-hidden="true"></span></div></div></div>
-      <div class="body label">
-        <div class="meta-line">YAI Computer Vision Basic, 2024</div>
-        <h3 class="c-title">YAI Computer Vision</h3>
-        <p class="sub">Toy Project</p>
-        <div class="tags"></div>
-        <p class="txt">Comparison study of 4 different computer vision models applied to real-time hand landmark detection using the FreiHAND dataset.</p>
-        <p class="tools">PyTorch, Python</p>
-      </div>
-    </article>
+<section class="intro-pg rs-pg pj-pg" id="projects"><div class="ip-in"><h2 class="ip-title">Projects</h2>
+    <div class="ip-l"><p class="role">2023 to 2025</p>
+      <article class="rs-item pj"><div class="rs-media"><video class="rv-vid" muted playsinline preload="none" poster="images/posters/hcair.jpg"><source src="video/hcair.mp4" type="video/mp4"></video></div><div class="rs-body">
+        <div class="tags"><span class="t">HCAIR Lab, 2023</span><span class="t aw">Best Poster Award</span></div>
+        <h3 class="c-title">JET-Suit Evaluator <span class="pj-sub">Jump Height Calculator</span></h3>
+        <p class="by">Visual3D, Qualisys, Theia, Python</p>
+        <p class="txt">Cut the jump-height protocol for JET-Suit users from 55 motion-capture markers and an hour of processing to one marker and 5 minutes with force-plate data, and trained an LSTM to predict ground reaction forces.</p>
+      </div></article>
+      <article class="rs-item pj"><div class="rs-media"><video class="rv-vid" muted playsinline preload="none" poster="images/posters/yaicv.jpg"><source src="video/yaicv.mp4" type="video/mp4"></video></div><div class="rs-body">
+        <div class="tags"><span class="t">YAI CV Basic, 2024</span></div>
+        <h3 class="c-title">YAI Computer Vision <span class="pj-sub">Toy Project</span></h3>
+        <p class="by">PyTorch, Python</p>
+        <p class="txt">A comparison study of four computer vision models applied to real-time hand landmark detection, trained and evaluated on the FreiHAND dataset.</p>
+      </div></article>
+      <article class="rs-item pj"><div class="rs-media"><video class="rv-vid" muted playsinline preload="none" poster="images/posters/yaicon_yakemon.jpg"><source src="video/yaicon_yakemon.mp4" type="video/mp4"></video></div><div class="rs-body">
+        <div class="tags"><span class="t">YAICON, 2025</span><span class="t aw">Member&rsquo;s Choice Award</span></div>
+        <h3 class="c-title"><a href="https://yakemon.netlify.app/battle" target="_blank" rel="noopener">YAKEMON <span class="arr">&#8599;</span></a> <span class="pj-sub">Pok&eacute;mon Battle Agent</span></h3>
+        <p class="by">PyTorch, Python</p>
+        <p class="txt">A Pok&eacute;mon battle agent trained through self-play reinforcement learning with a 96-dim state encoding. Of DQN, Dueling-DDQN and PPO, the Dueling-DDQN reached a 91% peak win rate and learned to exploit type matchups.</p>
+      </div></article>
+      <article class="rs-item pj"><div class="rs-media"><video class="rv-vid" muted playsinline preload="none" poster="images/posters/yaicon.jpg"><source src="video/yaicon.mp4" type="video/mp4"></video></div><div class="rs-body">
+        <div class="tags"><span class="t">YAICON, 2025</span><span class="t aw">2nd Place</span></div>
+        <h3 class="c-title">DEXTRA <span class="pj-sub">12 DoF AMP Sim2Real</span></h3>
+        <p class="by">PyTorch, Isaac Lab, Isaac Sim, Dynamixel</p>
+        <p class="txt">Adversarial Motion Prior training with a custom LSTM risk-assessment reward for natural gait on a 12-DoF bipedal humanoid, with the learned locomotion policies deployed on a physical Dynamixel-actuated platform.</p>
+      </div></article>
+    </div>
+    <div class="ip-r"><p class="role">2025 to 2026</p>
+      <article class="rs-item pj"><div class="rs-media"><video class="rv-vid" muted playsinline preload="none" poster="images/posters/drcha.jpg"><source src="video/drcha.mp4" type="video/mp4"></video></div><div class="rs-body">
+        <div class="tags"><span class="t">MEU4300, 2025</span><span class="t aw">Creative Coursework Award</span></div>
+        <h3 class="c-title">Dr. CHA <span class="pj-sub">Wheelchair Wheel Cleaner</span></h3>
+        <p class="by">TensorFlow, Arduino, React, SolidWorks</p>
+        <p class="txt">Led an app-controlled autonomous robot that cleans wheelchair wheels, with CNN vision-guided positioning and a mobile app, contributing across design, modeling, control and app integration.</p>
+      </div></article>
+      <article class="rs-item pj"><div class="rs-media"><video class="rv-vid" muted playsinline preload="none" poster="images/posters/bibliobot.jpg"><source src="video/bibliobot.mp4" type="video/mp4"></video></div><div class="rs-body">
+        <div class="tags"><span class="t">MEU5059, 2025</span></div>
+        <h3 class="c-title">Bibliobot <span class="pj-sub">Library Assistant Robot</span></h3>
+        <p class="by">MATLAB, PyBullet, Creo, Autodesk Fusion</p>
+        <p class="txt">A library assistant robot with a 5-DoF end-effector, forward and inverse kinematics for autonomous book retrieval, and hierarchical control from low-level joint control to safety-constrained trajectory planning.</p>
+      </div></article>
+      <article class="rs-item pj"><div class="rs-media"><video class="rv-vid" muted playsinline preload="none" poster="images/posters/jarvis.jpg"><source src="video/jarvis.mp4" type="video/mp4"></video></div><div class="rs-body">
+        <div class="tags"><span class="t">YAICON, 2026</span><span class="t aw">Member&rsquo;s Choice Award</span></div>
+        <h3 class="c-title"><a href="https://github.com/davekim000323/YAICON_2026-1_JARVIS" target="_blank" rel="noopener">JARVIS <span class="arr">&#8599;</span></a> <span class="pj-sub">RL for Zero-Demo VLA Fine-Tuning</span></h3>
+        <p class="by">PyTorch, Isaac Lab, Isaac Sim, SmolVLA, SO-101</p>
+        <p class="txt">A demonstration-free pipeline that trains a tool-latent-conditioned RL policy in Isaac Sim, rolls out 500 episodes per tool as demos, and fine-tunes SmolVLA for tool pick, place and handover on an SO-101 arm.</p>
+      </div></article>
+      <article class="rs-item pj"><div class="rs-media still"><img src="images/posters/finder.jpg" alt="" loading="lazy" style="object-position:38% 50%"></div><div class="rs-body">
+        <div class="tags"><span class="t">MAE 263F, UCLA, 2026</span><span class="t aw">In progress</span></div>
+        <h3 class="c-title">FINDER <span class="pj-sub">Fish Inverse Design</span></h3>
+        <p class="by">Python, MuJoCo, Discrete Elastic Rods</p>
+        <p class="txt">The measured midline of a largemouth bass is inverted on a discrete elastic rod and factorized into tendon routing for a 20-vertebra robot, which tracks the bass within 9.3% midline error at 88.1 N pretension.</p>
+      </div></article>
+    </div>
   </div>
 </section>
 
