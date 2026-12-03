@@ -1046,13 +1046,37 @@ html.light .intro-pg a:hover{color:#8A6D1E}
 .rs-pg .rs-media.still img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
 .rs-pg .rs-media.still::after{display:none}
 @media (max-width:640px){.pj-pg .rs-item{height:auto!important}.pj-pg .ip-l,.pj-pg .ip-r{grid-template-rows:auto!important}}
+/* Dec 2: Awards, E.C., Skills and CV in the Intro layout */
+.aw-pg .ip-l,.aw-pg .ip-r,.cv-pg .ip-l,.cv-pg .ip-r{display:flex!important;flex-direction:column}
+.aw-pg .ip-role2{margin-top:16px!important}
+.aw-pg .rl li{grid-template-columns:92px minmax(0,1fr) auto;gap:14px;padding:6.4px 0}
+.aw-pg .r-name{font-size:16px}
+.aw-pg .r-sub{font-size:12px;line-height:1.4;margin-top:1px}
+.aw-pg .r-org{font-size:11.5px;max-width:130px}
+.aw-pg .skills{flex:1;display:grid;grid-template-columns:1fr;grid-auto-rows:1fr;gap:0;padding:0}
+.aw-pg .sk{display:flex;flex-direction:column;justify-content:center;gap:6px;padding:0;border-top:1px solid var(--border)}
+.aw-pg .sk span{font-size:12.5px;color:var(--gold)}
+.aw-pg .sk p{font-family:var(--display);font-size:21px;line-height:1.3;color:var(--text);margin:0}
+.cv-pg .cv-page{flex:1;min-height:0;border:1px solid var(--border);background:#fff}
+.cv-pg .cv-page iframe{width:100%;height:100%;border:0;display:block}
+.cv-pg .cv-page{overflow:hidden;position:relative}
+.cv-pg .cv-page canvas{display:block;height:auto;max-width:100%;margin:0 auto}
+.cv-pg .cv-scroll{overflow-y:auto;scrollbar-width:thin}
+.cv-pg .cv-scroll canvas+canvas{border-top:1px solid #ddd}
+.cv-pg .ip-r .role,.cv-pg .ip-l .role{height:28px;display:flex;align-items:center}
+.aw-pg .ip-title{grid-column:2/5;white-space:nowrap}
+@media (max-width:1100px){.aw-pg .ip-title{grid-column:2;white-space:normal}}
+.aw-pg .ip-r,.cv-pg .ip-r{row-gap:0}
+.cv-pg{--cvh:815px}.cv-pg .ip-l,.cv-pg .ip-r{height:var(--cvh)}
+.cv-pg .cv-dl{color:inherit;text-decoration:none}.cv-pg .cv-dl:hover{color:var(--blue)}
+@media (max-width:1100px){.cv-pg .ip-l,.cv-pg .ip-r{height:auto}.cv-pg .cv-page{height:80vh}.aw-pg .sk{padding:12px 0}}
 </style></head>
 <body><div id="ch"></div><div id="cv"></div>
 
 <header class="nav"><div class="wrap nav-in">
   <a href="#top" class="brand" aria-label="Back to top"><span>Dave <i>(Hyeonjung)</i> Kim</span></a>
   <ul class="nav-links">
-    <li><a href="#about">Intro</a></li><li><a href="#research">Research</a></li><li><a href="#projects">Projects</a></li><li class="opt"><a href="#skills">Skills</a></li><li class="opt"><a href="#awards">Awards</a></li><li class="opt"><a href="#ec">E.C.</a></li><li><a href="#cv-section">CV</a></li>
+    <li><a href="#about">Intro</a></li><li><a href="#research">Research</a></li><li><a href="#projects">Projects</a></li><li class="opt"><a href="#awards-sec">Skills</a></li><li class="opt"><a href="#awards-sec">Awards</a></li><li class="opt"><a href="#ec">E.C.</a></li><li><a href="#cv-section">CV</a></li>
     <li><button class="tbtn" id="tbtn" aria-label="Switch light or dark"><svg id="ticon" width="15" height="15" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="3" stroke="currentColor" stroke-width="1.3"/><path d="M8 1v2M8 13v2M1 8h2M13 8h2M3.05 3.05l1.41 1.41M11.54 11.54l1.41 1.41M3.05 12.95l1.41-1.41M11.54 4.46l1.41-1.41" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg></button></li>
   </ul>
 </div></header>
@@ -1163,44 +1187,12 @@ html.light .intro-pg a:hover{color:#8A6D1E}
 </section>
 
 <section class="intro-pg rs-pg pj-pg" id="projects"><div class="ip-in"><h2 class="ip-title">Projects</h2>
-    <div class="ip-l"><p class="role">2023 to 2025</p>
-      <article class="rs-item pj"><div class="rs-media"><video class="rv-vid" muted playsinline preload="none" poster="images/posters/hcair.jpg"><source src="video/hcair.mp4" type="video/mp4"></video></div><div class="rs-body">
-        <div class="tags"><span class="t">HCAIR Lab, 2023</span><span class="t aw">Best Poster Award</span></div>
-        <h3 class="c-title">JET-Suit Evaluator <span class="pj-sub">Jump Height Calculator</span></h3>
-        <p class="by">Visual3D, Qualisys, Theia, Python</p>
-        <p class="txt">Cut the jump-height protocol for JET-Suit users from 55 motion-capture markers and an hour of processing to one marker and 5 minutes with force-plate data, and trained an LSTM to predict ground reaction forces.</p>
-      </div></article>
-      <article class="rs-item pj"><div class="rs-media"><video class="rv-vid" muted playsinline preload="none" poster="images/posters/yaicv.jpg"><source src="video/yaicv.mp4" type="video/mp4"></video></div><div class="rs-body">
-        <div class="tags"><span class="t">YAI CV Basic, 2024</span></div>
-        <h3 class="c-title">YAI Computer Vision <span class="pj-sub">Toy Project</span></h3>
-        <p class="by">PyTorch, Python</p>
-        <p class="txt">A comparison study of four computer vision models applied to real-time hand landmark detection, trained and evaluated on the FreiHAND dataset.</p>
-      </div></article>
-      <article class="rs-item pj"><div class="rs-media"><video class="rv-vid" muted playsinline preload="none" poster="images/posters/yaicon_yakemon.jpg"><source src="video/yaicon_yakemon.mp4" type="video/mp4"></video></div><div class="rs-body">
-        <div class="tags"><span class="t">YAICON, 2025</span><span class="t aw">Member&rsquo;s Choice Award</span></div>
-        <h3 class="c-title"><a href="https://yakemon.netlify.app/battle" target="_blank" rel="noopener">YAKEMON <span class="arr">&#8599;</span></a> <span class="pj-sub">Pok&eacute;mon Battle Agent</span></h3>
-        <p class="by">PyTorch, Python</p>
-        <p class="txt">A Pok&eacute;mon battle agent trained through self-play reinforcement learning with a 96-dim state encoding. Of DQN, Dueling-DDQN and PPO, the Dueling-DDQN reached a 91% peak win rate and learned to exploit type matchups.</p>
-      </div></article>
-      <article class="rs-item pj"><div class="rs-media"><video class="rv-vid" muted playsinline preload="none" poster="images/posters/yaicon.jpg"><source src="video/yaicon.mp4" type="video/mp4"></video></div><div class="rs-body">
-        <div class="tags"><span class="t">YAICON, 2025</span><span class="t aw">2nd Place</span></div>
-        <h3 class="c-title">DEXTRA <span class="pj-sub">12 DoF AMP Sim2Real</span></h3>
-        <p class="by">PyTorch, Isaac Lab, Isaac Sim, Dynamixel</p>
-        <p class="txt">Adversarial Motion Prior training with a custom LSTM risk-assessment reward for natural gait on a 12-DoF bipedal humanoid, with the learned locomotion policies deployed on a physical Dynamixel-actuated platform.</p>
-      </div></article>
-    </div>
-    <div class="ip-r"><p class="role">2025 to 2026</p>
-      <article class="rs-item pj"><div class="rs-media"><video class="rv-vid" muted playsinline preload="none" poster="images/posters/drcha.jpg"><source src="video/drcha.mp4" type="video/mp4"></video></div><div class="rs-body">
-        <div class="tags"><span class="t">MEU4300, 2025</span><span class="t aw">Creative Coursework Award</span></div>
-        <h3 class="c-title">Dr. CHA <span class="pj-sub">Wheelchair Wheel Cleaner</span></h3>
-        <p class="by">TensorFlow, Arduino, React, SolidWorks</p>
-        <p class="txt">Led an app-controlled autonomous robot that cleans wheelchair wheels, with CNN vision-guided positioning and a mobile app, contributing across design, modeling, control and app integration.</p>
-      </div></article>
-      <article class="rs-item pj"><div class="rs-media"><video class="rv-vid" muted playsinline preload="none" poster="images/posters/bibliobot.jpg"><source src="video/bibliobot.mp4" type="video/mp4"></video></div><div class="rs-body">
-        <div class="tags"><span class="t">MEU5059, 2025</span></div>
-        <h3 class="c-title">Bibliobot <span class="pj-sub">Library Assistant Robot</span></h3>
-        <p class="by">MATLAB, PyBullet, Creo, Autodesk Fusion</p>
-        <p class="txt">A library assistant robot with a 5-DoF end-effector, forward and inverse kinematics for autonomous book retrieval, and hierarchical control from low-level joint control to safety-constrained trajectory planning.</p>
+    <div class="ip-l"><p class="role">2025 to 2026</p>
+      <article class="rs-item pj"><div class="rs-media still"><img src="images/posters/finder.jpg" alt="" loading="lazy" style="object-position:38% 50%"></div><div class="rs-body">
+        <div class="tags"><span class="t">MAE 263F, UCLA, 2026</span><span class="t aw">In progress</span></div>
+        <h3 class="c-title">FINDER <span class="pj-sub">Fish Inverse Design</span></h3>
+        <p class="by">Python, MuJoCo, Discrete Elastic Rods</p>
+        <p class="txt">The measured midline of a largemouth bass is inverted on a discrete elastic rod and factorized into tendon routing for a 20-vertebra robot, which tracks the bass within 9.3% midline error at 88.1 N pretension.</p>
       </div></article>
       <article class="rs-item pj"><div class="rs-media"><video class="rv-vid" muted playsinline preload="none" poster="images/posters/jarvis.jpg"><source src="video/jarvis.mp4" type="video/mp4"></video></div><div class="rs-body">
         <div class="tags"><span class="t">YAICON, 2026</span><span class="t aw">Member&rsquo;s Choice Award</span></div>
@@ -1208,31 +1200,69 @@ html.light .intro-pg a:hover{color:#8A6D1E}
         <p class="by">PyTorch, Isaac Lab, Isaac Sim, SmolVLA, SO-101</p>
         <p class="txt">A demonstration-free pipeline that trains a tool-latent-conditioned RL policy in Isaac Sim, rolls out 500 episodes per tool as demos, and fine-tunes SmolVLA for tool pick, place and handover on an SO-101 arm.</p>
       </div></article>
-      <article class="rs-item pj"><div class="rs-media still"><img src="images/posters/finder.jpg" alt="" loading="lazy" style="object-position:38% 50%"></div><div class="rs-body">
-        <div class="tags"><span class="t">MAE 263F, UCLA, 2026</span><span class="t aw">In progress</span></div>
-        <h3 class="c-title">FINDER <span class="pj-sub">Fish Inverse Design</span></h3>
-        <p class="by">Python, MuJoCo, Discrete Elastic Rods</p>
-        <p class="txt">The measured midline of a largemouth bass is inverted on a discrete elastic rod and factorized into tendon routing for a 20-vertebra robot, which tracks the bass within 9.3% midline error at 88.1 N pretension.</p>
+      <article class="rs-item pj"><div class="rs-media"><video class="rv-vid" muted playsinline preload="none" poster="images/posters/bibliobot.jpg"><source src="video/bibliobot.mp4" type="video/mp4"></video></div><div class="rs-body">
+        <div class="tags"><span class="t">MEU5059, 2025</span></div>
+        <h3 class="c-title">Bibliobot <span class="pj-sub">Library Assistant Robot</span></h3>
+        <p class="by">MATLAB, PyBullet, Creo, Autodesk Fusion</p>
+        <p class="txt">A library assistant robot with a 5-DoF end-effector, forward and inverse kinematics for autonomous book retrieval, and hierarchical control from low-level joint control to safety-constrained trajectory planning.</p>
+      </div></article>
+      <article class="rs-item pj"><div class="rs-media"><video class="rv-vid" muted playsinline preload="none" poster="images/posters/drcha.jpg"><source src="video/drcha.mp4" type="video/mp4"></video></div><div class="rs-body">
+        <div class="tags"><span class="t">MEU4300, 2025</span><span class="t aw">Creative Coursework Award</span></div>
+        <h3 class="c-title">Dr. CHA <span class="pj-sub">Wheelchair Wheel Cleaner</span></h3>
+        <p class="by">TensorFlow, Arduino, React, SolidWorks</p>
+        <p class="txt">Led an app-controlled autonomous robot that cleans wheelchair wheels, with CNN vision-guided positioning and a mobile app, contributing across design, modeling, control and app integration.</p>
+      </div></article>
+    </div>
+    <div class="ip-r"><p class="role">2023 to 2025</p>
+      <article class="rs-item pj"><div class="rs-media"><video class="rv-vid" muted playsinline preload="none" poster="images/posters/yaicon.jpg"><source src="video/yaicon.mp4" type="video/mp4"></video></div><div class="rs-body">
+        <div class="tags"><span class="t">YAICON, 2025</span><span class="t aw">2nd Place</span></div>
+        <h3 class="c-title">DEXTRA <span class="pj-sub">12 DoF AMP Sim2Real</span></h3>
+        <p class="by">PyTorch, Isaac Lab, Isaac Sim, Dynamixel</p>
+        <p class="txt">Adversarial Motion Prior training with a custom LSTM risk-assessment reward for natural gait on a 12-DoF bipedal humanoid, with the learned locomotion policies deployed on a physical Dynamixel-actuated platform.</p>
+      </div></article>
+      <article class="rs-item pj"><div class="rs-media"><video class="rv-vid" muted playsinline preload="none" poster="images/posters/yaicon_yakemon.jpg"><source src="video/yaicon_yakemon.mp4" type="video/mp4"></video></div><div class="rs-body">
+        <div class="tags"><span class="t">YAICON, 2025</span><span class="t aw">Member&rsquo;s Choice Award</span></div>
+        <h3 class="c-title"><a href="https://yakemon.netlify.app/battle" target="_blank" rel="noopener">YAKEMON <span class="arr">&#8599;</span></a> <span class="pj-sub">Pok&eacute;mon Battle Agent</span></h3>
+        <p class="by">PyTorch, Python</p>
+        <p class="txt">A Pok&eacute;mon battle agent trained through self-play reinforcement learning with a 96-dim state encoding. Of DQN, Dueling-DDQN and PPO, the Dueling-DDQN reached a 91% peak win rate and learned to exploit type matchups.</p>
+      </div></article>
+      <article class="rs-item pj"><div class="rs-media"><video class="rv-vid" muted playsinline preload="none" poster="images/posters/yaicv.jpg"><source src="video/yaicv.mp4" type="video/mp4"></video></div><div class="rs-body">
+        <div class="tags"><span class="t">YAI CV Basic, 2024</span></div>
+        <h3 class="c-title">YAI Computer Vision <span class="pj-sub">Toy Project</span></h3>
+        <p class="by">PyTorch, Python</p>
+        <p class="txt">A comparison study of four computer vision models applied to real-time hand landmark detection, trained and evaluated on the FreiHAND dataset.</p>
+      </div></article>
+      <article class="rs-item pj"><div class="rs-media"><video class="rv-vid" muted playsinline preload="none" poster="images/posters/hcair.jpg"><source src="video/hcair.mp4" type="video/mp4"></video></div><div class="rs-body">
+        <div class="tags"><span class="t">HCAIR Lab, 2023</span><span class="t aw">Best Poster Award</span></div>
+        <h3 class="c-title">JETSuit Evaluator <span class="pj-sub">Jump Height Calculator</span></h3>
+        <p class="by">Visual3D, Qualisys, Theia, Python</p>
+        <p class="txt">Cut the jump-height protocol for JETSuit users from 55 motion-capture markers and an hour of processing to one marker and 5 minutes with force-plate data, and trained an LSTM to predict ground reaction forces.</p>
       </div></article>
     </div>
   </div>
 </section>
 
-<section class="wrap sec" id="awards-sec">
-  <div class="sec-head rv"><div><span class="idx">Gallery 03</span><h2>Awards <em>&amp;</em> Activities</h2></div><p>Fellowships, honors, and what I did outside the classroom at Yonsei.</p></div>
-  <div class="record">
-    <div class="panel rv" id="awards"><h3>Awards <small>7</small></h3><ul class="rl"><li><span class="yr">2026 &ndash; 2028</span><div><div class="r-name">Waldron Robotics Fellowship</div><div class="r-sub">Fully funded for 2 years</div></div><span class="r-org">UCLA</span></li><li><span class="yr">2026 &ndash; 2031</span><div><div class="r-name">Kwanjeong Educational Foundation Fellowship</div><div class="r-sub">Funded a minimum of $25K annually for 5 years</div></div><span class="r-org">Kwanjeong Educational Foundation</span></li><li><span class="yr">Feb 2026</span><div><div class="r-name">Summa Cum Laude</div><div class="r-sub">Top 1% of cohort, College of Engineering</div></div><span class="r-org">Yonsei University</span></li><li><span class="yr">Spring 2025</span><div><div class="r-name">Creative Coursework Achievement Award</div><div class="r-sub">For Dr. CHA project</div></div><span class="r-org">Yonsei University</span></li><li><span class="yr">2019, 2024</span><div><div class="r-name">Jinri Scholarship</div><div class="r-sub">Merit-based placement scholarship for exceptional grades</div></div><span class="r-org">Yonsei University</span></li><li><span class="yr">Nov 2020</span><div><div class="r-name">KU Medical Hackathon Excellence Prize</div><div class="r-sub">Built a posture feedback cushion using a load cell array</div></div><span class="r-org">Konkuk University Hospital</span></li><li><span class="yr">Spring 2019</span><div><div class="r-name">Dean&rsquo;s List</div><div class="r-sub">Top academic performers, College of Engineering</div></div><span class="r-org">Yonsei University</span></li></ul></div>
-    <div class="stack-col">
-      <div class="panel rv" id="ec"><h3>Extra Curricular <small>4</small></h3><ul class="rl"><li><span class="yr">2026 &ndash; 2026</span><div><div class="r-name">Yonsei Drone</div><div class="r-sub">Mechanical Engineering Club, attended ROS and drone control seminars, collected training data and implemented YOLO-based object detection on a fixed-wing UAV for the 24th Korea Robot Aircraft Competition</div></div><span class="r-org">Yonsei University</span></li><li><span class="yr">2024 &ndash; 2026</span><div><div class="r-name">Yonsei Artificial Intelligence (YAI)</div><div class="r-sub">Academic Student Society, executive staff managing member attendance, seminar logistics, and club operations, led study groups on computer vision and reinforcement learning</div></div><span class="r-org">Yonsei University</span></li><li><span class="yr">2020 &ndash; 2025</span><div><div class="r-name">Eagle Tutor</div><div class="r-sub">Tutoring Program, tutored 32 undergraduate students across Engineering Mathematics I&ndash;IV and Mechanical Engineering Experiment I</div></div><span class="r-org">Yonsei University</span></li><li><span class="yr">2020 &ndash; 2021</span><div><div class="r-name">RoboIn</div><div class="r-sub">Mechanical Engineering Club, attended seminars on embedded systems and hardware design, designed a posture feedback cushion using a load cell array and built an SVM classifier for real-time sitting posture detection at the KU Medical Hackathon</div></div><span class="r-org">Yonsei University</span></li></ul></div>
-      <div class="panel rv" id="skills"><h3>Skills</h3><div class="skills"><div class="sk"><span>Programming</span><p>Python, C++, C, Java, MATLAB/Simulink, LaTeX</p></div><div class="sk"><span>AI &amp; Robotics</span><p>PyTorch, TensorFlow, PyBullet, MuJoCo, Isaac Sim, Isaac Lab</p></div><div class="sk"><span>Motion capture</span><p>Qualisys, Theia, Visual3D, OpenSim</p></div><div class="sk"><span>CAD</span><p>SolidWorks, Creo, Autodesk Fusion</p></div><div class="sk"><span>Embedded</span><p>Arduino, ESP32, Raspberry Pi, Dynamixel</p></div><div class="sk"><span>Languages</span><p>English (TOEFL 119, GRE 163V/170Q/5.0AW), Korean (native)</p></div></div></div>
+<section class="intro-pg rs-pg aw-pg" id="awards-sec"><div class="ip-in"><h2 class="ip-title">Awards &amp; Activities</h2>
+    <div class="ip-l"><p class="role" id="awards">Awards</p>
+      <ul class="rl"><li><span class="yr">2026 &ndash; 2028</span><div><div class="r-name">Waldron Robotics Fellowship</div><div class="r-sub">Fully funded for 2 years</div></div><span class="r-org">UCLA</span></li><li><span class="yr">2026 &ndash; 2031</span><div><div class="r-name">Kwanjeong Educational Foundation Fellowship</div><div class="r-sub">Funded a minimum of $25K annually for 5 years</div></div><span class="r-org">Kwanjeong Educational Foundation</span></li><li><span class="yr">Feb 2026</span><div><div class="r-name">Summa Cum Laude</div><div class="r-sub">Top 1% of cohort, College of Engineering</div></div><span class="r-org">Yonsei University</span></li><li><span class="yr">Spring 2025</span><div><div class="r-name">Creative Coursework Achievement Award</div><div class="r-sub">For Dr. CHA project</div></div><span class="r-org">Yonsei University</span></li><li><span class="yr">2019, 2024</span><div><div class="r-name">Jinri Scholarship</div><div class="r-sub">Merit-based placement scholarship for exceptional grades</div></div><span class="r-org">Yonsei University</span></li><li><span class="yr">Nov 2020</span><div><div class="r-name">KU Medical Hackathon Excellence Prize</div><div class="r-sub">Built a posture feedback cushion using a load cell array</div></div><span class="r-org">Konkuk University Hospital</span></li><li><span class="yr">Spring 2019</span><div><div class="r-name">Dean&rsquo;s List</div><div class="r-sub">Top academic performers, College of Engineering</div></div><span class="r-org">Yonsei University</span></li></ul>
+      <p class="role ip-role2" id="ec">Extra Curricular</p>
+      <ul class="rl"><li><span class="yr">2026 &ndash; 2026</span><div><div class="r-name">Yonsei Drone</div><div class="r-sub">Mechanical Engineering Club, attended ROS and drone control seminars, collected training data and implemented YOLO-based object detection on a fixed-wing UAV for the 24th Korea Robot Aircraft Competition</div></div><span class="r-org">Yonsei University</span></li><li><span class="yr">2024 &ndash; 2026</span><div><div class="r-name">Yonsei Artificial Intelligence (YAI)</div><div class="r-sub">Academic Student Society, executive staff managing member attendance, seminar logistics, and club operations, led study groups on computer vision and reinforcement learning</div></div><span class="r-org">Yonsei University</span></li><li><span class="yr">2020 &ndash; 2025</span><div><div class="r-name">Eagle Tutor</div><div class="r-sub">Tutoring Program, tutored 32 undergraduate students across Engineering Mathematics I&ndash;IV and Mechanical Engineering Experiment I</div></div><span class="r-org">Yonsei University</span></li><li><span class="yr">2020 &ndash; 2021</span><div><div class="r-name">RoboIn</div><div class="r-sub">Mechanical Engineering Club, attended seminars on embedded systems and hardware design, designed a posture feedback cushion using a load cell array and built an SVM classifier for real-time sitting posture detection at the KU Medical Hackathon</div></div><span class="r-org">Yonsei University</span></li></ul>
+    </div>
+    <div class="ip-r"><p class="role" id="skills">Skills</p>
+      <div class="skills"><div class="sk"><span>Programming</span><p>Python, C++, C, Java, MATLAB/Simulink, LaTeX</p></div><div class="sk"><span>AI &amp; Robotics</span><p>PyTorch, TensorFlow, PyBullet, MuJoCo, Isaac Sim, Isaac Lab</p></div><div class="sk"><span>Motion capture</span><p>Qualisys, Theia, Visual3D, OpenSim</p></div><div class="sk"><span>CAD</span><p>SolidWorks, Creo, Autodesk Fusion</p></div><div class="sk"><span>Embedded</span><p>Arduino, ESP32, Raspberry Pi, Dynamixel</p></div><div class="sk"><span>Languages</span><p>English (TOEFL 119, GRE 163V/170Q/5.0AW), Korean (native)</p></div></div>
     </div>
   </div>
 </section>
 
 
-<section class="wrap sec" id="cv-section">
-  <div class="sec-head rv"><div><span class="idx">Gallery 05</span><h2>CV</h2></div><p><a class="tl" href="cv.pdf" download="Dave_Hyeonjung_Kim_CV.pdf">Download the PDF</a></p></div>
-  <div class="cv-frame rv"><div class="gilt"><iframe data-src="cv.pdf#view=FitH" title="Dave Kim CV"></iframe></div></div>
+<section class="intro-pg rs-pg cv-pg" id="cv-section"><div class="ip-in"><h2 class="ip-title">CV</h2>
+    <div class="ip-l"><p class="role">Curriculum Vitae</p>
+      <div class="cv-page" data-pages="1" role="img" aria-label="CV, page 1"></div>
+    </div>
+    <div class="ip-r"><p class="role"><a class="cv-dl" href="cv.pdf" download="Dave_Hyeonjung_Kim_CV.pdf">Download the PDF &#8599;</a></p>
+      <div class="cv-page cv-scroll" data-pages="2,3" role="img" aria-label="CV, pages 2 and 3"></div>
+    </div>
+  </div>
 </section>
 
 <footer class="floor">
@@ -1473,11 +1503,10 @@ var LIFE = {
   }else vids.forEach(function(v){v.autoplay=true;v.play()});
 
   /* CV loads when scrolled near */
-  var cvf=document.querySelector('iframe[data-src]');
-  if(cvf){
+  document.querySelectorAll('iframe[data-src]').forEach(function(cvf){
     if('IntersectionObserver' in window){var cio=new IntersectionObserver(function(es){if(es[0].isIntersecting){cvf.src=cvf.dataset.src;cio.disconnect()}},{rootMargin:'600px 0px'});cio.observe(cvf)}
     else cvf.src=cvf.dataset.src;
-  }
+  });
 
   /* Crosshair grows over the new interactive bits too */
   document.querySelectorAll('.lc,.film,.tracklist li,.rtj-thumb,.collab a').forEach(function(el){
@@ -1819,4 +1848,16 @@ function place(){if(innerWidth<=1100){v.style.top=v.style.right=v.style.bottom='
 place();addEventListener('resize',place);addEventListener('load',place);if(document.fonts)document.fonts.ready.then(place);new ResizeObserver(place).observe(st)})();
 </script>
 <script>(function(){document.querySelectorAll('.pf').forEach(function(a){var v=a.querySelector('video');if(!v)return;a.addEventListener('mouseenter',function(){var p=v.play();if(p)p.catch(function(){})});a.addEventListener('mouseleave',function(){v.pause()});a.addEventListener('focus',function(){var p=v.play();if(p)p.catch(function(){})});a.addEventListener('blur',function(){v.pause()})})})();</script>
+<script>
+/* CV pages drawn with pdf.js so they stay current with cv.pdf */
+(function(){var boxes=document.querySelectorAll('.cv-pg .cv-page[data-pages]');if(!boxes.length)return;var started=false;
+function fallback(){boxes.forEach(function(b){var n=b.dataset.pages.split(',')[0];b.innerHTML='<iframe src="cv.pdf#page='+n+'&toolbar=0&navpanes=0&view=FitH" title="CV"></iframe>'})}
+function go(){if(started)return;started=true;var s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';
+s.onload=function(){var L=window.pdfjsLib;if(!L)return fallback();L.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+L.getDocument('cv.pdf').promise.then(function(doc){boxes.forEach(function(b){var ps=b.dataset.pages.split(',').map(Number).filter(function(n){return n<=doc.numPages});
+ps.reduce(function(pr,n){return pr.then(function(){return doc.getPage(n).then(function(pg){var w=b.clientWidth||600,hh=b.clientHeight||800,dpr=Math.min(window.devicePixelRatio||1,2),v0=pg.getViewport({scale:1}),k=b.classList.contains('cv-scroll')?w/v0.width:Math.min(w/v0.width,hh/v0.height),v=pg.getViewport({scale:k*dpr});
+var c=document.createElement('canvas');c.width=v.width;c.height=v.height;c.style.width=(v.width/dpr)+'px';b.appendChild(c);return pg.render({canvasContext:c.getContext('2d'),viewport:v}).promise})})},Promise.resolve())})}).catch(fallback)};
+s.onerror=fallback;document.head.appendChild(s)}
+if('IntersectionObserver' in window){var io=new IntersectionObserver(function(es){if(es.some(function(e){return e.isIntersecting})){go();io.disconnect()}},{rootMargin:'800px 0px'});boxes.forEach(function(b){io.observe(b)})}else go()})();
+</script>
 </body></html>
