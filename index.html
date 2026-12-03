@@ -1082,7 +1082,7 @@ html.light .intro-pg a:hover{color:#8A6D1E}
 .cv-pg .cv-scroll canvas+canvas{border-top:0}
 @media (max-width:1100px){.cv-pg .cv-scroll{grid-column:2;grid-row:4;height:80vh}.cv-pg .ip-r{margin-top:0}}
 /* Dec 3: no flash of the old stills before the 3D models load */
-.hero3d .snap{position:absolute;top:0;left:50%;height:100%;width:auto;max-width:none;transform:translateX(-50%);pointer-events:none;transition:opacity .25s linear .9s}
+.hero3d .snap{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none;transition:opacity .25s linear .9s}.hero3d.narrow .snap{object-fit:cover}
 .hero3d.ready .snap{opacity:0}
 .hero3d canvas{transition:opacity .8s var(--ease)}
 .pf-media[data-cad] img{object-fit:contain!important;transition:opacity .25s linear .85s}
@@ -1139,7 +1139,7 @@ html.light .intro-pg a:hover{color:#8A6D1E}
     </div>
     <div class="shelf shelf-l"><p class="role shelf-h">Selected Research</p><div class="deck row" style="--n:4;--wf:0.32" aria-label="Research"><a class="pf pf-float" href="#research" style="--i:0;--r:-2deg" aria-label="JET-Suit, 2025"><span class="pf-frame"><span class="pf-media" data-cad="mckibben"><img src="images/snap/mckibben.webp" alt="" decoding="async" fetchpriority="high"></span><span class="pf-strip"><b>Z01-JETSUIT</b><i>2025</i></span></span></a><a class="pf pf-float" href="#research" style="--i:1;--r:1.5deg" aria-label="D-TA, 2026"><span class="pf-frame"><span class="pf-media" data-cad="dta"><img src="images/snap/dta.webp" alt="" decoding="async" fetchpriority="high"></span><span class="pf-strip"><b>RH03-DTA</b><i>2026</i></span></span></a><a class="pf pf-float" href="#research" style="--i:2;--r:-1deg" aria-label="JOSE, 2026"><span class="pf-frame"><span class="pf-media" data-cad="g1"><img src="images/snap/g1.webp" alt="" decoding="async" fetchpriority="high"></span><span class="pf-strip"><b>RA01-JOSE</b><i>2026</i></span></span></a><a class="pf pf-float" href="#research" style="--i:3;--r:2deg" aria-label="SCOPE, 2026"><span class="pf-frame"><span class="pf-media" data-cad="panda"><img src="images/snap/panda.webp" alt="" decoding="async" fetchpriority="high"></span><span class="pf-strip"><b>RA02-SCOPE</b><i>2026</i></span></span></a></div></div>
     <figure class="stage hero3d" id="stage" data-hand="models/rtj-hand.glb" data-tendons="models/rtj-tendons.json">
-      <img class="snap" src="images/snap/hero.webp" alt="Reinforced-tensegrity robot hand" decoding="async" fetchpriority="high">
+      <img class="snap" src="images/snap/hero.webp" alt="Reinforced-tensegrity robot hand" decoding="async" fetchpriority="high"><script>(function(){var s=document.currentScript.parentNode;function f(){var r=s.getBoundingClientRect();if(r.height)s.classList.toggle("narrow",r.width/r.height<1.2528)}f();addEventListener("resize",f)})()</script>
       <canvas aria-label="3D model of the reinforced-tensegrity robot hand. Drag to turn it, hover a part to name it."></canvas>
       <div class="probe" aria-hidden="true"></div>
       <div class="view" role="group" aria-label="Hand lab"><a class="btn lab-btn" href="rtj/">Hand Lab &#8599;</a></div>
