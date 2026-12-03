@@ -1005,6 +1005,17 @@ html.light .intro-pg a:hover{color:#8A6D1E}
 .rs-item .rs-media{min-height:150px}
 .rs-pg .rs-hero video{object-position:50% 40%}
 .rs-item video[poster*="jose"]{object-position:24% 50%}
+/* Dec 2: Research v4 */
+.rs-pg .ip-r{grid-template-rows:auto!important}
+.rs-pg .rs-hero{flex:1;min-height:320px;background:none}
+.rs-pg .rs-hero video{object-fit:contain;object-position:left center}
+.rs-pg .rs-hero::after{display:none}
+.rs-pg .w-links{justify-content:center;gap:10px;margin-top:12px!important}
+.rs-pg .w-links .tl{border:1px solid var(--rule);padding:5px 14px;font-size:13px;line-height:1.2;transition:border-color .2s,color .2s}
+.rs-pg .w-links .tl:hover{border-color:var(--gold);color:var(--gold)}
+.rs-pg .rs-hero{flex:none!important;min-height:0!important;aspect-ratio:600/722;width:100%}
+.rs-pg .rs-hero video{object-fit:cover;object-position:center}
+.rs-pg .rs-feat{justify-content:flex-start}
 </style></head>
 <body><div id="ch"></div><div id="cv"></div>
 
@@ -1086,7 +1097,7 @@ html.light .intro-pg a:hover{color:#8A6D1E}
         <div class="rs-body">
           <div class="tags"><span class="t live-dot">Current research, UCLA</span></div>
           <h3 class="c-title">Novel Joints for Anthropomorphic Robot Hands</h3>
-          <p class="txt">A new kind of joint for anthropomorphic robot hands, taken from the mechanism itself through modeling, control and learning, and tested from a single joint up to a three-joint finger and a whole hand in simulation. Details will follow publication.</p>
+          <p class="txt">A new kind of joint for anthropomorphic robot hands, taken from the mechanism itself through modeling, control and learning. It is being tested from a single joint up to a three-joint finger and a whole hand, on the bench and in simulation, toward hands that stay soft and safe in contact yet turn strong and dexterous when a task needs it. Details will follow publication.</p>
         </div>
       </article>
     </div>
@@ -1096,26 +1107,26 @@ html.light .intro-pg a:hover{color:#8A6D1E}
         <div class="tags"><span class="t">Advanced Intelligent Systems 2025</span><span class="t">IROS LBR 2025</span></div>
         <h3 class="c-title">A Soft Wearable Robot for Vertical Jump Enhancement via a Pneumatic Energy-Storing Propulsion Actuator and Triarticular Kinetic-Chained Structure</h3>
         <p class="by">Sunghun Kim, Hyeokjun Seo, <b class="me">Hyeonjung Kim</b>, Sengryeol Lee, Namho Kim, Dongjun Shin</p>
-        <p class="txt">We present the Jump Enhancing Textile (JET)-Suit, a soft wearable exoskeleton that increases the user's vertical jump height through a Pneumatic Energy-Storing Actuator (PESPA) and a Triarticular Kinetic-Chained Structure (TKiCS).</p><div class="w-links"><button type="button" class="tl" data-abs="abs1">Abstract</button><a class="tl" href="https://doi.org/10.1002/aisy.202500844" target="_blank" rel="noopener">DOI &#8599;</a></div><div class="abs-text" id="abs1">Soft wearable robots have garnered increasing attention across various fields; however, they remain insufficient in overcoming the physical limitations of the human body. In particular, enhancing vertical jump height, a commonly used indicator of physical capability, requires improving actuator power density and the efficiency of soft structures. To address these challenges, this study proposes the Jump-Enhancing Textile Suit (JET Suit), which integrates the Pneumatic Energy-Storing Propulsion Actuator (PESPA) and the Triarticular Kinetic-Chained Structure (TKiCS). PESPA enhances propulsion through elastic energy storage and release, while TKiCS optimizes kinetic chain interactions for improved force transmission. Experimental validation reveals a statistically significant increase in vertical jump height, with an average improvement of 3.74 cm and a maximum of 9.04 cm, alongside increased joint torques at the hip, knee, and ankle. Under isotonic testing conditions, PESPA achieves a high power density of 2298.69 W/kg, outperforming commercial pneumatic actuators. Additionally, accurate force prediction using an MCK-based model enables precise actuation control for effective assistance. These findings lay a solid foundation for pneumatic wearable robotics, offering promising applications in jump augmentation, rehabilitation, and athletic performance enhancement.</div>
+        <p class="txt">We present the Jump Enhancing Textile (JET)-Suit, a soft wearable exoskeleton that increases the user's vertical jump height through a Pneumatic Energy-Storing Actuator (PESPA) and a Triarticular Kinetic-Chained Structure (TKiCS), raising it by 3.74 cm on average.</p><div class="w-links"><button type="button" class="tl" data-abs="abs1">Abstract</button><a class="tl" href="https://doi.org/10.1002/aisy.202500844" target="_blank" rel="noopener">DOI &#8599;</a></div><div class="abs-text" id="abs1">Soft wearable robots have garnered increasing attention across various fields; however, they remain insufficient in overcoming the physical limitations of the human body. In particular, enhancing vertical jump height, a commonly used indicator of physical capability, requires improving actuator power density and the efficiency of soft structures. To address these challenges, this study proposes the Jump-Enhancing Textile Suit (JET Suit), which integrates the Pneumatic Energy-Storing Propulsion Actuator (PESPA) and the Triarticular Kinetic-Chained Structure (TKiCS). PESPA enhances propulsion through elastic energy storage and release, while TKiCS optimizes kinetic chain interactions for improved force transmission. Experimental validation reveals a statistically significant increase in vertical jump height, with an average improvement of 3.74 cm and a maximum of 9.04 cm, alongside increased joint torques at the hip, knee, and ankle. Under isotonic testing conditions, PESPA achieves a high power density of 2298.69 W/kg, outperforming commercial pneumatic actuators. Additionally, accurate force prediction using an MCK-based model enables precise actuation control for effective assistance. These findings lay a solid foundation for pneumatic wearable robotics, offering promising applications in jump augmentation, rehabilitation, and athletic performance enhancement.</div>
       </div></article>
       <article class="rs-item pub"><div class="rs-media"><video class="rv-vid" muted playsinline preload="none" poster="images/posters/jose.jpg"><source src="video/jose.mp4" type="video/mp4"></video></div><div class="rs-body">
         <div class="tags"><span class="t">Humanoids 2026 Workshop Spotlight</span><span class="t o">Submitted, ICRA 2027</span></div>
         <h3 class="c-title">JOSE: Reconstructing Privileged State from Joint History for Humanoid Motion Control</h3>
         <p class="by"><b class="me">Hyeonjung Kim</b>, Sunghyun Park</p>
-        <p class="txt">JOSE (Joint-Only State Estimator) is a recurrent estimator that reconstructs a teacher policy&rsquo;s privileged state, including the base orientation and angular velocity normally read from an IMU, from a window of joint-encoder history, and feeds it to a frozen teacher that runs with no IMU in the control loop. Across three Adversarial-Motion-Prior motion-tracking teachers and a command-conditioned locomotion teacher, it halves the motion error of joint-only distillation and tracks commands nearly as well as ground-truth observations.</p>
+        <p class="txt">JOSE (Joint-Only State Estimator) is a recurrent estimator that reconstructs a teacher policy&rsquo;s privileged state, including the base orientation and angular velocity normally read from an IMU, from joint-encoder history, so a frozen teacher runs with no IMU in the loop.</p>
       </div></article>
       <p class="role ip-role2">Working Papers</p>
       <article class="rs-item wp"><div class="rs-media"><video class="rv-vid" muted playsinline preload="none" poster="images/posters/dta.jpg"><source src="video/dta.mp4" type="video/mp4"></video></div><div class="rs-body">
         <div class="tags"><span class="t o">In preparation</span></div>
         <h3 class="c-title">A Multi-Power Source Dual-Transmission Actuator for Tendon-Driven Systems</h3>
-        <p class="by"><b class="me">Hyeonjung Kim</b>, Munhyuk Jang, Kyujin Cho</p>
+        <p class="by"><b class="me">Hyeonjung Kim</b></p>
         <p class="txt">A compact dual-transmission actuator that switches adaptively between high-speed and high-force modes in tendon-driven prosthetic fingers, so the finger closes fast and then grips hard at any contact posture.</p>
       </div></article>
       <article class="rs-item wp"><div class="rs-media"><video class="rv-vid" muted playsinline preload="none" poster="images/posters/scope_success.jpg"><source src="video/scope_success.mp4" type="video/mp4"></video></div><div class="rs-body">
         <div class="tags"><span class="t o">In preparation</span></div>
         <h3 class="c-title">SCOPE: Steer or Fine-tune? A Cheap Test for What a Frozen VLA Can Already Do</h3>
-        <p class="by"><b class="me">Hyeonjung Kim</b>, Seungmin Jeon, Jiwhan Bong</p>
-        <p class="txt">A cheap, demonstration-free, weight-free test of whether a frozen flow-matching VLA already has the latent competence for a task. SCOPE measures a low-dimensional causal noise subspace and searches it to decide whether to steer the frozen policy or fine-tune it.</p>
+        <p class="by"><b class="me">Hyeonjung Kim</b></p>
+        <p class="txt">A cheap, demonstration-free, weight-free test of whether a frozen flow-matching VLA already has the latent competence for a task. SCOPE searches a low-dimensional causal noise subspace to decide whether to steer the frozen policy or fine-tune it.</p>
       </div></article>
     </div>
   </div>
