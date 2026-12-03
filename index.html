@@ -1082,13 +1082,34 @@ html.light .intro-pg a:hover{color:#8A6D1E}
 html.js .hero3d:not(.no3d) .fallback{opacity:0}
 html.js .pf-media[data-cad]:not(.cad-fail) img{opacity:0;transition:opacity .6s}
 .hero3d canvas{transition:opacity .8s var(--ease)}
+/* Dec 3: guestbook */
+.gb-pg .ip-l,.gb-pg .ip-r{display:flex!important;flex-direction:column;height:var(--gbh,815px);row-gap:0}
+.gb-form{flex:1;display:flex;flex-direction:column;gap:18px;min-height:0}
+.gb-f{display:flex;flex-direction:column;gap:8px}
+.gb-f span{font-size:12.5px;color:var(--gold);letter-spacing:.02em}.gb-f i{font-style:normal;color:var(--muted);margin-left:6px}
+.gb-f input,.gb-f textarea{font:inherit;font-size:15px;color:var(--text);background:var(--mid);border:1px solid var(--border);border-radius:0;padding:12px 14px;outline:none;transition:border-color .2s}
+.gb-f input:focus,.gb-f textarea:focus{border-color:var(--blue)}
+.gb-grow{flex:1;min-height:0}.gb-grow textarea{flex:1;resize:none;min-height:160px;line-height:1.55}
+.gb-hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
+.gb-row{display:flex;align-items:center;gap:16px}
+.gb-count{font-size:12px;color:var(--muted)}.gb-status{flex:1;font-size:13px;color:var(--sub)}
+.gb-send{font:inherit;font-size:13px;letter-spacing:.02em;padding:8px 20px;border:1px solid var(--blue);background:none;color:var(--blue);cursor:pointer;transition:background .2s,color .2s}
+.gb-send:hover:not(:disabled){background:var(--blue);color:#fff}.gb-send:disabled{opacity:.45;cursor:default}
+.gb-list{list-style:none;margin:0;padding:0 6px 0 0;flex:1;min-height:0;overflow-y:auto;scrollbar-width:thin;border-top:1px solid var(--border)}
+.gb-list li{padding:16px 0;border-bottom:1px solid var(--border)}
+.gb-list .gb-h{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.gb-list b{font-family:var(--display);font-weight:400;font-size:18px;color:var(--text)}
+.gb-list .gb-a{font-size:12.5px;color:var(--muted)}.gb-list time{margin-left:auto;font-size:12px;color:var(--muted)}
+.gb-list p{margin:6px 0 0;font-size:14.5px;line-height:1.6;color:var(--sub);white-space:pre-wrap;overflow-wrap:anywhere}
+.gb-empty{color:var(--muted);font-size:14px}
+@media (max-width:1100px){.gb-pg .ip-l,.gb-pg .ip-r{height:auto}.gb-grow textarea{min-height:180px}.gb-list{max-height:70vh}.gb-pg .ip-r{margin-top:40px}}
 </style></head>
 <body><div id="ch"></div><div id="cv"></div>
 
 <header class="nav"><div class="wrap nav-in">
   <a href="#top" class="brand" aria-label="Back to top"><span>Dave <i>(Hyeonjung)</i> Kim</span></a>
   <ul class="nav-links">
-    <li><a href="#about">Intro</a></li><li><a href="#research">Research</a></li><li><a href="#projects">Projects</a></li><li class="opt"><a href="#awards-sec">Skills</a></li><li class="opt"><a href="#awards-sec">Awards</a></li><li class="opt"><a href="#ec">E.C.</a></li><li><a href="#cv-section">CV</a></li>
+    <li><a href="#about">Intro</a></li><li><a href="#research">Research</a></li><li><a href="#projects">Projects</a></li><li class="opt"><a href="#awards-sec">Skills</a></li><li class="opt"><a href="#awards-sec">Awards</a></li><li class="opt"><a href="#ec">E.C.</a></li><li><a href="#cv-section">CV</a></li><li class="opt"><a href="#guestbook">Guestbook</a></li>
     <li><button class="tbtn" id="tbtn" aria-label="Switch light or dark"><svg id="ticon" width="15" height="15" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="3" stroke="currentColor" stroke-width="1.3"/><path d="M8 1v2M8 13v2M1 8h2M13 8h2M3.05 3.05l1.41 1.41M11.54 11.54l1.41 1.41M3.05 12.95l1.41-1.41M11.54 4.46l1.41-1.41" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg></button></li>
   </ul>
 </div></header>
@@ -1271,6 +1292,22 @@ html.js .pf-media[data-cad]:not(.cad-fail) img{opacity:0;transition:opacity .6s}
     <div class="ip-l"><p class="role">Curriculum Vitae</p></div>
     <a class="cv-dl" href="cv.pdf" download="Dave_Hyeonjung_Kim_CV.pdf">Download PDF &#8595;</a>
     <div class="cv-page cv-scroll" data-pages="all" role="img" aria-label="CV"></div>
+  </div>
+</section>
+
+<section class="intro-pg rs-pg gb-pg" id="guestbook"><div class="ip-in"><h2 class="ip-title">Guestbook</h2>
+    <div class="ip-l"><p class="role">Leave a note</p>
+      <form class="gb-form" id="gb-form" autocomplete="on">
+        <label class="gb-f"><span>Name</span><input name="name" maxlength="60" required placeholder="Your name"></label>
+        <label class="gb-f"><span>Affiliation <i>optional</i></span><input name="affil" maxlength="80" placeholder="Lab, school or company"></label>
+        <label class="gb-f gb-grow"><span>Message</span><textarea name="msg" maxlength="600" required placeholder="Say hi, ask about the hand, or tell me what you are working on"></textarea></label>
+        <input class="gb-hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+        <div class="gb-row"><span class="gb-count" id="gb-count">0 / 600</span><span class="gb-status" id="gb-status" role="status"></span><button class="gb-send" type="submit">Sign &#8599;</button></div>
+      </form>
+    </div>
+    <div class="ip-r"><p class="role">Visitors</p>
+      <ol class="gb-list" id="gb-list"><li class="gb-empty">No notes yet. Be the first.</li></ol>
+    </div>
   </div>
 </section>
 
@@ -1873,5 +1910,32 @@ if('IntersectionObserver' in window){var io=new IntersectionObserver(function(es
 /* if the 3D never comes up (no WebGL, blocked CDN), show the stills instead */
 setTimeout(function(){var s=document.getElementById('stage');if(s&&!s.classList.contains('ready'))s.classList.add('no3d');
 document.querySelectorAll('.pf-media[data-cad]').forEach(function(m){if(!m.classList.contains('cad-on'))m.classList.add('cad-fail')})},9000);
+</script>
+<script>
+/* Guestbook. Notes live in a Supabase table; fill in GB.url and GB.key (the public anon key) to switch it on. */
+(function(){
+var GB={url:'',key:''};
+var f=document.getElementById('gb-form'),L=document.getElementById('gb-list'),st=document.getElementById('gb-status'),cnt=document.getElementById('gb-count');if(!f)return;
+var on=!!(GB.url&&GB.key),btn=f.querySelector('.gb-send');
+var H=on?{apikey:GB.key,Authorization:'Bearer '+GB.key,'Content-Type':'application/json'}:null;
+f.msg.addEventListener('input',function(){cnt.textContent=f.msg.value.length+' / 600'});
+function fmt(d){try{return new Date(d).toLocaleDateString(undefined,{year:'numeric',month:'short',day:'numeric'})}catch(e){return ''}}
+function render(rows){L.textContent='';if(!rows.length){var e=document.createElement('li');e.className='gb-empty';e.textContent='No notes yet. Be the first.';L.appendChild(e);return}
+rows.forEach(function(r){var li=document.createElement('li'),hd=document.createElement('div'),b=document.createElement('b'),t=document.createElement('time'),p=document.createElement('p');hd.className='gb-h';
+b.textContent=r.name;hd.appendChild(b);if(r.affil){var a=document.createElement('span');a.className='gb-a';a.textContent=r.affil;hd.appendChild(a)}
+t.textContent=fmt(r.created_at);hd.appendChild(t);p.textContent=r.msg;li.appendChild(hd);li.appendChild(p);L.appendChild(li)})}
+function load(){if(!on)return;fetch(GB.url+'/rest/v1/guestbook?select=name,affil,msg,created_at&order=created_at.desc&limit=300',{headers:H}).then(function(r){return r.ok?r.json():[]}).then(render).catch(function(){})}
+if(!on){btn.disabled=true;st.textContent='The guestbook opens soon.'}
+else{var io=new IntersectionObserver(function(es){if(es[0].isIntersecting){load();io.disconnect()}},{rootMargin:'600px 0px'});io.observe(L)}
+f.addEventListener('submit',function(ev){ev.preventDefault();if(!on||btn.disabled)return;
+if(f.website.value){st.textContent='Thanks!';f.reset();return}
+var last=0;try{last=+localStorage.getItem('gb-last')||0}catch(e){}
+if(Date.now()-last<60000){st.textContent='Give it a minute before signing again.';return}
+var body={name:f.name.value.trim().slice(0,60),affil:f.affil.value.trim().slice(0,80)||null,msg:f.msg.value.trim().slice(0,600)};
+if(!body.name||!body.msg){st.textContent='Name and message, please.';return}
+btn.disabled=true;st.textContent='Signing…';
+fetch(GB.url+'/rest/v1/guestbook',{method:'POST',headers:Object.assign({Prefer:'return=minimal'},H),body:JSON.stringify(body)}).then(function(r){
+if(!r.ok)throw 0;try{localStorage.setItem('gb-last',Date.now())}catch(e){}f.reset();cnt.textContent='0 / 600';st.textContent='Thanks for signing!';load()}).catch(function(){st.textContent='That did not go through. Try again in a bit.'}).finally(function(){btn.disabled=false})});
+})();
 </script>
 </body></html>
