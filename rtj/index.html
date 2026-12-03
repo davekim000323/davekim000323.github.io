@@ -123,7 +123,8 @@ function joints(){ for(const j of JN){ j.tau=j.ext; j.band=j.tc; j.K=0; }
 function step(dt){ tendonState(); joints();
   for(const j of JN){ const dz=sp(j.tau-j.band)-sp(-j.tau-j.band); let K=Math.max(j.K,1); const [lo,hi]=j.lim;
     j.q+=dt*dz/(j.D+dt*K); j.q=Math.max(lo,Math.min(hi,j.q)); } }
-function pose(){ for(const [b,d] of Object.entries(rig.bodies)){ if(!d.joints.length) continue; const q=new THREE.Quaternion(); for(const jj of d.joints) q.multiply(new THREE.Quaternion().setFromAxisAngle(J[jj.name].axis,J[jj.name].q)); node[b].quaternion.copy(q);} root.updateMatrixWorld(true); }
+const _qa=new THREE.Quaternion(), BODIES=Object.entries(rig.bodies).filter(([b,d])=>d.joints.length);
+function pose(){ for(const [b,d] of BODIES){ const q=node[b].quaternion.identity(); for(const jj of d.joints) q.multiply(_qa.setFromAxisAngle(J[jj.name].axis,J[jj.name].q)); } root.updateMatrixWorld(true); }
 
 // ---------- tendons shaded by tension ----------
 const stops=[0xe6cf8f,0xd9a23a,0xd2521f,0xa8160f].map(c=>new THREE.Color(c));
@@ -131,10 +132,22 @@ const ramp=(st,x)=>{ x=Math.max(0,Math.min(1,x))*(st.length-1); const i=Math.min
 const tg=new THREE.Group(); scene.add(tg); const tm={};
 // a taut tendon is straight between its guide points
 const taut=p=>{ const c=new THREE.CurvePath(); for(let i=0;i<p.length-1;i++) if(p[i].distanceToSquared(p[i+1])>1e-12) c.add(new THREE.LineCurve3(p[i],p[i+1])); return c; };
-function drawTendons(){ for(const t of TEN){ const list=rig.tendons[t.name], p=[]; for(const s of list) if(s.p) p.push(new THREE.Vector3(...s.p).applyMatrix4(node[s.body].matrixWorld)); if(p.length<2) continue;
-  const x=Math.sqrt(Math.max(0,t.T-TF)/30), geo=new THREE.TubeGeometry(taut(p),Math.min(300,p.length*4),rig.tendon_radius*(0.85+0.5*x),7,false);
-  if(!tm[t.name]){ tm[t.name]=new THREE.Mesh(geo,new THREE.MeshStandardMaterial({metalness:.7,roughness:.32,clippingPlanes:WRIST})); tg.add(tm[t.name]); } else { tm[t.name].geometry.dispose(); tm[t.name].geometry=geo; }
-  const c=ramp(stops,x); tm[t.name].material.color.copy(c); tm[t.name].material.emissive.copy(c).multiplyScalar(0.18*x); } }
+const RS=8, _t=new THREE.Vector3(), _n=new THREE.Vector3(), _b=new THREE.Vector3(), _q=new THREE.Vector3(), TP={};
+function tubeMesh(m){ const g=new THREE.BufferGeometry(), idx=[]; for(let i=0;i<m-1;i++) for(let k=0;k<RS;k++){ const a=i*RS+k, b=i*RS+(k+1)%RS, c=a+RS, d=b+RS; idx.push(a,c,b, b,c,d); }
+  g.setAttribute('position',new THREE.BufferAttribute(new Float32Array(m*RS*3),3)); g.setAttribute('normal',new THREE.BufferAttribute(new Float32Array(m*RS*3),3)); g.setIndex(idx);
+  const me=new THREE.Mesh(g,new THREE.MeshStandardMaterial({metalness:.7,roughness:.32,clippingPlanes:WRIST})); me.frustumCulled=false; return me; }
+function drawTendons(){ for(const t of TEN){ const list=rig.tendons[t.name]; let P=TP[t.name];
+  if(!P){ P=TP[t.name]=[]; for(const s of list) if(s.p) P.push({v:new THREE.Vector3(),s}); }
+  const m=P.length; if(m<2) continue; for(const o of P) o.v.set(o.s.p[0],o.s.p[1],o.s.p[2]).applyMatrix4(node[o.s.body].matrixWorld);
+  const x=Math.sqrt(Math.max(0,t.T-TF)/30), r=rig.tendon_radius*(0.85+0.5*x);
+  let me=tm[t.name]; if(!me){ me=tm[t.name]=tubeMesh(m); tg.add(me); }
+  const pos=me.geometry.attributes.position.array, nor=me.geometry.attributes.normal.array;
+  for(let i=0;i<m;i++){ const a=P[Math.max(0,i-1)].v, b=P[Math.min(m-1,i+1)].v; _t.subVectors(b,a); if(_t.lengthSq()<1e-14) _t.set(1,0,0); _t.normalize();
+    if(i===0){ _n.set(0,0,1); if(Math.abs(_n.dot(_t))>0.9) _n.set(0,1,0); } _n.addScaledVector(_t,-_n.dot(_t)).normalize(); _b.crossVectors(_t,_n);
+    const p=P[i].v; for(let k=0;k<RS;k++){ const an=k/RS*Math.PI*2, cs=Math.cos(an), sn=Math.sin(an), o=(i*RS+k)*3;
+      _q.set(_n.x*cs+_b.x*sn,_n.y*cs+_b.y*sn,_n.z*cs+_b.z*sn); nor[o]=_q.x; nor[o+1]=_q.y; nor[o+2]=_q.z; pos[o]=p.x+_q.x*r; pos[o+1]=p.y+_q.y*r; pos[o+2]=p.z+_q.z*r; } }
+  me.geometry.attributes.position.needsUpdate=true; me.geometry.attributes.normal.needsUpdate=true;
+  const c=ramp(stops,x); me.material.color.copy(c); me.material.emissive.copy(c).multiplyScalar(0.18*x); } }
 
 // ---------- FEBio lenses (DS10, 2 N floor), outline from the solved case at the joint angle, coloured by joint stiffness ----------
 const kst=[0xbfe0ff,0x2774ae,0x8a3bb5,0xd23a2a].map(c=>new THREE.Color(c));   // pale when a tendon goes slack and the joint softens, silicone blue at pretension, red as it stiffens
@@ -148,16 +161,15 @@ for(const [name,r] of Object.entries(REG)){ const LF=LFR[name], n=LF.f[0].length
   for(let i=0;i<n;i++){ const k=(i+1)%n; idx.push(i,k,n+i, k,n+k,n+i); }
   const geo=new THREE.BufferGeometry(); geo.setAttribute('position',new THREE.BufferAttribute(new Float32Array(6*n),3)); geo.setIndex(idx);
   const mesh=new THREE.Mesh(geo,new THREE.MeshStandardMaterial({color:0x3c63c9,roughness:.45,metalness:0,side:THREE.DoubleSide})); node[r.body].add(mesh);
-  LENS.push({r,th:LF.th,frames,n,e1,e2,a,c,mesh,j:J[r.joint]}); }
+  LENS.push({r,th:LF.th,frames,n,e1,e2,a,c,mesh,j:J[r.joint],tri:{},kk:-1}); }
 const tmp=new THREE.Vector3();
-function lenses(){ for(const L of LENS){ const th=L.th, deg=L.j.q/D2R-30; let k=0; while(k<th.length-2&&th[k+1]<deg) k++; const u=Math.max(0,Math.min(1,(deg-th[k])/(th[k+1]-th[k])));
+function lenses(){ for(const L of LENS){ if(L.lq===L.j.q&&L.lK===L.j.K) continue; L.lq=L.j.q; L.lK=L.j.K; const th=L.th, deg=L.j.q/D2R-30; let k=0; while(k<th.length-2&&th[k+1]<deg) k++; const u=Math.max(0,Math.min(1,(deg-th[k])/(th[k+1]-th[k])));
   const A=L.frames[k], B=L.frames[k+1], pos=L.mesh.geometry.attributes.position;
   for(let i=0;i<L.n;i++){ const X=A[2*i]+(B[2*i]-A[2*i])*u, Y=A[2*i+1]+(B[2*i+1]-A[2*i+1])*u;
     for(const [h,z] of [[0,L.r.z0],[1,L.r.z1]]){ tmp.copy(L.c).addScaledVector(L.e1,X).addScaledVector(L.e2,Y).addScaledVector(L.a,z); pos.setXYZ(i+h*L.n,tmp.x,tmp.y,tmp.z); } }
-  // the outline changes shape with the cavity, so the caps are triangulated again each frame
-  const ct=[]; for(let i=0;i<L.n;i++){ const X=A[2*i]+(B[2*i]-A[2*i])*u, Y=A[2*i+1]+(B[2*i+1]-A[2*i+1])*u; ct.push(new THREE.Vector2(X,Y)); }
-  const idx=[]; for(const t of THREE.ShapeUtils.triangulateShape(ct,[])){ idx.push(t[0],t[2],t[1]); idx.push(L.n+t[0],L.n+t[1],L.n+t[2]); }
-  for(let i=0;i<L.n;i++){ const k=(i+1)%L.n; idx.push(i,k,L.n+i, k,L.n+k,L.n+i); } L.mesh.geometry.setIndex(idx);
+  // the outline changes shape with the cavity, so the caps are triangulated once per solved FEBio frame and reused between frames
+  if(L.kk!==k){ L.kk=k; let idx=L.tri[k]; if(!idx){ const ct=[]; for(let i=0;i<L.n;i++) ct.push(new THREE.Vector2(A[2*i],A[2*i+1])); idx=[]; for(const t of THREE.ShapeUtils.triangulateShape(ct,[])){ idx.push(t[0],t[2],t[1]); idx.push(L.n+t[0],L.n+t[1],L.n+t[2]); }
+    for(let i=0;i<L.n;i++){ const q=(i+1)%L.n; idx.push(i,q,L.n+i, q,L.n+q,L.n+i); } L.tri[k]=idx; } L.mesh.geometry.setIndex(idx); }
   pos.needsUpdate=true; L.mesh.geometry.computeVertexNormals();
   const j=L.j, x=j.K<j.K0?Math.max(0,(j.K-j.kj)/(j.K0-j.kj))/3:1/3+2/3*Math.log(j.K/j.K0)/Math.log(5); L.mesh.material.color.copy(ramp(kst,x)); L.mesh.material.emissive.copy(L.mesh.material.color).multiplyScalar(0.25); } }
 
@@ -174,9 +186,11 @@ for(const b of Object.keys(rig.bodies)){ if(b==='palm') continue;
   CAPS.push({b,d:DIGIT(b),a0:node[b].worldToLocal(o.clone()),a1:node[b].worldToLocal(e.clone()),r,A:new THREE.Vector3(),B:new THREE.Vector3()}); }
 // palm surface as spheres, so fingertips and the thumb stop on it
 const PALM=[]; node.palm.traverse(m=>{ if(m.isMesh&&!m.name.startsWith('ptfe')){ const p=m.geometry.attributes.position; for(let i=0;i<p.count;i+=Math.max(1,Math.floor(p.count/260))) PALM.push(node.palm.worldToLocal(new THREE.Vector3().fromBufferAttribute(p,i).applyMatrix4(m.matrixWorld))); } });
-function segSeg(p1,q1,p2,q2){ const d1=q1.clone().sub(p1), d2=q2.clone().sub(p2), r=p1.clone().sub(p2), a=d1.dot(d1), e=d2.dot(d2), f=d2.dot(r); let s,t;
-  const c=d1.dot(r), b=d1.dot(d2), den=a*e-b*b; s=den>1e-12?Math.max(0,Math.min(1,(b*f-c*e)/den)):0; t=(b*s+f)/e; if(t<0){t=0; s=Math.max(0,Math.min(1,-c/a));} else if(t>1){t=1; s=Math.max(0,Math.min(1,(b-c)/a));}
-  return [p1.clone().addScaledVector(d1,s), p2.clone().addScaledVector(d2,t)]; }
+const _d1=new THREE.Vector3(),_d2=new THREE.Vector3(),_r=new THREE.Vector3();
+function segSegInto(p1,q1,p2,q2,X,Y){ _d1.subVectors(q1,p1); _d2.subVectors(q2,p2); _r.subVectors(p1,p2); const a=_d1.dot(_d1), e=_d2.dot(_d2), f=_d2.dot(_r); let s,t;
+  const c=_d1.dot(_r), b=_d1.dot(_d2), den=a*e-b*b; s=den>1e-12?Math.max(0,Math.min(1,(b*f-c*e)/den)):0; t=(b*s+f)/e; if(t<0){t=0; s=Math.max(0,Math.min(1,-c/a));} else if(t>1){t=1; s=Math.max(0,Math.min(1,(b-c)/a));}
+  X.copy(p1).addScaledVector(_d1,s); Y.copy(p2).addScaledVector(_d2,t); }
+function segSeg(p1,q1,p2,q2){ const X=new THREE.Vector3(),Y=new THREE.Vector3(); segSegInto(p1,q1,p2,q2,X,Y); return [X,Y]; }
 const PAIRS=[]; for(let i=0;i<CAPS.length;i++) for(let k=i+1;k<CAPS.length;k++) if(CAPS[i].d!==CAPS[k].d) PAIRS.push([CAPS[i],CAPS[k]]);
 function capsWorld(){ for(const c of CAPS){ c.A.copy(c.a0).applyMatrix4(node[c.b].matrixWorld); c.B.copy(c.a1).applyMatrix4(node[c.b].matrixWorld); } }
 // at rest the links already sit close, so each pair only resists getting closer than it is in the straight hand, or the radii, whichever is less
@@ -186,22 +200,45 @@ for(const c of TIPS){ c.plim=Infinity; for(const p of PALM){ const w=p.clone().a
 const KC=3000; // N per m of overlap
 function pushBody(b,P,F){ for(const x of chain(b)){ const c=new THREE.Vector3().setFromMatrixPosition(node[x].matrixWorld); const tq=P.clone().sub(c).cross(F).multiplyScalar(1000);
   for(const jj of rig.bodies[x].joints){ const ax=J[jj.name].axis.clone().applyQuaternion(node[rig.bodies[x].parent].getWorldQuaternion(new THREE.Quaternion())); J[jj.name].ext+=tq.dot(ax); } } }
-function contacts(){ capsWorld();
-  for(const pr of PAIRS){ const [x,y]=segSeg(pr[0].A,pr[0].B,pr[1].A,pr[1].B), d=x.distanceTo(y); if(d>=pr.lim) continue;
-    const n=(d>1e-6?x.clone().sub(y).divideScalar(d):new THREE.Vector3(0,0,1)), F=n.multiplyScalar(KC*(pr.lim-d)); pushBody(pr[0].b,x,F); pushBody(pr[1].b,y,F.clone().negate()); }
-  const PW=PALM.map(p=>p.clone().applyMatrix4(node.palm.matrixWorld));
-  for(const c of TIPS){ const t=c.B.clone().sub(c.A), tl=t.lengthSq(); for(const w of PW){ const s=Math.max(0,Math.min(1,w.clone().sub(c.A).dot(t)/tl)), x=c.A.clone().addScaledVector(t,s), d=x.distanceTo(w); if(d>=c.plim) continue;
-    pushBody(c.b,x,x.clone().sub(w).divideScalar(Math.max(d,1e-6)).multiplyScalar(KC*(c.plim-d))); } } }
+let PWA=null; const _X=new THREE.Vector3(),_Y=new THREE.Vector3(),_M1=new THREE.Vector3(),_M2=new THREE.Vector3(), _cq=new THREE.Quaternion();
+// each contact keeps its normal, gap and the Jacobian of both touching points, so its force is re-evaluated at every substep instead of being held for the whole frame
+let CL=[];
+function jac(b,P,n){ const out=[]; for(const x of chain(b)){ const c=new THREE.Vector3().setFromMatrixPosition(node[x].matrixWorld); node[rig.bodies[x].parent].getWorldQuaternion(_cq);
+  for(const jj of rig.bodies[x].joints){ const ax=J[jj.name].axis.clone().applyQuaternion(_cq), col=ax.cross(P.clone().sub(c)); out.push({j:J[jj.name],q0:J[jj.name].q,cn:col.dot(n)}); } } return out; }
+function addContact(bA,PA,bB,PB,n,d0,lim){ const a=jac(bA,PA,n), b=bB?jac(bB,PB,n):[]; CL.push({a,b,d0,lim}); }
+function contactForces(){ for(const c of CL){ let d=c.d0; for(const x of c.a) d+=x.cn*(x.j.q-x.q0); for(const x of c.b) d-=x.cn*(x.j.q-x.q0);
+  const f=KC*(c.lim-d); if(f<=0) continue; for(const x of c.a) x.j.ext+=1000*x.cn*f; for(const x of c.b) x.j.ext-=1000*x.cn*f; } }
+function contacts(){ capsWorld(); CL=[];
+  if(!PWA){ PWA=new Float32Array(PALM.length*3); PALM.forEach((p,i)=>{ _X.copy(p).applyMatrix4(node.palm.matrixWorld); PWA[3*i]=_X.x; PWA[3*i+1]=_X.y; PWA[3*i+2]=_X.z; }); }   // the palm never moves
+  for(const pr of PAIRS){ const c0=pr[0],c1=pr[1]; _M1.addVectors(c0.A,c0.B).multiplyScalar(.5); _M2.addVectors(c1.A,c1.B).multiplyScalar(.5);
+    if(_M1.distanceTo(_M2)>c0.A.distanceTo(c0.B)/2+c1.A.distanceTo(c1.B)/2+pr.lim) continue;   // too far apart to touch
+    segSegInto(c0.A,c0.B,c1.A,c1.B,_X,_Y); const d=_X.distanceTo(_Y); if(d>=pr.lim) continue;
+    const n=(d>1e-6?_X.clone().sub(_Y).divideScalar(d):new THREE.Vector3(0,0,1)); addContact(c0.b,_X.clone(),c1.b,_Y.clone(),n,d,pr.lim); }
+  for(const c of TIPS){ const ax=c.A.x,ay=c.A.y,az=c.A.z, tx=c.B.x-ax,ty=c.B.y-ay,tz=c.B.z-az, tl=tx*tx+ty*ty+tz*tz, lim=c.plim, l2=lim*lim; let fx=0,fy=0,fz=0,px=0,py=0,pz=0,nc=0;
+    for(let i=0;i<PWA.length;i+=3){ const wx=PWA[i]-ax,wy=PWA[i+1]-ay,wz=PWA[i+2]-az; let s=(wx*tx+wy*ty+wz*tz)/tl; s=s<0?0:s>1?1:s;
+      const dx=ax+tx*s-PWA[i], dy=ay+ty*s-PWA[i+1], dz=az+tz*s-PWA[i+2], d2=dx*dx+dy*dy+dz*dz; if(d2>=l2) continue;
+      const d=Math.sqrt(d2), k=KC*(lim-d)/Math.max(d,1e-6); fx+=dx*k; fy+=dy*k; fz+=dz*k; px+=ax+tx*s; py+=ay+ty*s; pz+=az+tz*s; nc++; }
+    if(nc){ const F=new THREE.Vector3(fx,fy,fz), fl=F.length(); if(fl>1e-9) addContact(c.b,new THREE.Vector3(px/nc,py/nc,pz/nc),null,null,F.divideScalar(fl),lim-fl/KC,lim); } } }   // one summed contact per fingertip
 
 // ---------- push a finger ----------
 const ray=new THREE.Raycaster(), ptr=new THREE.Vector2(); let grab=null;
 function ndc(e){ const r=renderer.domElement.getBoundingClientRect(); ptr.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1); }
 renderer.domElement.addEventListener('pointerdown',e=>{ ndc(e); ray.setFromCamera(ptr,cam); const hit=ray.intersectObjects(root.children,true).find(h=>h.object.visible&&bodyOf.has(h.object)&&bodyOf.get(h.object)!=='palm');
-  if(!hit) return; orbit.enabled=false; if(mode!=='fiddle') setMode('fiddle'); const b=bodyOf.get(hit.object); grab={b,local:node[b].worldToLocal(hit.point.clone()),plane:new THREE.Plane().setFromNormalAndCoplanarPoint(cam.getWorldDirection(new THREE.Vector3()),hit.point),target:hit.point.clone()}; renderer.domElement.setPointerCapture(e.pointerId); });
+  if(!hit) return; orbit.enabled=false; if(mode!=='fiddle') setMode('fiddle'); const b=bodyOf.get(hit.object); grab={b,local:node[b].worldToLocal(hit.point.clone()),plane:new THREE.Plane().setFromNormalAndCoplanarPoint(cam.getWorldDirection(new THREE.Vector3()),hit.point),target:hit.point.clone(),smooth:hit.point.clone()}; renderer.domElement.setPointerCapture(e.pointerId); });
 renderer.domElement.addEventListener('pointermove',e=>{ if(!grab) return; ndc(e); ray.setFromCamera(ptr,cam); ray.ray.intersectPlane(grab.plane,grab.target); });
 const release=()=>{ grab=null; orbit.enabled=true; }; renderer.domElement.addEventListener('pointerup',release); renderer.domElement.addEventListener('pointercancel',release);
 const chain=b=>{ const out=[]; let x=b; while(x&&rig.bodies[x].joints.length){ out.push(x); x=rig.bodies[x].parent; } return out; };
-function external(){ for(const j of JN) j.ext=0; if(grab){ const P=node[grab.b].localToWorld(grab.local.clone()); const F=grab.target.clone().sub(P).multiplyScalar(400); if(F.length()>6) F.setLength(6); pushBody(grab.b,P,F); } contacts(); }
+// the grab spring is linearised once per frame (Jacobian of the grabbed point), then re-evaluated at every substep, so a dragged finger follows the pointer without overshooting back and forth
+let GL=null; const _gq=new THREE.Quaternion();
+function external(){ for(const j of JN) j.ext=0; GL=null;
+  if(grab){ grab.smooth.lerp(grab.target,0.35); const P=node[grab.b].localToWorld(grab.local.clone()), cols=[];
+    for(const x of chain(grab.b)){ const c=new THREE.Vector3().setFromMatrixPosition(node[x].matrixWorld); node[rig.bodies[x].parent].getWorldQuaternion(_gq);
+      for(const jj of rig.bodies[x].joints){ const ax=J[jj.name].axis.clone().applyQuaternion(_gq); cols.push({j:J[jj.name],q0:J[jj.name].q,col:ax.cross(P.clone().sub(c))}); } }
+    GL={e0:grab.smooth.clone().sub(P),cols}; }
+  contacts(); for(const j of JN) j.ext0=j.ext; }
+const _ge=new THREE.Vector3(), _gF=new THREE.Vector3();
+function grabForce(){ for(const j of JN) j.ext=j.ext0; contactForces(); if(!GL) return; _ge.copy(GL.e0); for(const c of GL.cols) _ge.addScaledVector(c.col,-(c.j.q-c.q0));
+  _gF.copy(_ge).multiplyScalar(400); if(_gF.length()>6) _gF.setLength(6); for(const c of GL.cols) c.j.ext+=1000*c.col.dot(_gF); }
 
 // ---------- tendon positions and pretension ----------
 const PMAX=30, PMIN=-30, DIG=['thumb','index','middle','ring','little'];
@@ -280,10 +317,10 @@ document.getElementById('camGo').onclick=async()=>{ stopCam();
 let last=performance.now(), frame=0;
 function loop(now){ const dt=Math.min(0.05,(now-last)/1000); last=now;
   const driven=mode==='camera'||(mode==='poses'&&POSES[poseName]); if(driven) setTargets();
-  external(); const n=10; for(let i=0;i<n;i++){ if(driven) drive(dt/n); else if(mode==='poses') for(const t of TEN) t.p=pre(t); step(dt/n); }
+  external(); const n=10; for(let i=0;i<n;i++){ grabForce(); if(driven) drive(dt/n); else if(mode==='poses') for(const t of TEN) t.p=pre(t); step(dt/n); }
   // a pushed finger works against tendons held by their motors, so the tendons load and the joints stiffen
   if(mode!=='fiddle'||grab) for(const t of TEN) bars[t.name].value=t.p;
-  pose(); if(frame++%2===0) drawTendons(); lenses(); orbit.update(); renderer.render(scene,cam); requestAnimationFrame(loop); }
+  pose(); drawTendons(); lenses(); orbit.update(); renderer.render(scene,cam); requestAnimationFrame(loop); }
 for(let i=0;i<200;i++) step(0.01); pose(); drawTendons(); lenses(); msg.hidden=true; document.querySelectorAll('#modes button,#poses button').forEach(b=>b.addEventListener('click',()=>{})); window.__ready=1;
 window.__dbg={J,TEN,node,LENS,setMode,trk,cam,orbit,CAPS,PAIRS,POSES,pick:k=>poseBox.querySelector(`[data-p=${k}]`).click()}; requestAnimationFrame(loop);
 }catch(err){ msg.textContent='The model could not load. '+err.message; console.error(err); }
