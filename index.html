@@ -981,6 +981,30 @@ html.light .intro-pg a:hover{color:#8A6D1E}
 .rs-pg .ws li{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .rs-pg .rs-body .w-links{margin-top:6px}
 .rs-item .by{display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
+/* Dec 2: Research v3, equal blocks, full text, blue outlined venue tags */
+.rs-pg{--rs-w:calc((var(--hl-w) + var(--hr-w))/2)}
+.rs-pg .ip-in{grid-template-columns:minmax(16px,1fr) var(--rs-w) minmax(24px,1fr) var(--rs-w) minmax(16px,1fr)}
+.rs-pg .rs-hero{flex:1;min-height:360px}
+.rs-pg .ip-r{display:grid!important;grid-template-rows:auto 1fr 1fr auto 1fr 1fr}
+.rs-pg .ip-r .ip-role2{margin-top:8px}
+.rs-item{height:auto!important;overflow:visible!important;grid-template-columns:240px minmax(0,1fr)!important;margin:0 0 16px!important;padding:0 0 16px!important}
+.rs-item:nth-of-type(2),.rs-item:last-child{border-bottom:0;margin-bottom:0!important}
+.rs-item .txt,.rs-item:hover .txt{display:block!important;-webkit-line-clamp:unset!important;overflow:visible!important}
+.rs-item .by{display:block!important;-webkit-line-clamp:unset!important}
+.rs-item.pub .t{background:none!important;border-color:var(--blue)!important;color:var(--blue)!important}
+.rs-item.wp .rs-media video[poster*="dta"]{object-position:92% 50%}
+@media (max-width:1100px){.rs-pg .ip-in{grid-template-columns:minmax(16px,1fr) var(--hl-w) minmax(16px,1fr)}}
+@media (max-width:640px){.rs-item{grid-template-columns:1fr!important}.rs-item .rs-media{height:220px}}
+.rs-item{grid-template-columns:180px minmax(0,1fr)!important;gap:18px!important;margin:0 0 12px!important;padding:0 0 12px!important}
+.rs-item .c-title{font-size:17px!important;margin-bottom:6px!important}
+.rs-item .txt{font-size:13px!important;line-height:1.55!important}
+.rs-item .by{font-size:12px!important;margin-bottom:6px!important}
+.rs-item .tags{margin-bottom:8px!important}
+.rs-pg .ip-r .ip-role2{margin-top:4px}
+.rs-pg .ip-r{grid-template-rows:auto!important}
+.rs-item .rs-media{min-height:150px}
+.rs-pg .rs-hero video{object-position:50% 40%}
+.rs-item video[poster*="jose"]{object-position:24% 50%}
 </style></head>
 <body><div id="ch"></div><div id="cv"></div>
 
@@ -1058,16 +1082,11 @@ html.light .intro-pg a:hover{color:#8A6D1E}
     <div class="ip-l">
       <p class="role">Bioinspired Robot Design, Control and Learning</p>
       <article class="rs-feat" id="current">
-        <div class="rs-trio">
-          <div class="rs-media rs-a"><video class="rv-vid" muted playsinline preload="none" poster="images/posters/rtj_hand.jpg"><source src="video/rtj_hand.mp4" type="video/mp4"></video></div>
-          <div class="rs-media rs-b"><video class="rv-vid" muted playsinline preload="none" poster="images/posters/rtj_joint.jpg"><source src="video/rtj_joint.mp4" type="video/mp4"></video></div>
-          <div class="rs-media rs-c"><video class="rv-vid" muted playsinline preload="none" poster="images/posters/rtj_finger3.jpg"><source src="video/rtj_finger3.mp4" type="video/mp4"></video></div>
-        </div>
+        <div class="rs-media rs-hero"><video class="rv-vid" muted playsinline preload="none" poster="images/posters/rtj_hand.jpg"><source src="video/rtj_hand.mp4" type="video/mp4"></video></div>
         <div class="rs-body">
           <div class="tags"><span class="t live-dot">Current research, UCLA</span></div>
           <h3 class="c-title">Novel Joints for Anthropomorphic Robot Hands</h3>
           <p class="txt">A new kind of joint for anthropomorphic robot hands, taken from the mechanism itself through modeling, control and learning, and tested from a single joint up to a three-joint finger and a whole hand in simulation. Details will follow publication.</p>
-          <div class="lab-line"><a class="btn" href="rtj/">Hand Lab &#8599;</a></div>
         </div>
       </article>
     </div>
@@ -1080,9 +1099,9 @@ html.light .intro-pg a:hover{color:#8A6D1E}
         <p class="txt">We present the Jump Enhancing Textile (JET)-Suit, a soft wearable exoskeleton that increases the user's vertical jump height through a Pneumatic Energy-Storing Actuator (PESPA) and a Triarticular Kinetic-Chained Structure (TKiCS).</p><div class="w-links"><button type="button" class="tl" data-abs="abs1">Abstract</button><a class="tl" href="https://doi.org/10.1002/aisy.202500844" target="_blank" rel="noopener">DOI &#8599;</a></div><div class="abs-text" id="abs1">Soft wearable robots have garnered increasing attention across various fields; however, they remain insufficient in overcoming the physical limitations of the human body. In particular, enhancing vertical jump height, a commonly used indicator of physical capability, requires improving actuator power density and the efficiency of soft structures. To address these challenges, this study proposes the Jump-Enhancing Textile Suit (JET Suit), which integrates the Pneumatic Energy-Storing Propulsion Actuator (PESPA) and the Triarticular Kinetic-Chained Structure (TKiCS). PESPA enhances propulsion through elastic energy storage and release, while TKiCS optimizes kinetic chain interactions for improved force transmission. Experimental validation reveals a statistically significant increase in vertical jump height, with an average improvement of 3.74 cm and a maximum of 9.04 cm, alongside increased joint torques at the hip, knee, and ankle. Under isotonic testing conditions, PESPA achieves a high power density of 2298.69 W/kg, outperforming commercial pneumatic actuators. Additionally, accurate force prediction using an MCK-based model enables precise actuation control for effective assistance. These findings lay a solid foundation for pneumatic wearable robotics, offering promising applications in jump augmentation, rehabilitation, and athletic performance enhancement.</div>
       </div></article>
       <article class="rs-item pub"><div class="rs-media"><video class="rv-vid" muted playsinline preload="none" poster="images/posters/jose.jpg"><source src="video/jose.mp4" type="video/mp4"></video></div><div class="rs-body">
-        <div class="tags"><span class="t">Humanoids 2026 Workshops, Spotlight</span><span class="t o">Submitted, ICRA 2027</span></div>
+        <div class="tags"><span class="t">Humanoids 2026 Workshop Spotlight</span><span class="t o">Submitted, ICRA 2027</span></div>
         <h3 class="c-title">JOSE: Reconstructing Privileged State from Joint History for Humanoid Motion Control</h3>
-        <p class="by"><b class="me">Hyeonjung Kim</b>, Sunghyun Park</p><ul class="ws"><li>Multimodal Data for Humanoid Whole-Body Control and Manipulation<span>Humanoids 2026, Spotlight</span></li><li>Trustworthy Humanoid Systems<span>Humanoids 2026, Presented</span></li></ul>
+        <p class="by"><b class="me">Hyeonjung Kim</b>, Sunghyun Park</p>
         <p class="txt">JOSE (Joint-Only State Estimator) is a recurrent estimator that reconstructs a teacher policy&rsquo;s privileged state, including the base orientation and angular velocity normally read from an IMU, from a window of joint-encoder history, and feeds it to a frozen teacher that runs with no IMU in the control loop. Across three Adversarial-Motion-Prior motion-tracking teachers and a command-conditioned locomotion teacher, it halves the motion error of joint-only distillation and tracks commands nearly as well as ground-truth observations.</p>
       </div></article>
       <p class="role ip-role2">Working Papers</p>
@@ -1092,7 +1111,7 @@ html.light .intro-pg a:hover{color:#8A6D1E}
         <p class="by"><b class="me">Hyeonjung Kim</b>, Munhyuk Jang, Kyujin Cho</p>
         <p class="txt">A compact dual-transmission actuator that switches adaptively between high-speed and high-force modes in tendon-driven prosthetic fingers, so the finger closes fast and then grips hard at any contact posture.</p>
       </div></article>
-      <article class="rs-item wp"><div class="rs-media"><video class="rv-vid" muted playsinline preload="none" poster="images/posters/scope.jpg"><source src="video/scope.mp4" type="video/mp4"></video></div><div class="rs-body">
+      <article class="rs-item wp"><div class="rs-media"><video class="rv-vid" muted playsinline preload="none" poster="images/posters/scope_success.jpg"><source src="video/scope_success.mp4" type="video/mp4"></video></div><div class="rs-body">
         <div class="tags"><span class="t o">In preparation</span></div>
         <h3 class="c-title">SCOPE: Steer or Fine-tune? A Cheap Test for What a Frozen VLA Can Already Do</h3>
         <p class="by"><b class="me">Hyeonjung Kim</b>, Seungmin Jeon, Jiwhan Bong</p>
