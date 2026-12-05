@@ -7,7 +7,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Instrument+Sans:wdth,wght@75..100,400..700&display=swap" rel="stylesheet">
 <style>
 /* a lab bench rig: the hand full screen, the pretension bar docked at the bottom, three control modes top right.
-   paper or graphite stage, grey skeleton, FEBio lenses blue to red with joint stiffness, tendons gold to red with tension */
+   paper or graphite stage, grey skeleton, FEBio lenses in one silicone blue, tendons gold to red with tension */
 :root{--bg:#0D0C0A;--panel:rgba(27,24,21,.86);--ink:#F4F1E9;--muted:rgba(244,241,233,.55);--rule:rgba(255,255,255,.14);--acc:#FFD100;--hot:#ff7a55;color-scheme:dark}
 html.light{--bg:#F2F1EB;--panel:rgba(255,255,255,.88);--ink:#0B0B09;--muted:rgba(11,11,9,.55);--rule:rgba(0,0,0,.16);--acc:#2774AE;--hot:#b8381f;color-scheme:light}
 *{box-sizing:border-box;min-width:0}
@@ -26,9 +26,8 @@ body{margin:0;background:var(--bg);color:var(--ink);font:500 11px/1.2 'Instrumen
 .side output{color:var(--ink);font-variant-numeric:tabular-nums}
 .side input{width:100%;margin:0;accent-color:var(--acc)}
 .key{display:grid;grid-template-columns:72px 1fr;gap:8px;align-items:center;color:var(--muted);font-size:10px}
-.grad,.gradk{display:block;height:6px}
+.grad{display:block;height:6px}
 .grad{background:linear-gradient(90deg,#e6cf8f,#d9a23a,#d2521f,#a8160f)}
-.gradk{background:linear-gradient(90deg,#bfe0ff,#2774ae,#8a3bb5,#d23a2a)}
 .modes{position:fixed;right:max(12px,env(safe-area-inset-right,0px));top:calc(12px + env(safe-area-inset-top,0px));display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px;max-width:calc(100% - 24px)}
 .modes button{width:42px;height:42px;display:grid;place-items:center;background:var(--panel);border:1px solid var(--rule);color:var(--ink);cursor:pointer;padding:0}
 .modes button:hover,.modes button[aria-pressed=true]{border-color:var(--acc);color:var(--acc)}
@@ -148,8 +147,8 @@ function drawTendons(){ for(const t of TEN){ const list=rig.tendons[t.name]; let
   me.geometry.attributes.position.needsUpdate=true; me.geometry.attributes.normal.needsUpdate=true;
   const c=ramp(stops,x); me.material.color.copy(c); me.material.emissive.copy(c).multiplyScalar(0.18*x); } }
 
-// ---------- FEBio lenses (DS10, 2 N floor), outline from the solved case at the joint angle, coloured by joint stiffness ----------
-const kst=[0xbfe0ff,0x2774ae,0x8a3bb5,0xd23a2a].map(c=>new THREE.Color(c));   // pale when a tendon goes slack and the joint softens, silicone blue at pretension, red as it stiffens
+// ---------- FEBio lenses (DS10, 2 N floor), outline from the solved case at the joint angle, all in one silicone blue ----------
+const lensMat=new THREE.MeshStandardMaterial({color:0x2774ae,emissive:0x2774ae,emissiveIntensity:0.25,roughness:.45,metalness:0,side:THREE.DoubleSide});   // one shared material, every lens the same blue
 const LENS=[];
 for(const [name,r] of Object.entries(REG)){ const LF=LFR[name], n=LF.f[0].length/2;
   const frames=LF.f.map(f=>Float32Array.from(f,v=>v/1e5));   // section outline in the joint plane, m, FEBio lens kept at its rest area inside the hook cavity
@@ -159,18 +158,17 @@ for(const [name,r] of Object.entries(REG)){ const LF=LFR[name], n=LF.f[0].length
   const idx=[]; for(const t of tri){ idx.push(t[0],t[2],t[1]); idx.push(n+t[0],n+t[1],n+t[2]); }
   for(let i=0;i<n;i++){ const k=(i+1)%n; idx.push(i,k,n+i, k,n+k,n+i); }
   const geo=new THREE.BufferGeometry(); geo.setAttribute('position',new THREE.BufferAttribute(new Float32Array(6*n),3)); geo.setIndex(idx);
-  const mesh=new THREE.Mesh(geo,new THREE.MeshStandardMaterial({color:0x3c63c9,roughness:.45,metalness:0,side:THREE.DoubleSide})); node[r.body].add(mesh);
+  const mesh=new THREE.Mesh(geo,lensMat); node[r.body].add(mesh);
   LENS.push({r,th:LF.th,frames,n,e1,e2,a,c,mesh,j:J[r.joint],tri:{},kk:-1}); }
 const tmp=new THREE.Vector3();
-function lenses(){ for(const L of LENS){ if(L.lq===L.j.q&&L.lK===L.j.K) continue; L.lq=L.j.q; L.lK=L.j.K; const th=L.th, deg=L.j.q/D2R-30; let k=0; while(k<th.length-2&&th[k+1]<deg) k++; const u=Math.max(0,Math.min(1,(deg-th[k])/(th[k+1]-th[k])));
+function lenses(){ for(const L of LENS){ if(L.lq===L.j.q) continue; L.lq=L.j.q; const th=L.th, deg=L.j.q/D2R-30; let k=0; while(k<th.length-2&&th[k+1]<deg) k++; const u=Math.max(0,Math.min(1,(deg-th[k])/(th[k+1]-th[k])));
   const A=L.frames[k], B=L.frames[k+1], pos=L.mesh.geometry.attributes.position;
   for(let i=0;i<L.n;i++){ const X=A[2*i]+(B[2*i]-A[2*i])*u, Y=A[2*i+1]+(B[2*i+1]-A[2*i+1])*u;
     for(const [h,z] of [[0,L.r.z0],[1,L.r.z1]]){ tmp.copy(L.c).addScaledVector(L.e1,X).addScaledVector(L.e2,Y).addScaledVector(L.a,z); pos.setXYZ(i+h*L.n,tmp.x,tmp.y,tmp.z); } }
   // the outline changes shape with the cavity, so the caps are triangulated once per solved FEBio frame and reused between frames
   if(L.kk!==k){ L.kk=k; let idx=L.tri[k]; if(!idx){ const ct=[]; for(let i=0;i<L.n;i++) ct.push(new THREE.Vector2(A[2*i],A[2*i+1])); idx=[]; for(const t of THREE.ShapeUtils.triangulateShape(ct,[])){ idx.push(t[0],t[2],t[1]); idx.push(L.n+t[0],L.n+t[1],L.n+t[2]); }
     for(let i=0;i<L.n;i++){ const q=(i+1)%L.n; idx.push(i,q,L.n+i, q,L.n+q,L.n+i); } L.tri[k]=idx; } L.mesh.geometry.setIndex(idx); }
-  pos.needsUpdate=true; L.mesh.geometry.computeVertexNormals();
-  const j=L.j, x=j.K<j.K0?Math.max(0,(j.K-j.kj)/(j.K0-j.kj))/3:1/3+2/3*Math.log(j.K/j.K0)/Math.log(5); L.mesh.material.color.copy(ramp(kst,x)); L.mesh.material.emissive.copy(L.mesh.material.color).multiplyScalar(0.25); } }
+  pos.needsUpdate=true; L.mesh.geometry.computeVertexNormals(); } }
 
 // ---------- contact: each link is a capsule, digits push each other and the palm apart instead of passing through ----------
 const DIGIT=b=>['thumb','index','middle','ring','little'].find(d=>b.startsWith(d))||'palm';
@@ -207,16 +205,20 @@ function jac(b,P,n){ const out=[]; for(const x of chain(b)){ const c=new THREE.V
 function addContact(bA,PA,bB,PB,n,d0,lim){ const a=jac(bA,PA,n), b=bB?jac(bB,PB,n):[]; CL.push({a,b,d0,lim}); }
 function contactForces(){ for(const c of CL){ let d=c.d0; for(const x of c.a) d+=x.cn*(x.j.q-x.q0); for(const x of c.b) d-=x.cn*(x.j.q-x.q0);
   const f=KC*(c.lim-d); if(f<=0) continue; for(const x of c.a) x.j.ext+=1000*x.cn*f; for(const x of c.b) x.j.ext-=1000*x.cn*f; } }
+const GH=0.01, PG=new Map(), gk=(x,y,z)=>((x+512)*1024+(y+512))*1024+(z+512);
 function contacts(){ capsWorld(); CL=[];
-  if(!PWA){ PWA=new Float32Array(PALM.length*3); PALM.forEach((p,i)=>{ _X.copy(p).applyMatrix4(node.palm.matrixWorld); PWA[3*i]=_X.x; PWA[3*i+1]=_X.y; PWA[3*i+2]=_X.z; }); }   // the palm never moves
+  if(!PWA){ PWA=new Float32Array(PALM.length*3); PALM.forEach((p,i)=>{ _X.copy(p).applyMatrix4(node.palm.matrixWorld); PWA[3*i]=_X.x; PWA[3*i+1]=_X.y; PWA[3*i+2]=_X.z; });   // the palm never moves
+    // palm points binned in a 1 cm grid, so a fingertip only checks the points next to it
+    for(let i=0;i<PWA.length;i+=3){ const k=gk(Math.floor(PWA[i]/GH),Math.floor(PWA[i+1]/GH),Math.floor(PWA[i+2]/GH)); let a=PG.get(k); if(!a) PG.set(k,a=[]); a.push(i); } }
   for(const pr of PAIRS){ const c0=pr[0],c1=pr[1]; _M1.addVectors(c0.A,c0.B).multiplyScalar(.5); _M2.addVectors(c1.A,c1.B).multiplyScalar(.5);
     if(_M1.distanceTo(_M2)>c0.A.distanceTo(c0.B)/2+c1.A.distanceTo(c1.B)/2+pr.lim) continue;   // too far apart to touch
     segSegInto(c0.A,c0.B,c1.A,c1.B,_X,_Y); const d=_X.distanceTo(_Y); if(d>=pr.lim) continue;
     const n=(d>1e-6?_X.clone().sub(_Y).divideScalar(d):new THREE.Vector3(0,0,1)); addContact(c0.b,_X.clone(),c1.b,_Y.clone(),n,d,pr.lim); }
   for(const c of TIPS){ const ax=c.A.x,ay=c.A.y,az=c.A.z, tx=c.B.x-ax,ty=c.B.y-ay,tz=c.B.z-az, tl=tx*tx+ty*ty+tz*tz, lim=c.plim, l2=lim*lim; let fx=0,fy=0,fz=0,px=0,py=0,pz=0,nc=0;
-    for(let i=0;i<PWA.length;i+=3){ const wx=PWA[i]-ax,wy=PWA[i+1]-ay,wz=PWA[i+2]-az; let s=(wx*tx+wy*ty+wz*tz)/tl; s=s<0?0:s>1?1:s;
+    const x0=Math.floor((Math.min(ax,c.B.x)-lim)/GH), x1=Math.floor((Math.max(ax,c.B.x)+lim)/GH), y0=Math.floor((Math.min(ay,c.B.y)-lim)/GH), y1=Math.floor((Math.max(ay,c.B.y)+lim)/GH), z0=Math.floor((Math.min(az,c.B.z)-lim)/GH), z1=Math.floor((Math.max(az,c.B.z)+lim)/GH);
+    for(let gx=x0;gx<=x1;gx++) for(let gy=y0;gy<=y1;gy++) for(let gz=z0;gz<=z1;gz++){ const cell=PG.get(gk(gx,gy,gz)); if(cell) for(const i of cell){ const wx=PWA[i]-ax,wy=PWA[i+1]-ay,wz=PWA[i+2]-az; let s=(wx*tx+wy*ty+wz*tz)/tl; s=s<0?0:s>1?1:s;
       const dx=ax+tx*s-PWA[i], dy=ay+ty*s-PWA[i+1], dz=az+tz*s-PWA[i+2], d2=dx*dx+dy*dy+dz*dz; if(d2>=l2) continue;
-      const d=Math.sqrt(d2), k=KC*(lim-d)/Math.max(d,1e-6); fx+=dx*k; fy+=dy*k; fz+=dz*k; px+=ax+tx*s; py+=ay+ty*s; pz+=az+tz*s; nc++; }
+      const d=Math.sqrt(d2), k=KC*(lim-d)/Math.max(d,1e-6); fx+=dx*k; fy+=dy*k; fz+=dz*k; px+=ax+tx*s; py+=ay+ty*s; pz+=az+tz*s; nc++; } }
     if(nc){ const F=new THREE.Vector3(fx,fy,fz), fl=F.length(); if(fl>1e-9) addContact(c.b,new THREE.Vector3(px/nc,py/nc,pz/nc),null,null,F.divideScalar(fl),lim-fl/KC,lim); } } }   // one summed contact per fingertip
 
 // ---------- push a finger ----------
@@ -244,7 +246,7 @@ const PMAX=30, PMIN=-30, DIG=['thumb','index','middle','ring','little'];
 const LAB={Flexor:'F',Extensor:'E',Mcp0:'0',Mcp1:'1',Mcp2:'2',Mcp3:'3',ThruFlexor:'F',ThruExtensor:'E',CmcFlexor:'cF',CmcExtensor:'cE',CmcAbd:'Ab',CmcAdd:'Ad'};
 const bank=document.getElementById('bank'), bars={}; for(const t of TEN) bars[t.name]={value:t.p};   // tendon positions run internally, no gauges on screen
 const side=document.createElement('div'); side.className='side';
-side.innerHTML=`<label for="tf"><span>Pretension</span><output id="tfo">${TF.toFixed(1)} N</output></label><input id="tf" type="range" min="0.5" max="8" step="0.1" value="${TF}" aria-label="tendon pretension, N"><div class="key"><i class="grad"></i><span>tendon tension</span></div><div class="key"><i class="gradk"></i><span>joint stiffness</span></div>`;
+side.innerHTML=`<label for="tf"><span>Pretension</span><output id="tfo">${TF.toFixed(1)} N</output></label><input id="tf" type="range" min="0.5" max="8" step="0.1" value="${TF}" aria-label="tendon pretension, N"><div class="key"><i class="grad"></i><span>tendon tension</span></div>`;
 bank.appendChild(side);
 document.getElementById('tf').oninput=e=>{ const before=TEN.map(pre); TF=+e.target.value; document.getElementById('tfo').textContent=TF.toFixed(1)+' N'; anchor(); TEN.forEach((t,i)=>{ t.p+=pre(t)-before[i]; t.pc=t.p; bars[t.name].value=t.p; }); };
 // the tendon position that holds the tendon at pretension in the present pose: a pushed finger drags its tendons with it
@@ -286,10 +288,10 @@ function drive(dt){ // tendon positions integrate so each joint's tendon torque 
 // ---------- MediaPipe hand tracking from the camera (Tasks Vision HandLandmarker in a worker, loaded only when the camera is started), open loop to joint targets ----------
 const trk={}; let hw=null, hwReady=null, vid=null, camOn=false, stream=null, busy=false, lastVT=-1, lastSend=0, lastR=null;
 const camc=document.getElementById('camc'), cx=camc.getContext('2d'), camSt=document.getElementById('camSt'), camGo=document.getElementById('camGo');
-let mainHL=null, mainDev='', errN=0, fs0=null, sentAt=0, hung=false;   // used when the browser cannot run the tracker in a worker (Safari): it then runs on the page, a little less often
+let mainHL=null, mainDev='', errN=0, fs0=null, sentAt=0, hung=false, gotAny=false, pgAvg=25, pgNext=0;   // used when the browser cannot run the tracker in a worker (Safari): it then runs on the page, a little less often
 function workerHL(){ return new Promise((res,rej)=>{ let w; try{ w=new Worker(new URL('hand-worker.js?v=4',location.href)); }catch(e){ rej(e); return; }
     const to=setTimeout(()=>{ w.terminate(); rej(new Error('worker timeout')); },9000);
-    w.onmessage=e=>{ const m=e.data; if(m.type==='ready'){ clearTimeout(to); hw=w; res(m.dev); } else if(m.type==='result'){ busy=false; errN=0; sentAt=0; lastR=m; if(camOn) track(m); } else if(m.type==='error'){ busy=false; if(!hw){ clearTimeout(to); w.terminate(); rej(new Error(m.msg)); } else if(++errN>5&&!mainHL){ errN=-1e9; workerFailed(m.msg); } } };
+    w.onmessage=e=>{ const m=e.data; if(m.type==='ready'){ clearTimeout(to); hw=w; res(m.dev); } else if(m.type==='result'){ busy=false; errN=0; sentAt=0; gotAny=true; lastR=m; if(camOn) track(m); } else if(m.type==='error'){ busy=false; if(!hw){ clearTimeout(to); w.terminate(); rej(new Error(m.msg)); } else if(++errN>5&&!mainHL){ errN=-1e9; workerFailed(m.msg); } } };
     w.onerror=e=>{ clearTimeout(to); w.terminate(); rej(new Error(e.message||'worker')); }; w.postMessage({type:'init'}); }); }
 async function pageHL(){ const {FilesetResolver,HandLandmarker}=await import('./mpt/vision_bundle.mjs?v=4'); const fs=await FilesetResolver.forVisionTasks(new URL('mpt/wasm',location.href).href);
   const opt=d=>({baseOptions:{modelAssetPath:'mpt/hand_landmarker.task',delegate:d},runningMode:'VIDEO',numHands:1,minHandDetectionConfidence:0.5,minHandPresenceConfidence:0.5,minTrackingConfidence:0.5});
@@ -317,9 +319,13 @@ function track(r){ const L=r.world; camSt.textContent=L?'':'show one hand'; if(!
 function pump(now){ if(!camOn||!vid) return; requestAnimationFrame(pump); if(vid.readyState<2) return;
   cx.save(); cx.translate(camc.width,0); cx.scale(-1,1); cx.drawImage(vid,0,0,camc.width,camc.height);
   const P=lastR&&lastR.landmarks; if(P){ cx.fillStyle='#ffd34d'; for(const p of P){ cx.beginPath(); cx.arc(p.x*camc.width,p.y*camc.height,2.5,0,7); cx.fill(); } } cx.restore();
-  if(busy&&hw&&!mainHL&&!hung&&sentAt&&performance.now()-sentAt>4000){ hung=true; workerFailed('no reply in 4 s'); return; }
-  if(busy||document.hidden||now-lastSend<(mainHL?45:30)) return; lastVT=vid.currentTime; lastSend=now; busy=true;
-  if(mainHL){ try{ const r=mainHL.detectForVideo(vid,performance.now()); lastR={landmarks:r.landmarks&&r.landmarks[0]||null,world:r.worldLandmarks&&r.worldLandmarks[0]||null}; track(lastR); errN=0; }catch(e){ console.warn(e); if(++errN>5){ if(mainDev==='GPU'){ busy=true; toCPU().then(()=>{ busy=false; },()=>{ busy=false; }); return; } camSt.textContent='The hand tracker failed ('+(e&&e.message||e)+').'; } } busy=false; return; }
+  if(busy&&hw&&!mainHL&&!hung&&sentAt&&performance.now()-sentAt>(gotAny?4000:12000)){ hung=true; workerFailed('no reply in 4 s'); return; }
+  if(busy||document.hidden||now-lastSend<30||(mainHL&&now<pgNext)) return; lastVT=vid.currentTime; lastSend=now; busy=true;
+  // on the page the tracker shares the thread with the simulation, so it runs after the frame is drawn and is paced by its own cost (at most about a quarter of the time)
+  if(mainHL){ setTimeout(()=>{ if(!camOn||!mainHL){ busy=false; return; } const t0=performance.now();
+      try{ const r=mainHL.detectForVideo(vid,t0); lastR={landmarks:r.landmarks&&r.landmarks[0]||null,world:r.worldLandmarks&&r.worldLandmarks[0]||null}; track(lastR); errN=0; }
+      catch(e){ console.warn(e); if(++errN>5){ if(mainDev==='GPU'){ toCPU().then(()=>{ busy=false; },()=>{ busy=false; }); return; } camSt.textContent='The hand tracker failed ('+(e&&e.message||e)+').'; } }
+      const t1=performance.now(); pgAvg+=(t1-t0-pgAvg)*0.2; pgNext=t1+Math.max(45,pgAvg*4); busy=false; },0); return; }
   createImageBitmap(vid).then(bmp=>{ if(!camOn){ bmp.close(); busy=false; return; } sentAt=performance.now(); hw.postMessage({type:'frame',bmp,ts:now},[bmp]); }).catch(()=>{ busy=false; }); }
 function stopCam(){ camOn=false; busy=false; lastR=null; if(stream){ stream.getTracks().forEach(t=>t.stop()); stream=null; } if(vid){ vid.pause(); vid.srcObject=null; } camGo.textContent='Start camera'; }
 camGo.onclick=async()=>{ if(camOn||stream){ stopCam(); camSt.textContent=''; return; }
