@@ -995,7 +995,7 @@ html.light .intro-pg a:hover{color:#8A6D1E}
 .rs-item .txt,.rs-item:hover .txt{display:block!important;-webkit-line-clamp:unset!important;overflow:visible!important}
 .rs-item .by{display:block!important;-webkit-line-clamp:unset!important}
 .rs-item.pub .t{background:none!important;border-color:var(--blue)!important;color:var(--blue)!important}
-.rs-item.wp .rs-media video[poster*="dta"]{object-position:92% 50%}
+.rs-item.wp .rs-media video[data-poster*="dta"]{object-position:92% 50%}
 @media (max-width:1100px){.rs-pg .ip-in{grid-template-columns:minmax(16px,1fr) var(--hl-w) minmax(16px,1fr)}}
 @media (max-width:640px){.rs-item{grid-template-columns:1fr!important}.rs-item .rs-media{height:220px}}
 .rs-item{grid-template-columns:180px minmax(0,1fr)!important;gap:18px!important;margin:0 0 12px!important;padding:0 0 12px!important}
@@ -1007,7 +1007,7 @@ html.light .intro-pg a:hover{color:#8A6D1E}
 .rs-pg .ip-r{grid-template-rows:auto!important}
 .rs-item .rs-media{min-height:150px}
 .rs-pg .rs-hero video{object-position:50% 40%}
-.rs-item video[poster*="jose"]{object-position:24% 50%}
+.rs-item video[data-poster*="jose"]{object-position:24% 50%}
 /* Dec 2: Research v4 */
 .rs-pg .ip-r{grid-template-rows:auto!important}
 .rs-pg .rs-hero{flex:1;min-height:320px;background:none}
@@ -1195,7 +1195,7 @@ html.light .intro-pg a:hover{color:#8A6D1E}
     <div class="ip-l">
       <p class="role">Bioinspired Robot Design, Control and Learning</p>
       <article class="rs-feat" id="current">
-        <div class="rs-media rs-hero"><video class="rv-vid" muted playsinline preload="none" poster="images/posters/rtj_hand.jpg"><source src="video/rtj_hand.mp4" type="video/mp4"></video></div>
+        <div class="rs-media rs-hero"><video class="rv-vid" muted playsinline preload="none" data-poster="images/posters/rtj_hand.jpg"><source src="video/rtj_hand.mp4" type="video/mp4"></video></div>
         <div class="rs-body">
           <div class="tags"><span class="t live-dot">Current research, UCLA</span></div>
           <h3 class="c-title">Novel Joints for Anthropomorphic Robot Hands</h3>
@@ -1205,26 +1205,26 @@ html.light .intro-pg a:hover{color:#8A6D1E}
     </div>
     <div class="ip-r">
       <p class="role">Publications</p>
-      <article class="rs-item pub"><div class="rs-media"><video class="rv-vid" muted playsinline preload="none" poster="images/posters/jetsuit.jpg"><source src="video/jetsuit.mp4" type="video/mp4"></video></div><div class="rs-body">
+      <article class="rs-item pub"><div class="rs-media"><video class="rv-vid" muted playsinline preload="none" data-poster="images/posters/jetsuit.jpg"><source src="video/jetsuit.mp4" type="video/mp4"></video></div><div class="rs-body">
         <div class="tags"><span class="t">Advanced Intelligent Systems 2025</span><span class="t">IROS LBR 2025</span><span class="w-links in-tags"><button type="button" class="tl" data-abs="abs1">Abstract</button><a class="tl" href="https://doi.org/10.1002/aisy.202500844" target="_blank" rel="noopener">DOI &#8599;</a></span></div>
         <h3 class="c-title">A Soft Wearable Robot for Vertical Jump Enhancement via a Pneumatic Energy-Storing Propulsion Actuator and Triarticular Kinetic-Chained Structure</h3>
         <p class="by">Sunghun Kim, Hyeokjun Seo, <b class="me">Hyeonjung Kim</b>, Sengryeol Lee, Namho Kim, Dongjun Shin</p>
         <p class="txt">The JET-Suit is a soft wearable exoskeleton that raises vertical jump height by 3.74 cm on average with a pneumatic energy-storing actuator.</p><div class="abs-text" id="abs1">Soft wearable robots have garnered increasing attention across various fields; however, they remain insufficient in overcoming the physical limitations of the human body. In particular, enhancing vertical jump height, a commonly used indicator of physical capability, requires improving actuator power density and the efficiency of soft structures. To address these challenges, this study proposes the Jump-Enhancing Textile Suit (JET Suit), which integrates the Pneumatic Energy-Storing Propulsion Actuator (PESPA) and the Triarticular Kinetic-Chained Structure (TKiCS). PESPA enhances propulsion through elastic energy storage and release, while TKiCS optimizes kinetic chain interactions for improved force transmission. Experimental validation reveals a statistically significant increase in vertical jump height, with an average improvement of 3.74 cm and a maximum of 9.04 cm, alongside increased joint torques at the hip, knee, and ankle. Under isotonic testing conditions, PESPA achieves a high power density of 2298.69 W/kg, outperforming commercial pneumatic actuators. Additionally, accurate force prediction using an MCK-based model enables precise actuation control for effective assistance. These findings lay a solid foundation for pneumatic wearable robotics, offering promising applications in jump augmentation, rehabilitation, and athletic performance enhancement.</div>
       </div></article>
-      <article class="rs-item pub"><div class="rs-media"><video class="rv-vid" muted playsinline preload="none" poster="images/posters/jose.jpg"><source src="video/jose.mp4" type="video/mp4"></video></div><div class="rs-body">
+      <article class="rs-item pub"><div class="rs-media"><video class="rv-vid" muted playsinline preload="none" data-poster="images/posters/jose.jpg"><source src="video/jose.mp4" type="video/mp4"></video></div><div class="rs-body">
         <div class="tags"><span class="t">Humanoids 2026 Workshop Spotlight</span><span class="t o">Submitted, ICRA 2027</span></div>
         <h3 class="c-title">JOSE: Reconstructing Privileged State from Joint History for Humanoid Motion Control</h3>
         <p class="by"><b class="me">Hyeonjung Kim</b>, Sunghyun Park</p>
         <p class="txt">JOSE (Joint-Only State Estimator) is a recurrent estimator that reconstructs a teacher policy&rsquo;s privileged state, including base orientation and angular velocity, from joint-encoder history, so the frozen teacher runs with no IMU.</p>
       </div></article>
       <p class="role ip-role2">Working Papers</p>
-      <article class="rs-item wp"><div class="rs-media"><video class="rv-vid" muted playsinline preload="none" poster="images/posters/dta.jpg"><source src="video/dta.mp4" type="video/mp4"></video></div><div class="rs-body">
+      <article class="rs-item wp"><div class="rs-media"><video class="rv-vid" muted playsinline preload="none" data-poster="images/posters/dta.jpg"><source src="video/dta.mp4" type="video/mp4"></video></div><div class="rs-body">
         <div class="tags"><span class="t o">In preparation</span></div>
         <h3 class="c-title">A Multi-Power Source Dual-Transmission Actuator for Tendon-Driven Systems</h3>
         <p class="by"><b class="me">Hyeonjung Kim</b></p>
         <p class="txt">A compact dual-transmission actuator that switches adaptively between high-speed and high-force modes in tendon-driven prosthetic fingers, so the finger closes fast and then grips hard at any contact posture.</p>
       </div></article>
-      <article class="rs-item wp"><div class="rs-media"><video class="rv-vid" muted playsinline preload="none" poster="images/posters/scope_success.jpg"><source src="video/scope_success.mp4" type="video/mp4"></video></div><div class="rs-body">
+      <article class="rs-item wp"><div class="rs-media"><video class="rv-vid" muted playsinline preload="none" data-poster="images/posters/scope_success.jpg"><source src="video/scope_success.mp4" type="video/mp4"></video></div><div class="rs-body">
         <div class="tags"><span class="t o">In preparation</span></div>
         <h3 class="c-title">SCOPE: Steer or Fine-tune? A Cheap Test for What a Frozen VLA Can Already Do</h3>
         <p class="by"><b class="me">Hyeonjung Kim</b></p>
@@ -1236,25 +1236,25 @@ html.light .intro-pg a:hover{color:#8A6D1E}
 
 <section class="intro-pg rs-pg pj-pg" id="projects"><div class="ip-in"><h2 class="ip-title">Projects</h2>
     <div class="ip-l"><p class="role">2025 to 2026</p>
-      <article class="rs-item pj"><div class="rs-media"><video class="rv-vid" muted playsinline preload="none" poster="images/posters/finder.jpg"><source src="video/finder.mp4" type="video/mp4"></video></div><div class="rs-body">
+      <article class="rs-item pj"><div class="rs-media"><video class="rv-vid" muted playsinline preload="none" data-poster="images/posters/finder.jpg"><source src="video/finder.mp4" type="video/mp4"></video></div><div class="rs-body">
         <div class="tags"><span class="t">MAE 263F, UCLA, 2026</span><span class="t aw">In progress</span></div>
         <h3 class="c-title">FINDER <span class="pj-sub">Fish Inverse Design</span></h3>
         <p class="by">Python, MuJoCo, Discrete Elastic Rods</p>
         <p class="txt">The measured midline of a largemouth bass is inverted on a discrete elastic rod and factorized into tendon routing for a 20-vertebra robot, which tracks the bass within 9.3% midline error at 88.1 N pretension.</p>
       </div></article>
-      <article class="rs-item pj"><div class="rs-media"><video class="rv-vid" muted playsinline preload="none" poster="images/posters/jarvis.jpg"><source src="video/jarvis.mp4" type="video/mp4"></video></div><div class="rs-body">
+      <article class="rs-item pj"><div class="rs-media"><video class="rv-vid" muted playsinline preload="none" data-poster="images/posters/jarvis.jpg"><source src="video/jarvis.mp4" type="video/mp4"></video></div><div class="rs-body">
         <div class="tags"><span class="t">YAICON, 2026</span><span class="t aw">Member&rsquo;s Choice Award</span></div>
         <h3 class="c-title"><a href="https://github.com/davekim000323/YAICON_2026-1_JARVIS" target="_blank" rel="noopener">JARVIS <span class="arr">&#8599;</span></a> <span class="pj-sub">RL for Zero-Demo VLA Fine-Tuning</span></h3>
         <p class="by">PyTorch, Isaac Lab, Isaac Sim, SmolVLA, SO-101</p>
         <p class="txt">A demonstration-free pipeline that trains a tool-latent-conditioned RL policy in Isaac Sim, rolls out 500 episodes per tool as demos, and fine-tunes SmolVLA for tool pick, place and handover on an SO-101 arm.</p>
       </div></article>
-      <article class="rs-item pj"><div class="rs-media"><video class="rv-vid" muted playsinline preload="none" poster="images/posters/bibliobot.jpg"><source src="video/bibliobot.mp4" type="video/mp4"></video></div><div class="rs-body">
+      <article class="rs-item pj"><div class="rs-media"><video class="rv-vid" muted playsinline preload="none" data-poster="images/posters/bibliobot.jpg"><source src="video/bibliobot.mp4" type="video/mp4"></video></div><div class="rs-body">
         <div class="tags"><span class="t">MEU5059, 2025</span></div>
         <h3 class="c-title">Bibliobot <span class="pj-sub">Library Assistant Robot</span></h3>
         <p class="by">MATLAB, PyBullet, Creo, Autodesk Fusion</p>
         <p class="txt">A library assistant robot with a 5-DoF end-effector, forward and inverse kinematics for autonomous book retrieval, and hierarchical control from low-level joint control to safety-constrained trajectory planning.</p>
       </div></article>
-      <article class="rs-item pj"><div class="rs-media"><video class="rv-vid" muted playsinline preload="none" poster="images/posters/drcha.jpg"><source src="video/drcha.mp4" type="video/mp4"></video></div><div class="rs-body">
+      <article class="rs-item pj"><div class="rs-media"><video class="rv-vid" muted playsinline preload="none" data-poster="images/posters/drcha.jpg"><source src="video/drcha.mp4" type="video/mp4"></video></div><div class="rs-body">
         <div class="tags"><span class="t">MEU4300, 2025</span><span class="t aw">Creative Coursework Award</span></div>
         <h3 class="c-title">Dr. CHA <span class="pj-sub">Wheelchair Wheel Cleaner</span></h3>
         <p class="by">TensorFlow, Arduino, React, SolidWorks</p>
@@ -1262,25 +1262,25 @@ html.light .intro-pg a:hover{color:#8A6D1E}
       </div></article>
     </div>
     <div class="ip-r"><p class="role">2023 to 2025</p>
-      <article class="rs-item pj"><div class="rs-media"><video class="rv-vid" muted playsinline preload="none" poster="images/posters/yaicon.jpg"><source src="video/yaicon.mp4" type="video/mp4"></video></div><div class="rs-body">
+      <article class="rs-item pj"><div class="rs-media"><video class="rv-vid" muted playsinline preload="none" data-poster="images/posters/yaicon.jpg"><source src="video/yaicon.mp4" type="video/mp4"></video></div><div class="rs-body">
         <div class="tags"><span class="t">YAICON, 2025</span><span class="t aw">2nd Place</span></div>
         <h3 class="c-title">DEXTRA <span class="pj-sub">12 DoF AMP Sim2Real</span></h3>
         <p class="by">PyTorch, Isaac Lab, Isaac Sim, Dynamixel</p>
         <p class="txt">Adversarial Motion Prior training with a custom LSTM risk-assessment reward for natural gait on a 12-DoF bipedal humanoid, with the learned locomotion policies deployed on a physical Dynamixel-actuated platform.</p>
       </div></article>
-      <article class="rs-item pj"><div class="rs-media"><video class="rv-vid" muted playsinline preload="none" poster="images/posters/yaicon_yakemon.jpg"><source src="video/yaicon_yakemon.mp4" type="video/mp4"></video></div><div class="rs-body">
+      <article class="rs-item pj"><div class="rs-media"><video class="rv-vid" muted playsinline preload="none" data-poster="images/posters/yaicon_yakemon.jpg"><source src="video/yaicon_yakemon.mp4" type="video/mp4"></video></div><div class="rs-body">
         <div class="tags"><span class="t">YAICON, 2025</span><span class="t aw">Member&rsquo;s Choice Award</span></div>
         <h3 class="c-title"><a href="https://yakemon.netlify.app/battle" target="_blank" rel="noopener">YAKEMON <span class="arr">&#8599;</span></a> <span class="pj-sub">Pok&eacute;mon Battle Agent</span></h3>
         <p class="by">PyTorch, Python</p>
         <p class="txt">A Pok&eacute;mon battle agent trained through self-play reinforcement learning with a 96-dim state encoding. Of DQN, Dueling-DDQN and PPO, the Dueling-DDQN reached a 91% peak win rate and learned to exploit type matchups.</p>
       </div></article>
-      <article class="rs-item pj"><div class="rs-media"><video class="rv-vid" muted playsinline preload="none" poster="images/posters/yaicv.jpg"><source src="video/yaicv.mp4" type="video/mp4"></video></div><div class="rs-body">
+      <article class="rs-item pj"><div class="rs-media"><video class="rv-vid" muted playsinline preload="none" data-poster="images/posters/yaicv.jpg"><source src="video/yaicv.mp4" type="video/mp4"></video></div><div class="rs-body">
         <div class="tags"><span class="t">YAI CV Basic, 2024</span></div>
         <h3 class="c-title">YAI Computer Vision <span class="pj-sub">Toy Project</span></h3>
         <p class="by">PyTorch, Python</p>
         <p class="txt">A comparison study of four computer vision models applied to real-time hand landmark detection, trained and evaluated on the FreiHAND dataset.</p>
       </div></article>
-      <article class="rs-item pj"><div class="rs-media"><video class="rv-vid" muted playsinline preload="none" poster="images/posters/hcair.jpg"><source src="video/hcair.mp4" type="video/mp4"></video></div><div class="rs-body">
+      <article class="rs-item pj"><div class="rs-media"><video class="rv-vid" muted playsinline preload="none" data-poster="images/posters/hcair.jpg"><source src="video/hcair.mp4" type="video/mp4"></video></div><div class="rs-body">
         <div class="tags"><span class="t">HCAIR Lab, 2023</span><span class="t aw">Best Poster Award</span></div>
         <h3 class="c-title">JETSuit Evaluator <span class="pj-sub">Jump Height Calculator</span></h3>
         <p class="by">Visual3D, Qualisys, Theia, Python</p>
@@ -1603,86 +1603,6 @@ import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
 import {MeshoptDecoder} from 'three/addons/libs/meshopt_decoder.module.js';
 import {toCreasedNormals} from 'three/addons/utils/BufferGeometryUtils.js';
-const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
-const loader=new GLTFLoader();loader.setMeshoptDecoder(MeshoptDecoder);
-const ACR={mcp:'MCP',pip:'PIP',dip:'DIP',cmc:'CMC',ip:'IP',fe:'FE',aa:'AA'};
-function pretty(n){
-  n=(n||'Part').replace(/[_:]+/g,' ').replace(/\bv\d+\b/gi,'').replace(/\s\d+$/,'');
-  const w=n.replace(/([a-z])([A-Z0-9])/g,'$1 $2').replace(/([0-9])([A-Za-z])/g,'$1 $2').split(/\s+/).filter(Boolean)
-    .map(function(t,i){const l=t.toLowerCase();if(ACR[l])return ACR[l];if(/^[LTI]\d$/.test(t))return t;return i?l:l.charAt(0).toUpperCase()+l.slice(1)});
-  return w.join(' ').replace(/\bprox\b/,'proximal half').replace(/\bdist\b/,'distal half').replace(/\blens\b/,'lens');
-}
-function material(name){
-  const n=(name||'').toLowerCase();
-  if(/lens/.test(n))return new THREE.MeshPhysicalMaterial({color:0x2774AE,roughness:.3,metalness:.05,clearcoat:.6});
-  if(/prox|dist/.test(n))return new THREE.MeshStandardMaterial({color:0x6b7078,roughness:.32,metalness:.85});
-  if(/tendon/.test(n))return new THREE.MeshStandardMaterial({color:0xFFD100,roughness:.45,metalness:.1});
-  return new THREE.MeshStandardMaterial({color:0xDCD6C8,roughness:.62,metalness:0});
-}
-function hl(){return new THREE.Color(document.documentElement.classList.contains('light')?0x2774AE:0xFFD100)}
-function viewer(stage){
-  const canvas=stage.querySelector('canvas'),probe=stage.querySelector('.probe');if(probe)probe.remove();
-  let renderer;
-  try{renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true})}catch(e){stage.classList.add('fail');return}
-  renderer.setPixelRatio(Math.min(devicePixelRatio,2));
-  renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.08;
-  const scene=new THREE.Scene(),pm=new THREE.PMREMGenerator(renderer);scene.environment=pm.fromScene(new RoomEnvironment(),.04).texture;
-  const cam=new THREE.PerspectiveCamera(26,1,.01,100);
-  const key=new THREE.DirectionalLight(0xfff0d8,2.1);key.position.set(2.5,5,3.5);scene.add(key);
-  const rim=new THREE.DirectionalLight(0x9cc4ff,1.3);rim.position.set(-4,2.5,-3);scene.add(rim);
-  scene.add(new THREE.HemisphereLight(0xffffff,0x1a1a1a,.5));
-  const ctl=new OrbitControls(cam,canvas);
-  ctl.enableDamping=true;ctl.dampingFactor=.08;ctl.enablePan=false;ctl.enableZoom=false;
-  ctl.autoRotate=!reduce;ctl.autoRotateSpeed=+(stage.dataset.spin||1);ctl.minPolarAngle=.3;ctl.maxPolarAngle=1.8;
-  const sc=document.createElement('canvas');sc.width=sc.height=128;const g=sc.getContext('2d');
-  const rg=g.createRadialGradient(64,64,0,64,64,64);rg.addColorStop(0,'rgba(0,0,0,.5)');rg.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=rg;g.fillRect(0,0,128,128);
-  const shadow=new THREE.Mesh(new THREE.PlaneGeometry(1,1),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(sc),transparent:true,depthWrite:false}));
-  shadow.rotation.x=-Math.PI/2;scene.add(shadow);
-  let meshes=[],hover=null,raf=0,visible=false,ready=false,idle,piv=null,held=false;const sway=stage.hasAttribute('data-sway'),t0=performance.now();const home={p:new THREE.Vector3(),t:new THREE.Vector3()};
-  function size(){const r=stage.getBoundingClientRect();if(!r.width)return;renderer.setSize(r.width,r.height,false);cam.aspect=r.width/r.height;cam.updateProjectionMatrix()}
-  new ResizeObserver(size).observe(stage);size();
-  loader.load(stage.dataset.model,function(gl){
-    const root=gl.scene,rot=(stage.dataset.rot||'0,0,0').split(',').map(function(v){return +v*Math.PI/180});
-    root.rotation.set(rot[0],rot[1],rot[2]);root.updateMatrixWorld(true);
-    root.traverse(function(o){if(o.isMesh){
-      let geo=o.geometry;if(!geo.attributes.normal){geo=toCreasedNormals(geo,Math.PI/5.5);o.geometry=geo}
-      o.material=material(o.name||(o.parent&&o.parent.name));o.userData.e=o.material.emissive.clone();meshes.push(o)}});
-    const box=new THREE.Box3().setFromObject(root),s=new THREE.Vector3(),c=new THREE.Vector3();box.getSize(s);box.getCenter(c);
-    const k=(+stage.dataset.scale||2)/Math.max(s.x,s.y,s.z);piv=new THREE.Group();
-    root.position.sub(c);piv.add(root);piv.scale.setScalar(k);scene.add(piv);
-    const h=s.y*k;piv.position.y=h/2;shadow.scale.set(s.x*k*1.5,s.z*k*1.5+.3,1);
-    ctl.target.set(0,h/2,0);if(sway){ctl.autoRotate=false;cam.position.set(0,h/2+.45,5.6)}else cam.position.set(2.3,h/2+1.2,4.8);ctl.update();home.p.copy(cam.position);home.t.copy(ctl.target);
-    ready=true;stage.classList.add('ready');if(visible)loop();
-  },undefined,function(){stage.classList.add('fail');renderer.dispose()});
-  const ray=new THREE.Raycaster(),m=new THREE.Vector2(9,9);let px=0,py=0,dirty=false;
-  canvas.addEventListener('pointermove',function(e){const r=stage.getBoundingClientRect();px=e.clientX-r.left;py=e.clientY-r.top;m.set(px/r.width*2-1,-(py/r.height)*2+1);dirty=true});
-  canvas.addEventListener('pointerleave',function(){m.set(9,9);dirty=true});
-  function pick(){
-    ray.setFromCamera(m,cam);const hit=ray.intersectObjects(meshes,false)[0],o=hit?hit.object:null;
-    if(o!==hover){if(hover)hover.material.emissive.copy(hover.userData.e);hover=o;
-      if(o){o.material.emissive.copy(hl()).multiplyScalar(.5);let nm=o.name||(o.parent&&o.parent.name)||'';if(/^body\s*\d*$/i.test(nm.replace(/_/g,' ')))nm=(o.userData.component||(o.parent&&o.parent.userData.component)||nm);if(probe)probe.textContent=pretty(nm)}
-      stage.classList.toggle('probing',!!o)}
-    if(o&&probe)probe.style.transform='translate('+(px+16)+'px,'+(py+14)+'px)';
-  }
-  ctl.addEventListener('start',function(){ctl.autoRotate=false;held=true;clearTimeout(idle)});
-  ctl.addEventListener('end',function(){clearTimeout(idle);if(!reduce)idle=setTimeout(function(){if(sway){held=false;cam.position.copy(home.p);ctl.target.copy(home.t)}else ctl.autoRotate=true},4000)});
-  canvas.addEventListener('dblclick',function(){cam.position.copy(home.p);ctl.target.copy(home.t);ctl.update()});
-  function loop(){cancelAnimationFrame(raf);(function f(){if(!visible)return;if(sway&&piv&&!held&&!reduce)piv.rotation.y=Math.sin((performance.now()-t0)/1000*.55)*.38;ctl.update();if(dirty){pick();dirty=false}renderer.render(scene,cam);raf=requestAnimationFrame(f)})()}
-  new IntersectionObserver(function(es){visible=es[0].isIntersecting;if(visible&&ready)loop()}).observe(stage);
-}
-/* the hero loads at once, the gallery pieces load when they come near */
-document.querySelectorAll('.m3d').forEach(function(el){
-  if(el.classList.contains('stage')){viewer(el);return}
-  const io=new IntersectionObserver(function(es){if(es[0].isIntersecting){io.disconnect();viewer(el)}},{rootMargin:'400px'});io.observe(el);
-});
-</script>
-<script type="module">
-import * as THREE from 'three';
-import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
-import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
-import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
-import {MeshoptDecoder} from 'three/addons/libs/meshopt_decoder.module.js';
-import {toCreasedNormals} from 'three/addons/utils/BufferGeometryUtils.js';
 const stage=document.getElementById('stage');
 if(stage){
 const canvas=stage.querySelector('canvas'),probe=stage.querySelector('.probe'),root=document.documentElement;
@@ -1738,7 +1658,7 @@ function pretty(n){
     .map(function(t,i){const l=t.toLowerCase();if(ACR[l])return ACR[l];if(/^[LTI]\d$/.test(t))return t;return i?l:l.charAt(0).toUpperCase()+l.slice(1)});
   return w.join(' ').replace(/\bprox\b/,'proximal half').replace(/\bdist\b/,'distal half').replace(/\b(flexor|extensor)\b/,'$1 tendon');
 }
-function size(){const r=stage.getBoundingClientRect();if(!r.width)return;renderer.setSize(r.width,r.height,false);cam.aspect=r.width/r.height;cam.updateProjectionMatrix()}
+let sw=0,sh=0;function size(){const r=stage.getBoundingClientRect();if(!r.width)return;const w=Math.round(r.width),hh=Math.round(r.height);if(w===sw&&hh===sh)return;sw=w;sh=hh;renderer.setSize(w,hh,false);cam.aspect=w/hh;cam.updateProjectionMatrix()}
 new ResizeObserver(size).observe(stage);size();
 let k=1,ready=0,home={p:new THREE.Vector3(),t:new THREE.Vector3()};
 function frame(box){
@@ -1792,7 +1712,9 @@ ctl.addEventListener('start',function(){held=true;clearTimeout(idle)});
 ctl.addEventListener('end',function(){clearTimeout(idle);idle=setTimeout(function(){held=false},3500)});
 canvas.addEventListener('dblclick',function(){cam.position.copy(home.p);ctl.target.copy(home.t);ctl.update()});
 let last=performance.now();
-function loop(){cancelAnimationFrame(raf);(function f(){if(!visible)return;const now=performance.now(),dt=Math.min(.05,(now-last)/1000);last=now;
+let over=false;stage.addEventListener('pointerenter',()=>{over=true});stage.addEventListener('pointerleave',()=>{over=false});
+// left alone the hand only sways, so 30 redraws a second do; while it is pointed at or held it gets every frame
+function loop(){cancelAnimationFrame(raf);(function f(){if(!visible)return;const now=performance.now();if(!held&&!over&&now-last<32){raf=requestAnimationFrame(f);return}const dt=Math.min(.05,(now-last)/1000);last=now;
   if(!held&&!reduce){piv.rotation.y=Math.sin((now-t0)/1000*.5)*.32;cam.position.lerp(home.p,.04);ctl.target.lerp(home.t,.04)}
   flow.offset.x-=dt*.45;flowB.offset.x+=dt*.3;
   ctl.update();if(dirty){pick();dirty=false}renderer.render(scene,cam);raf=requestAnimationFrame(f)})()}
@@ -1849,11 +1771,19 @@ if(!r.ok)throw 0;try{localStorage.setItem('gb-last',Date.now())}catch(e){}f.rese
 <script>
 /* each section fits one screen: measure it at full size, then zoom it down to the window height, 85% at the least */
 (function(){var S=[].slice.call(document.querySelectorAll('#hall,.intro-pg')),nav=document.querySelector('.nav');if(!S.length||!('zoom' in document.body.style))return;
-var raf=0;function fit(){raf=0;var wide=innerWidth>1100,avail=innerHeight-(nav?nav.offsetHeight:64)-8;   /* 8px to spare so the bottom edge never sits under the window edge */
+var raf=0,lastW=0,lastH=0;function fit(force){raf=0;if(!force&&innerWidth===lastW&&innerHeight===lastH)return;lastW=innerWidth;lastH=innerHeight;
+  var wide=innerWidth>1100,avail=innerHeight-(nav?nav.offsetHeight:64)-8;   /* 8px to spare so the bottom edge never sits under the window edge */
   S.forEach(function(s){s.style.zoom='';s.style.minHeight=''});if(!wide)return;
-  for(var k=0;k<3;k++){ S.forEach(function(s){var z0=parseFloat(s.style.zoom)||1;s.style.minHeight='';var H=s.getBoundingClientRect().height/z0,z=Math.max(.74,Math.min(1,avail/H));s.style.zoom=z<.999?z:'';if(z<.999)s.style.minHeight=(avail/z)+'px'});
+  /* read every height first, then write, twice: the second pass catches the Recent list refitting to the new size */
+  for(var k=0;k<2;k++){ var Hs=S.map(function(s){var z0=parseFloat(s.style.zoom)||1,mh=s.style.minHeight;s.style.minHeight='';var H=s.getBoundingClientRect().height/z0;s.style.minHeight=mh;return H});
+    S.forEach(function(s,i){var z=Math.max(.74,Math.min(1,avail/Hs[i]));s.style.zoom=z<.999?z:'';s.style.minHeight=z<.999?(avail/z)+'px':''});
     dispatchEvent(new Event('sectionfit')); } }
-function req(){if(!raf)raf=requestAnimationFrame(fit)}
-fit();addEventListener('resize',req);addEventListener('load',req);if(document.fonts)document.fonts.ready.then(req)})();
+function req(){if(!raf)raf=requestAnimationFrame(function(){fit()})}
+fit(true);addEventListener('resize',req);addEventListener('load',function(){fit(true)});if(document.fonts)document.fonts.ready.then(function(){fit(true)})})();
+</script>
+<script>
+/* video posters load only when their section comes near the screen */
+(function(){var V=[].slice.call(document.querySelectorAll('video[data-poster]'));if(!('IntersectionObserver' in window)){V.forEach(function(v){v.poster=v.dataset.poster});return}
+var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.poster=e.target.dataset.poster;io.unobserve(e.target)}})},{rootMargin:'900px 0px'});V.forEach(function(v){io.observe(v)})})();
 </script>
 </body></html>
