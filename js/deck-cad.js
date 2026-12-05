@@ -239,7 +239,9 @@ holders.forEach((h,i)=>{
   v.build=()=>B[key]().then(o=>{
     const piv=new THREE.Group();piv.add(o.group);v.scene.add(piv);v.piv=piv;v.o=o;
     const c=o.box.getCenter(new THREE.Vector3());o.group.position.sub(c);o.box.translate(c.clone().negate());
-    fit(v,o.box,1.02);v.ready=true;h.classList.add('cad-on');
+    fit(v,o.box,1.02);
+    // compile this model's shaders off the critical path before it first draws
+    return (R.compileAsync?R.compileAsync(v.scene,v.cam).catch(()=>{}):Promise.resolve()).then(()=>{v.ready=true;h.classList.add('cad-on')});
   }).catch(()=>{});
 });
 // build the models one after another once the page has loaded, so they never hold up the first screen or each other
