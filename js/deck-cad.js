@@ -251,13 +251,17 @@ if(document.readyState==='complete') setTimeout(buildAll,50); else addEventListe
 
 // the shared renderer only ever grows; each frame draws into its own corner of it, so it is never resized between frames
 let W=0,H=0;R.setScissorTest(true);
+// frame positions are re-read only while something can move them (scroll, resize, the deck's hover transitions), not every frame
+let liveUntil=performance.now()+3000;const wake=()=>{liveUntil=performance.now()+800};
+addEventListener('scroll',wake,{passive:true});addEventListener('resize',wake);addEventListener('sectionfit',wake);
+holders.forEach(h=>{const pf=h.closest('.pf');if(pf){pf.addEventListener('pointerenter',wake);pf.addEventListener('pointerleave',wake)}});
 function frame(now){
   requestAnimationFrame(frame);
   if(document.hidden)return;
   const t=now/1000;
   for(const v of views){
     if(!v.ready||!v.on)continue;
-    const r=v.h.getBoundingClientRect(),dpr=Math.min(devicePixelRatio,2),w=Math.round(r.width*dpr),hh=Math.round(r.height*dpr);
+    const live=now<liveUntil||!v.r;if(live)v.r=v.h.getBoundingClientRect();const r=v.r,dpr=Math.min(devicePixelRatio,2),w=Math.round(r.width*dpr),hh=Math.round(r.height*dpr);
     if(!w||!hh)continue;
     const hovNow=!reduce&&v.h.closest('.pf')?.matches(':hover');
     // resting frames only turn slowly, so 15 redraws a second are plenty; a hovered frame or one still settling gets every frame
@@ -274,7 +278,7 @@ function frame(now){
     v.piv.rotation.y=v.key==='handtrack'?0:v.yaw+(reduce?0:tt*.1);v.piv.position.y=reduce?0:Math.sin(tt*.6)*v.dist*.01;
     // overlapped frames show only their left part: sit the model in the part you can see
     const pf=v.h.closest('.pf'),nx=pf&&pf.nextElementSibling;
-    let vis=1;if(nx&&!pf.matches(':hover')){vis=Math.min(1,Math.max(.2,(nx.getBoundingClientRect().left-r.left)/r.width))}
+    let vis=v.visT??1;if(live){vis=1;if(nx&&!pf.matches(':hover')){vis=Math.min(1,Math.max(.2,(nx.getBoundingClientRect().left-r.left)/r.width))}}
     v.visT=vis;v.vis=v.vis==null?vis:v.vis+(vis-v.vis)*.12;
     const z=Math.min(1,Math.max(.62,v.vis*1.35));
     v.dist=Math.max(v.hy,v.hx/(w/hh))/v.tanv;
