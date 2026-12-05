@@ -31,7 +31,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .small,.tags,.meta-line,.news li span,.idx,.pi b,.tools,.yr,.org,.chip,.btn,.eyebrow,.sk span,.cap-note,.foot{font-stretch:85%;letter-spacing:.01em}
 
 /* cursor */
-#ch,#cv{position:fixed;z-index:9999;pointer-events:none;background:var(--hl)}
+#ch,#cv{position:fixed;left:0;top:0;z-index:9999;pointer-events:none;background:var(--hl);will-change:transform}
 #ch{height:1px;width:16px;transform:translate(-50%,-50%);transition:width .16s}
 #cv{width:1px;height:16px;transform:translate(-50%,-50%);transition:height .16s}
 body.hov #ch{width:28px}body.hov #cv{height:28px}
@@ -1351,8 +1351,9 @@ html.light .intro-pg a:hover{color:#8A6D1E}
 
 <script>
 var ch=document.getElementById('ch'),cv=document.getElementById('cv'),rx=0,ry=0,mx=0,my=0;
-document.addEventListener('mousemove',function(e){mx=e.clientX;my=e.clientY});
-(function tick(){rx+=(mx-rx)*.32;ry+=(my-ry)*.32;ch.style.left=rx+'px';ch.style.top=ry+'px';cv.style.left=rx+'px';cv.style.top=ry+'px';requestAnimationFrame(tick)})();
+/* the crosshair moves with transforms and only while it is catching up with the pointer */
+var cr=0;function tick(){cr=0;rx+=(mx-rx)*.32;ry+=(my-ry)*.32;var t='translate('+rx+'px,'+ry+'px) translate(-50%,-50%)';ch.style.transform=t;cv.style.transform=t;if(Math.abs(mx-rx)>.3||Math.abs(my-ry)>.3)cr=requestAnimationFrame(tick)}
+document.addEventListener('mousemove',function(e){mx=e.clientX;my=e.clientY;if(!cr)cr=requestAnimationFrame(tick)});
 document.querySelectorAll('a,button,.card,.lc,.rl li').forEach(function(el){
   el.addEventListener('mouseenter',function(){document.body.classList.add('hov')});
   el.addEventListener('mouseleave',function(){document.body.classList.remove('hov')});
@@ -1781,7 +1782,9 @@ var raf=0,lastW=0,lastH=0;function fit(force){raf=0;if(!force&&innerWidth===last
     S.forEach(function(s,i){var z=Math.max(.74,Math.min(1,avail/Hs[i]));s.style.zoom=z<.999?z:'';s.style.minHeight=z<.999?(avail/z)+'px':''});
     dispatchEvent(new Event('sectionfit')); } }
 function req(){if(!raf)raf=requestAnimationFrame(function(){fit()})}
-fit(true);addEventListener('resize',req);addEventListener('load',function(){fit(true)});if(document.fonts)document.fonts.ready.then(function(){fit(true)})})();
+fit(true);addEventListener('resize',req);
+/* refit once, after both the page and the fonts have finished loading */
+Promise.all([new Promise(function(r){document.readyState==='complete'?r():addEventListener('load',r,{once:true})}),document.fonts?document.fonts.ready:null]).then(function(){fit(true)})})();
 </script>
 <script>
 /* video posters load only when their section comes near the screen */
