@@ -236,14 +236,19 @@ holders.forEach((h,i)=>{
   const cv=document.createElement('canvas');cv.className='pf-cad';cv.setAttribute('aria-hidden','true');h.appendChild(cv);
   const v={h,cv,ctx:cv.getContext('2d'),scene:scene0(),cam:new THREE.PerspectiveCamera(24,4/3,.01,100),key,on:false,t0:i*1.7,yaw:.6-i*.35,ready:false};
   h.__cad=v;io.observe(h);views.push(v);
-  B[key]().then(o=>{
+  v.build=()=>B[key]().then(o=>{
     const piv=new THREE.Group();piv.add(o.group);v.scene.add(piv);v.piv=piv;v.o=o;
     const c=o.box.getCenter(new THREE.Vector3());o.group.position.sub(c);o.box.translate(c.clone().negate());
     fit(v,o.box,1.02);v.ready=true;h.classList.add('cad-on');
   }).catch(()=>{});
 });
+// build the models one after another once the page has loaded, so they never hold up the first screen or each other
+const idle=f=>('requestIdleCallback' in window)?requestIdleCallback(f,{timeout:600}):setTimeout(f,60);
+const buildAll=()=>(function next(i){ if(i>=views.length) return; idle(()=>views[i].build().finally(()=>next(i+1))); })(0);
+if(document.readyState==='complete') setTimeout(buildAll,50); else addEventListener('load',()=>setTimeout(buildAll,50),{once:true});
 
-let W=0,H=0;
+// the shared renderer only ever grows; each frame draws into its own corner of it, so it is never resized between frames
+let W=0,H=0;R.setScissorTest(true);
 function frame(now){
   requestAnimationFrame(frame);
   if(document.hidden)return;
@@ -252,24 +257,29 @@ function frame(now){
     if(!v.ready||!v.on)continue;
     const r=v.h.getBoundingClientRect(),dpr=Math.min(devicePixelRatio,2),w=Math.round(r.width*dpr),hh=Math.round(r.height*dpr);
     if(!w||!hh)continue;
+    const hovNow=!reduce&&v.h.closest('.pf')?.matches(':hover');
+    // resting frames only turn slowly, so 15 redraws a second are plenty; a hovered frame or one still settling gets every frame
+    const settling=v.vis!=null&&Math.abs((v.visT??v.vis)-v.vis)>.002;
+    if(!hovNow&&!settling&&v.drawn&&now-v.drawn<66)continue; v.drawn=now;
     if(v.cv.width!==w||v.cv.height!==hh){v.cv.width=w;v.cv.height=hh}
-    if(W!==w||H!==hh){R.setSize(w,hh,false);W=w;H=hh}
+    if(W<w||H<hh){W=Math.max(W,w);H=Math.max(H,hh);R.setSize(W,H,false)}
+    R.setViewport(0,0,w,hh);R.setScissor(0,0,w,hh);
     const tt=reduce?0:t+v.t0,dt=Math.min(.1,v.last?t-v.last:0);v.last=t;
     // still by default, the movement plays only while the pointer is on it, then finishes its loop and rests
     // the movement plays only while the pointer is on it and stops on the spot when it leaves
-    const hov=!reduce&&v.h.closest('.pf')?.matches(':hover');v.at=v.at||0;if(hov)v.at+=dt*.6;
+    const hov=hovNow;v.at=v.at||0;if(hov)v.at+=dt*.6;
     v.o.tick(v.at);
     v.piv.rotation.y=v.key==='handtrack'?0:v.yaw+(reduce?0:tt*.1);v.piv.position.y=reduce?0:Math.sin(tt*.6)*v.dist*.01;
     // overlapped frames show only their left part: sit the model in the part you can see
     const pf=v.h.closest('.pf'),nx=pf&&pf.nextElementSibling;
     let vis=1;if(nx&&!pf.matches(':hover')){vis=Math.min(1,Math.max(.2,(nx.getBoundingClientRect().left-r.left)/r.width))}
-    v.vis=v.vis==null?vis:v.vis+(vis-v.vis)*.12;
+    v.visT=vis;v.vis=v.vis==null?vis:v.vis+(vis-v.vis)*.12;
     const z=Math.min(1,Math.max(.62,v.vis*1.35));
     v.dist=Math.max(v.hy,v.hx/(w/hh))/v.tanv;
     v.cam.aspect=w/hh;v.cam.setViewOffset(w,hh,(.5-v.vis/2)*w,0,w,hh);v.cam.updateProjectionMatrix();
     v.cam.position.set(0,v.dist*.18/z,v.dist/z);v.cam.lookAt(0,0,0);
     R.render(v.scene,v.cam);
-    v.ctx.clearRect(0,0,w,hh);v.ctx.drawImage(R.domElement,0,0);
+    v.ctx.clearRect(0,0,w,hh);v.ctx.drawImage(R.domElement,0,H-hh,w,hh,0,0,w,hh);
   }
 }
 requestAnimationFrame(frame);
