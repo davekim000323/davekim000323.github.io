@@ -1666,7 +1666,8 @@ function frame(box){
   k=2/s.y;inner.position.set(-c.x,-c.y,-c.z);piv.scale.setScalar(k);piv.position.y=0;
   const d=1/Math.tan(cam.fov*Math.PI/360)*1.18;cam.position.set(0,.04,d);ctl.target.set(0,.02,0);ctl.update();home.p.copy(cam.position);home.t.copy(ctl.target);
 }
-function done(){if(++ready===2){stage.classList.add('ready');loop()}}
+// shaders compile in the background (parallel compile where the GPU allows) before the first frame, so the page does not stall on it
+function done(){if(++ready===2){const go=()=>{stage.classList.add('ready');loop()};(renderer.compileAsync?renderer.compileAsync(scene,cam).catch(()=>{}):Promise.resolve()).then(go)}}
 loader.load(stage.dataset.hand,function(gl){
   gl.scene.traverse(function(o){if(o.isMesh){if(!o.geometry.attributes.normal)o.geometry=toCreasedNormals(o.geometry,Math.PI/5.5);
     let q=o;while(q&&(!q.name||/^mesh_\d+/.test(q.name)))q=q.parent;const nm=q?q.name:'';o.material=MAT[kind(nm)];o.userData.label=bio(nm);if(o.userData.label)pickables.push(o);parts.push(o)}});apply();
@@ -1775,7 +1776,8 @@ var raf=0,lastW=0,lastH=0;function fit(force){raf=0;if(!force&&innerWidth===last
   var wide=innerWidth>1100,avail=innerHeight-(nav?nav.offsetHeight:64)-8;   /* 8px to spare so the bottom edge never sits under the window edge */
   S.forEach(function(s){s.style.zoom='';s.style.minHeight=''});if(!wide)return;
   /* read every height first, then write, twice: the second pass catches the Recent list refitting to the new size */
-  for(var k=0;k<2;k++){ var Hs=S.map(function(s){var z0=parseFloat(s.style.zoom)||1,mh=s.style.minHeight;s.style.minHeight='';var H=s.getBoundingClientRect().height/z0;s.style.minHeight=mh;return H});
+  for(var k=0;k<2;k++){ var Z=S.map(function(s){return parseFloat(s.style.zoom)||1});S.forEach(function(s){s.style.minHeight=''});
+    var Hs=S.map(function(s,i){return s.getBoundingClientRect().height/Z[i]});   /* one layout for all sections */
     S.forEach(function(s,i){var z=Math.max(.74,Math.min(1,avail/Hs[i]));s.style.zoom=z<.999?z:'';s.style.minHeight=z<.999?(avail/z)+'px':''});
     dispatchEvent(new Event('sectionfit')); } }
 function req(){if(!raf)raf=requestAnimationFrame(function(){fit()})}
