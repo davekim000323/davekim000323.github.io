@@ -1115,6 +1115,9 @@ html.light .intro-pg a:hover{color:#8A6D1E}
 .foot-in a{grid-column:4;justify-self:end;color:var(--muted);text-decoration:none;transition:color .2s}.foot-in a:hover{color:var(--blue)}
 .foot-in>*{grid-row:1}
 @media (max-width:1100px){.foot-in{grid-template-columns:16px 1fr 16px;row-gap:8px}.foot-in>*{grid-column:2!important;grid-row:auto;justify-self:start!important}}
+/* Dec 4: fit each section to the screen height on laptops, tighter spacing first, then scale (never below 85%) */
+@media (min-width:1101px){.intro-pg{padding:28px 0}.ip-title{margin-bottom:22px}}
+@media (min-width:1101px) and (max-height:1000px){.intro-pg{padding:16px 0}.ip-title{font-size:calc(var(--nf)*.72);margin-bottom:18px}}
 </style></head>
 <body><div id="ch"></div><div id="cv"></div>
 
@@ -1581,9 +1584,9 @@ var LIFE = {
 /* Intro: Recent list stops at the bottom of the left block and scrolls */
 (function(){var l=document.querySelector('.ip-l'),n=document.querySelector('.intro-pg .news');if(!l||!n)return;
 function fit(){n.style.height='';n.classList.remove('cut','end');if(innerWidth<=1100)return;
-  var h=l.getBoundingClientRect().bottom-n.getBoundingClientRect().top;if(n.scrollHeight>h+1&&h>80){n.style.height=h+'px';n.classList.add('cut')}}
+  var z=parseFloat(getComputedStyle(n.closest('.intro-pg')).zoom)||1,h=(l.getBoundingClientRect().bottom-n.getBoundingClientRect().top)/z;if(n.scrollHeight>h+1&&h>80){n.style.height=h+'px';n.classList.add('cut')}}
 n.addEventListener('scroll',function(){n.classList.toggle('end',n.scrollTop+n.clientHeight>=n.scrollHeight-2)});
-addEventListener('resize',fit);addEventListener('load',fit);if(document.fonts)document.fonts.ready.then(fit);new ResizeObserver(fit).observe(l);fit()})();
+addEventListener('resize',fit);addEventListener('sectionfit',fit);addEventListener('load',fit);if(document.fonts)document.fonts.ready.then(fit);new ResizeObserver(fit).observe(l);fit()})();
 </script>
 <script>
 /* Research clips: still until hovered, then play once to the end and settle back on the poster */
@@ -1842,5 +1845,15 @@ btn.disabled=true;st.textContent='Signing…';
 fetch(GB.url+'/rest/v1/guestbook',{method:'POST',headers:Object.assign({Prefer:'return=minimal'},H),body:JSON.stringify(body)}).then(function(r){
 if(!r.ok)throw 0;try{localStorage.setItem('gb-last',Date.now())}catch(e){}f.reset();cnt.textContent='0 / 600';st.textContent='Thanks for signing!';load()}).catch(function(){st.textContent='That did not go through. Try again in a bit.'}).finally(function(){btn.disabled=false})});
 })();
+</script>
+<script>
+/* each section fits one screen: measure it at full size, then zoom it down to the window height, 85% at the least */
+(function(){var S=[].slice.call(document.querySelectorAll('.intro-pg')),nav=document.querySelector('.nav');if(!S.length||!('zoom' in document.body.style))return;
+var raf=0;function fit(){raf=0;var wide=innerWidth>1100,avail=innerHeight-(nav?nav.offsetHeight:64);
+  S.forEach(function(s){s.style.zoom='';s.style.minHeight=''});if(!wide)return;
+  for(var k=0;k<3;k++){ S.forEach(function(s){var z0=parseFloat(s.style.zoom)||1;s.style.minHeight='';var H=s.getBoundingClientRect().height/z0,z=Math.max(.82,Math.min(1,avail/H));s.style.zoom=z<.999?z:'';if(z<.999)s.style.minHeight=(avail/z)+'px'});
+    dispatchEvent(new Event('sectionfit')); } }
+function req(){if(!raf)raf=requestAnimationFrame(fit)}
+fit();addEventListener('resize',req);addEventListener('load',req);if(document.fonts)document.fonts.ready.then(req)})();
 </script>
 </body></html>
