@@ -34,9 +34,9 @@ body{margin:0;background:var(--bg);color:var(--ink);font:500 11px/1.2 'Instrumen
 .modes button:hover,.modes button[aria-pressed=true]{border-color:var(--acc);color:var(--acc)}
 .modes .sep{width:1px;background:var(--rule);margin:0 2px}
 button:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
-#cam{position:fixed;left:max(16px,env(safe-area-inset-left,0px));top:calc(120px + env(safe-area-inset-top,0px));width:min(240px,40vw);background:var(--panel);border:1px solid var(--rule);padding:6px;display:grid;gap:6px}
+#cam{position:static;margin-top:12px;width:min(260px,40vw);background:var(--panel);border:1px solid var(--rule);padding:6px;display:grid;gap:6px}
 #cam canvas{width:100%;display:block;background:#000;aspect-ratio:4/3}
-#cam .row{display:flex;gap:6px;align-items:center;color:var(--muted)}
+#cam .row{display:flex;gap:6px;align-items:center;color:var(--muted)}#cam[hidden]{display:none}#camSt{color:var(--muted);font-size:12px;line-height:1.35;max-width:32ch}#cam button:disabled{opacity:.5;cursor:default}
 #cam button,#cam label.btn{font:inherit;padding:5px 8px;border:1px solid var(--rule);background:transparent;color:var(--ink);cursor:pointer}
 .poses{position:fixed;right:max(12px,env(safe-area-inset-right,0px));top:calc(62px + env(safe-area-inset-top,0px));display:grid;grid-template-columns:repeat(2,auto);gap:4px;background:var(--panel);border:1px solid var(--rule);padding:6px}
 .poses button{font:inherit;padding:6px 10px;border:1px solid transparent;background:transparent;color:var(--ink);cursor:pointer;text-align:left}
@@ -45,17 +45,16 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-of
 @media(max-width:640px){.top h1{font-size:24px}.top p{display:none}}
 </style>
 <div id="stage"></div><div id="msg">Loading the hand</div>
-<header class="top"><a href="../#research" aria-label="Back to the home page">&larr;</a><h1>Hand Lab</h1><p>A tendon-driven hand on a novel soft finger joint, running a joint model characterized on the bench. Push a finger, pick a grasp, or drive it with your own hand.</p></header>
+<header class="top"><a href="../#research" aria-label="Back to the home page">&larr;</a><h1>Hand Lab</h1><p>A tendon-driven hand on a novel soft finger joint, running a joint model characterized on the bench. Push a finger, pick a grasp, or drive it with your own hand.</p><div id="cam" hidden>
+  <canvas id="camc" width="320" height="240"></canvas>
+  <div class="row"><button id="camGo" type="button">Start camera</button></div><span id="camSt"></span>
+</div></header>
 <div class="modes" id="modes">
   <button data-m="fiddle" title="Fiddle" aria-label="Fiddle, push the fingers" aria-pressed="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21v-6l-3-4 1.5-1.5L9 12V4.5a1.5 1.5 0 0 1 3 0V11V3.5a1.5 1.5 0 0 1 3 0V11V5a1.5 1.5 0 0 1 3 0v9c0 4-2 7-6 7z"/></svg></button>
   <button data-m="poses" title="Poses" aria-label="Fixed poses"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><rect x="14" y="14" width="6" height="6" rx="1"/></svg></button>
   <button data-m="camera" title="Camera" aria-label="Camera hand tracking"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="3" y="6" width="13" height="12" rx="2"/><path d="M16 10l5-3v10l-5-3z"/></svg></button>
 </div>
 <div class="poses" id="poses" hidden></div>
-<div id="cam" hidden>
-  <canvas id="camc" width="320" height="240"></canvas>
-  <div class="row"><button id="camGo" type="button">Start camera</button></div><span id="camSt"></span>
-</div>
 <div class="bank" id="bank"></div>
 
 <script type="importmap">{"imports":{"three":"../js/three/three.module.min.js","three/addons/":"../js/three/addons/"}}</script>
@@ -284,20 +283,18 @@ function setTargets(){ for(const j of JN) j.qt=j.qn;
 function drive(dt){ // tendon positions integrate so each joint's tendon torque moves it toward its target
   for(const t of TEN){ let u=0; for(const a of t.X){ const j=a.j, err=j.qt-j.q; u+=Math.sign(dg(a,j.q))*Math.abs(a.arm)/RREF*err; } t.pc=Math.max(PMIN,Math.min(PMAX,t.pc+dt*40*u)); t.p=t.pc; } }
 
-// ---------- MediaPipe hand tracking from the camera, open loop to joint targets ----------
-const trk={}; let hands=null, vid=null, camOn=false, stream=null;
-const camc=document.getElementById('camc'), cx=camc.getContext('2d'), camSt=document.getElementById('camSt');
-const MPF={'hands_solution_packed_assets_loader.js':'mp/hands_solution_packed_assets_loader.js','hands_solution_simd_wasm_bin.js':'mp/hands_solution_simd_wasm_bin.js','hands_solution_simd_wasm_bin.wasm':'mp/hands_solution_simd_wasm_bin.wasm','hands_solution_wasm_bin.js':'mp/hands_solution_simd_wasm_bin.js','hands_solution_wasm_bin.wasm':'mp/hands_solution_simd_wasm_bin.wasm','hands_solution_packed_assets.data':'mp/hands_assets.data.wasm','hands.binarypb':'mp/hands_graph.pb.wasm','hand_landmark_full.tflite':'mp/hand_landmark_full.tflite.wasm'};
-async function loadMP(){ if(hands) return hands; camSt.textContent='loading tracker';
-  await new Promise((res,rej)=>{ const s=document.createElement('script'); s.src='mp/hands.js'; s.onload=res; s.onerror=()=>rej(new Error('hands.js')); document.head.appendChild(s); });
-  hands=new window.Hands({locateFile:f=>MPF[f]||('mp/'+f)}); hands.setOptions({maxNumHands:1,modelComplexity:1,minDetectionConfidence:0.5,minTrackingConfidence:0.5}); hands.onResults(onResults); await hands.initialize(); camSt.textContent=''; return hands; }
+// ---------- MediaPipe hand tracking from the camera (Tasks Vision HandLandmarker in a worker, loaded only when the camera is started), open loop to joint targets ----------
+const trk={}; let hw=null, hwReady=null, vid=null, camOn=false, stream=null, busy=false, lastVT=-1, lastSend=0, lastR=null;
+const camc=document.getElementById('camc'), cx=camc.getContext('2d'), camSt=document.getElementById('camSt'), camGo=document.getElementById('camGo');
+function loadHL(){ if(hwReady) return hwReady;
+  hwReady=new Promise((res,rej)=>{ hw=new Worker(new URL('hand-worker.js',location.href));
+    hw.onmessage=e=>{ const m=e.data; if(m.type==='ready') res(m.dev); else if(m.type==='result'){ busy=false; lastR=m; if(camOn) track(m); } else if(m.type==='error'){ busy=false; if(!camOn) rej(new Error(m.msg)); else console.warn(m.msg); } };
+    hw.onerror=e=>rej(new Error(e.message||'worker')); hw.postMessage({type:'init'}); });
+  hwReady.catch(()=>{ hwReady=null; if(hw){ hw.terminate(); hw=null; } }); return hwReady; }
 const sub=(a,b)=>[a.x-b.x,a.y-b.y,a.z-b.z], dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2], nrm=a=>Math.hypot(...a), crs=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
 const ang=(u,v)=>Math.acos(Math.max(-1,Math.min(1,dot(u,v)/(nrm(u)*nrm(v)+1e-9))));
 const ema=(k,v,a=0.35)=>{ trk[k]=trk[k]===undefined?v:trk[k]+(v-trk[k])*a; };
-function onResults(r){ cx.save(); cx.clearRect(0,0,camc.width,camc.height); cx.translate(camc.width,0); cx.scale(-1,1); if(r.image) cx.drawImage(r.image,0,0,camc.width,camc.height);
-  const L=r.multiHandWorldLandmarks&&r.multiHandWorldLandmarks[0], P=r.multiHandLandmarks&&r.multiHandLandmarks[0];
-  if(P){ cx.fillStyle='#ffd34d'; for(const p of P){ cx.beginPath(); cx.arc(p.x*camc.width,p.y*camc.height,2.5,0,7); cx.fill(); } }
-  cx.restore(); camSt.textContent=L?'':'show one hand'; if(!L) return;
+function track(r){ const L=r.world; camSt.textContent=L?'':'show one hand'; if(!L) return;
   const wr=L[0], pn=crs(sub(L[5],wr),sub(L[17],wr)), mid=sub(L[9],wr);
   [['index',5],['middle',9],['ring',13],['little',17]].forEach(([f,i])=>{ const m=L[i],p=L[i+1],d=L[i+2],t=L[i+3];
     ema(f+'P1_flex',Math.min(1.5,ang(sub(m,wr),sub(p,m))*1.15)); ema(f+'P2_flex',Math.min(1.57,ang(sub(p,m),sub(d,p)))); ema(f+'P3_flex',Math.min(1.3,ang(sub(d,p),sub(t,d))));
@@ -306,12 +303,23 @@ function onResults(r){ cx.save(); cx.clearRect(0,0,camc.width,camc.height); cx.t
   const tm=sub(L[2],L[1]), el=Math.asin(Math.max(-1,Math.min(1,dot(tm,pn)/(nrm(tm)*nrm(pn)+1e-9))));
   ema('thumbM1_abd',Math.max(-0.6,Math.min(0.7,0.35-Math.abs(el)*1.8))); ema('thumbM1_flex',Math.max(0,Math.min(0.9,1.1-ang(tm,sub(L[5],wr))*1.5)));
   ema('thumbP1_flex',Math.min(1.2,ang(tm,sub(L[3],L[2]))*1.2)); ema('thumbP2_flex',Math.min(1.4,ang(sub(L[3],L[2]),sub(L[4],L[3]))*1.2)); }
-async function pump(){ if(!camOn||!vid) return; if(vid.readyState>=2){ try{ await hands.send({image:vid}); }catch(e){ camSt.textContent='tracking stopped'; camOn=false; return; } } requestAnimationFrame(pump); }
-function stopCam(){ camOn=false; if(stream){ stream.getTracks().forEach(t=>t.stop()); stream=null; } if(vid) vid.pause(); }
-document.getElementById('camGo').onclick=async()=>{ stopCam();
-  try{ stream=await navigator.mediaDevices.getUserMedia({video:{width:640,height:480,facingMode:'user'}}); }catch(e){ camSt.textContent='The camera is blocked in this viewer. It works when the page runs on the site.'; return; }
-  try{ await loadMP(); }catch(e){ camSt.textContent='The hand tracker could not load here.'; return; }
-  vid=vid||Object.assign(document.createElement('video'),{muted:true,playsInline:true}); vid.srcObject=stream; await vid.play(); camOn=true; pump(); };
+// the camera view redraws every frame, a new frame goes to the tracker only when it has finished the last one (at most about 30 a second)
+function pump(now){ if(!camOn||!vid) return; requestAnimationFrame(pump); if(vid.readyState<2) return;
+  cx.save(); cx.translate(camc.width,0); cx.scale(-1,1); cx.drawImage(vid,0,0,camc.width,camc.height);
+  const P=lastR&&lastR.landmarks; if(P){ cx.fillStyle='#ffd34d'; for(const p of P){ cx.beginPath(); cx.arc(p.x*camc.width,p.y*camc.height,2.5,0,7); cx.fill(); } } cx.restore();
+  if(busy||document.hidden||vid.currentTime===lastVT||now-lastSend<30) return; lastVT=vid.currentTime; lastSend=now; busy=true;
+  createImageBitmap(vid).then(bmp=>{ if(!camOn){ bmp.close(); busy=false; return; } hw.postMessage({type:'frame',bmp,ts:now},[bmp]); }).catch(()=>{ busy=false; }); }
+function stopCam(){ camOn=false; busy=false; lastR=null; if(stream){ stream.getTracks().forEach(t=>t.stop()); stream=null; } if(vid){ vid.pause(); vid.srcObject=null; } camGo.textContent='Start camera'; }
+camGo.onclick=async()=>{ if(camOn||stream){ stopCam(); camSt.textContent=''; return; }
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){ camSt.textContent='This browser has no camera access. Open the page over https in Chrome or Safari.'; return; }
+  camGo.disabled=true; camSt.textContent='Asking for the camera';
+  try{ stream=await navigator.mediaDevices.getUserMedia({video:{width:{ideal:640},height:{ideal:480},facingMode:'user'},audio:false}); }
+  catch(e){ camGo.disabled=false; camSt.textContent=e&&e.name==='NotAllowedError'?'Camera permission was denied. Allow it for this site in the browser and system settings, then try again.':'The camera could not start ('+(e&&e.name||'error')+').'; return; }
+  vid=vid||Object.assign(document.createElement('video'),{muted:true,playsInline:true}); vid.setAttribute('playsinline',''); vid.srcObject=stream;
+  try{ await vid.play(); }catch(e){}
+  camSt.textContent='Loading the hand tracker';
+  try{ await loadHL(); }catch(e){ camGo.disabled=false; stopCam(); camSt.textContent='The hand tracker could not load.'; console.error(e); return; }
+  camGo.disabled=false; camGo.textContent='Stop camera'; camSt.textContent='show one hand'; camOn=true; lastVT=-1; requestAnimationFrame(pump); };
 
 // ---------- loop ----------
 let last=performance.now(), frame=0;
