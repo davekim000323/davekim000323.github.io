@@ -1118,6 +1118,11 @@ html.light .intro-pg a:hover{color:#8A6D1E}
 /* Dec 4: fit each section to the screen height on laptops, tighter spacing first, then scale (never below 85%) */
 @media (min-width:1101px){.intro-pg{padding:28px 0}.ip-title{margin-bottom:22px}}
 @media (min-width:1101px) and (max-height:1000px){.intro-pg{padding:16px 0}.ip-title{font-size:calc(var(--nf)*.72);margin-bottom:18px}}
+/* Dec 8: name and photos pulled in toward the middle of the block, photos a little lower */
+@media (min-width:1101px){
+.atrium.duo .duo-head{padding:0 calc(var(--nf)*.36) 0 calc(var(--nf)*.2);margin-bottom:calc(16px + var(--nf)*.16)}
+.atrium.duo .duo-head .stack{transform:translateY(calc(var(--nf)*.16))}
+}
 </style></head>
 <body><div id="ch"></div><div id="cv"></div>
 
@@ -1674,12 +1679,15 @@ loader.load(stage.dataset.hand,function(gl){
     let q=o;while(q&&(!q.name||/^mesh_\d+/.test(q.name)))q=q.parent;const nm=q?q.name:'';o.material=MAT[kind(nm)];o.userData.label=bio(nm);if(o.userData.label)pickables.push(o);parts.push(o)}});apply();
   inner.add(gl.scene);frame(new THREE.Box3().setFromObject(gl.scene));done();
 },undefined,function(){stage.classList.add('fail')});
+const KNOT=new THREE.TorusKnotGeometry(.09,.06,72,8,2,3);
 fetch(stage.dataset.tendons).then(function(r){return r.json()}).then(function(T){
   Object.keys(T).forEach(function(name){
     const pts=T[name].map(function(p){return new THREE.Vector3(p[0],p[1],p[2])});
     const curve=new THREE.CatmullRomCurve3(pts),geo=new THREE.TubeGeometry(curve,pts.length*3,.06,8,false);
     const m=new THREE.Mesh(geo,/Flexor/.test(name)?TEND.flex:TEND.ext);m.name=name;m.userData.label=bio(name);m.renderOrder=1;
-    inner.add(m);tendons.push(m);pickables.push(m)});done();
+    inner.add(m);tendons.push(m);pickables.push(m);
+    /* the free end at the fingertip is tied off in a knot */
+    const t=pts[0].clone().sub(pts[1]).normalize(),k=new THREE.Mesh(KNOT,m.material);k.quaternion.setFromUnitVectors(new THREE.Vector3(0,0,1),t);k.position.copy(pts[0]).addScaledVector(t,.07);k.name=name;k.userData.label=m.userData.label;k.renderOrder=1;inner.add(k);pickables.push(k)});done();
 }).catch(done);
 const inside=true;function apply(){}
 /* drag to turn the hand, hover a part to name it */
