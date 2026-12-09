@@ -119,7 +119,7 @@ function joints(){ for(const j of JN){ j.tau=j.ext; j.band=j.tc; j.K=0; }
   for(const t of TEN) for(const a of t.X){ const d=dg(a,a.j.q); a.j.tau+=d*t.T; a.j.band+=a.j.mu*Math.abs(d)/RREF*t.T; a.j.K+=d*d*t.k; }
   for(const j of JN){ const x=j.q-j.qn; j.tau-=j.kj*x+j.kj3*x*x*x; j.K+=j.kj+3*j.kj3*x*x; } }
 function step(dt){ tendonState(); joints();
-  for(const j of JN){ const dz=sp(j.tau-j.band)-sp(-j.tau-j.band); let K=Math.max(j.K+(j.kc||0),1); const [lo,hi]=j.lim;
+  for(const j of JN){ const dz=sp(j.tau-j.band)-sp(-j.tau-j.band); let K=Math.max(j.K,1); const [lo,hi]=j.lim;
     j.q+=dt*dz/(j.D+dt*K); j.q=Math.max(lo,Math.min(hi,j.q)); } }
 const _qa=new THREE.Quaternion(), BODIES=Object.entries(rig.bodies).filter(([b,d])=>d.joints.length);
 function pose(){ for(const [b,d] of BODIES){ const q=node[b].quaternion.identity(); for(const jj of d.joints) q.multiply(_qa.setFromAxisAngle(J[jj.name].axis,J[jj.name].q)); } root.updateMatrixWorld(true); }
@@ -175,53 +175,57 @@ function lenses(){ for(const L of LENS){ if(L.lq===L.j.q) continue; L.lq=L.j.q; 
     for(let i=0;i<L.n;i++){ const q=(i+1)%L.n; idx.push(i,q,L.n+i, q,L.n+q,L.n+i); } L.tri[k]=idx; } L.mesh.geometry.setIndex(idx); }
   pos.needsUpdate=true; L.mesh.geometry.computeVertexNormals(); } }
 
-// ---------- contact: each link is a chain of spheres fitted to its mesh, links of other digits, non-neighbouring links of the same digit and the palm push each other apart and never pass through ----------
+// ---------- contact: each link is a capsule, digits push each other and the palm apart instead of passing through ----------
 const DIGIT=b=>['thumb','index','middle','ring','little'].find(d=>b.startsWith(d))||'palm';
-const childOf={}; for(const [b,d] of Object.entries(rig.bodies)) if(d.parent) (childOf[d.parent]=childOf[d.parent]||[]).push(b);
+const CAPS=[], childOf={}; for(const [b,d] of Object.entries(rig.bodies)) if(d.parent) (childOf[d.parent]=childOf[d.parent]||[]).push(b);
 pose();
-const SPH=[], CAPS=[], NS=6;
 for(const b of Object.keys(rig.bodies)){ if(b==='palm') continue;
-  const o=new THREE.Vector3().setFromMatrixPosition(node[b].matrixWorld), pts=[]; node[b].traverse(m=>{ if(m.isMesh&&bodyOf.get(m)===b&&!m.name.startsWith('ptfe')&&!m.name.includes('Lens')){ const p=m.geometry.attributes.position; for(let i=0;i<p.count;i+=5) pts.push(new THREE.Vector3().fromBufferAttribute(p,i).applyMatrix4(m.matrixWorld)); } });
+  const o=new THREE.Vector3().setFromMatrixPosition(node[b].matrixWorld), pts=[]; node[b].traverse(m=>{ if(m.isMesh&&bodyOf.get(m)===b&&!m.name.startsWith('ptfe')&&!m.name.includes('Lens')){ const p=m.geometry.attributes.position; for(let i=0;i<p.count;i+=7) pts.push(new THREE.Vector3().fromBufferAttribute(p,i).applyMatrix4(m.matrixWorld)); } });
   const kid=(childOf[b]||[])[0]; let e;
   if(kid) e=new THREE.Vector3().setFromMatrixPosition(node[kid].matrixWorld); else { e=o.clone(); let best=0; for(const p of pts){ const d=p.distanceTo(o); if(d>best){best=d; e.copy(p);} } }
-  const u=e.clone().sub(o), L=u.length(); u.normalize(); CAPS.push({b,d:DIGIT(b)});
-  // the link is cut into slices along its axis, each slice becomes one sphere around the centroid of its points
-  const bins=[...Array(NS)].map(()=>[]); for(const p of pts){ const t=p.clone().sub(o).dot(u)/L; bins[Math.max(0,Math.min(NS-1,Math.floor(t*NS)))].push(p); }
-  for(const bin of bins){ if(bin.length<6) continue; const c=new THREE.Vector3(); for(const p of bin) c.add(p); c.divideScalar(bin.length);
-    const rr=bin.map(p=>p.distanceTo(c)).sort((x,y)=>x-y), r=rr[Math.floor(rr.length*0.8)];
-    SPH.push({b,d:DIGIT(b),base:rig.bodies[b].parent==='palm',c0:node[b].worldToLocal(c.clone()),r,C:new THREE.Vector3()}); } }
-const near=(a,b)=>a===b||rig.bodies[a].parent===b||rig.bodies[b].parent===a;
-function sphWorld(){ for(const s of SPH) s.C.copy(s.c0).applyMatrix4(node[s.b].matrixWorld); }
-sphWorld();
-// each pair only resists getting closer than it sits in the rest pose, or the sum of the radii, whichever is less, so the straight hand starts with no contact
-const PAIRS=[]; for(let i=0;i<SPH.length;i++) for(let k=i+1;k<SPH.length;k++){ const A=SPH[i],B=SPH[k]; if(A.d===B.d&&near(A.b,B.b)) continue; if(A.d!==B.d||!near(A.b,B.b)){ const lim=Math.min(A.r+B.r,A.C.distanceTo(B.C)*0.95); if(lim>4e-4) PAIRS.push({A,B,lim}); } }
-// palm surface points, the base link of each digit rotates about the palm and is left out
-const PALM=[]; node.palm.traverse(m=>{ if(m.isMesh&&!m.name.startsWith('ptfe')){ const p=m.geometry.attributes.position; for(let i=0;i<p.count;i+=Math.max(1,Math.floor(p.count/600))) PALM.push(new THREE.Vector3().fromBufferAttribute(p,i).applyMatrix4(m.matrixWorld)); } });
-const PS=SPH.filter(s=>!s.base); for(const s of PS){ let m=Infinity; for(const p of PALM) m=Math.min(m,p.distanceTo(s.C)); s.plim=Math.min(s.r,m*0.95); }
-const KC=40000; // N per m of overlap
+  const u=e.clone().sub(o), L=u.length(); u.normalize(); const rr=pts.map(p=>{ const w=p.clone().sub(o), t=Math.max(0,Math.min(L,w.dot(u))); return w.sub(u.clone().multiplyScalar(t)).length(); }).sort((a,b)=>a-b);
+  const r=rr[Math.floor(rr.length*0.6)]||0.004, r2=rr[Math.floor(rr.length*0.88)]||0.005;   // r drives the contact forces, r2 the fuller outline that the drawn hand is kept out of
+  CAPS.push({b,d:DIGIT(b),a0:node[b].worldToLocal(o.clone()),a1:node[b].worldToLocal(e.clone()),r,r2,A:new THREE.Vector3(),B:new THREE.Vector3()}); }
+// palm surface as spheres, so fingertips and the thumb stop on it
+const PALM=[]; node.palm.traverse(m=>{ if(m.isMesh&&!m.name.startsWith('ptfe')){ const p=m.geometry.attributes.position; for(let i=0;i<p.count;i+=Math.max(1,Math.floor(p.count/260))) PALM.push(node.palm.worldToLocal(new THREE.Vector3().fromBufferAttribute(p,i).applyMatrix4(m.matrixWorld))); } });
+const _d1=new THREE.Vector3(),_d2=new THREE.Vector3(),_r=new THREE.Vector3();
+function segSegInto(p1,q1,p2,q2,X,Y){ _d1.subVectors(q1,p1); _d2.subVectors(q2,p2); _r.subVectors(p1,p2); const a=_d1.dot(_d1), e=_d2.dot(_d2), f=_d2.dot(_r); let s,t;
+  const c=_d1.dot(_r), b=_d1.dot(_d2), den=a*e-b*b; s=den>1e-12?Math.max(0,Math.min(1,(b*f-c*e)/den)):0; t=(b*s+f)/e; if(t<0){t=0; s=Math.max(0,Math.min(1,-c/a));} else if(t>1){t=1; s=Math.max(0,Math.min(1,(b-c)/a));}
+  X.copy(p1).addScaledVector(_d1,s); Y.copy(p2).addScaledVector(_d2,t); }
+function segSeg(p1,q1,p2,q2){ const X=new THREE.Vector3(),Y=new THREE.Vector3(); segSegInto(p1,q1,p2,q2,X,Y); return [X,Y]; }
+const PAIRS=[]; for(let i=0;i<CAPS.length;i++) for(let k=i+1;k<CAPS.length;k++) if(CAPS[i].d!==CAPS[k].d) PAIRS.push([CAPS[i],CAPS[k]]);
+function capsWorld(){ for(const c of CAPS){ c.A.copy(c.a0).applyMatrix4(node[c.b].matrixWorld); c.B.copy(c.a1).applyMatrix4(node[c.b].matrixWorld); } }
+// at rest the links already sit close, so each pair only resists getting closer than it is in the straight hand, or the radii, whichever is less
+capsWorld(); for(const pr of PAIRS){ const [x,y]=segSeg(pr[0].A,pr[0].B,pr[1].A,pr[1].B); pr.lim=Math.min(pr[0].r+pr[1].r,x.distanceTo(y))*0.9; pr.lim2=Math.min(pr[0].r2+pr[1].r2,x.distanceTo(y))*0.9; }
+const TIPS=CAPS.filter(c=>!childOf[c.b]||c.b.startsWith('thumb'));
+for(const c of TIPS){ c.plim=Infinity; for(const p of PALM){ const w=p.clone().applyMatrix4(node.palm.matrixWorld); const t=c.B.clone().sub(c.A), s=Math.max(0,Math.min(1,w.clone().sub(c.A).dot(t)/t.lengthSq())); c.plim=Math.min(c.plim,w.distanceTo(c.A.clone().addScaledVector(t,s))); } c.plim2=Math.min(c.r2+0.0015,c.plim*0.97); c.plim=Math.min(c.r+0.0015,c.plim*0.97); }
+const KC=3000; // N per m of overlap
 function pushBody(b,P,F){ for(const x of chain(b)){ const c=new THREE.Vector3().setFromMatrixPosition(node[x].matrixWorld); const tq=P.clone().sub(c).cross(F).multiplyScalar(1000);
   for(const jj of rig.bodies[x].joints){ const ax=J[jj.name].axis.clone().applyQuaternion(node[rig.bodies[x].parent].getWorldQuaternion(new THREE.Quaternion())); J[jj.name].ext+=tq.dot(ax); } } }
-const _X=new THREE.Vector3(),_Y=new THREE.Vector3(),_M1=new THREE.Vector3(),_M2=new THREE.Vector3(), _cq=new THREE.Quaternion();
+let PWA=null; const _X=new THREE.Vector3(),_Y=new THREE.Vector3(),_M1=new THREE.Vector3(),_M2=new THREE.Vector3(), _cq=new THREE.Quaternion();
 // each contact keeps its normal, gap and the Jacobian of both touching points, so its force is re-evaluated at every substep instead of being held for the whole frame
 let CL=[];
 function jac(b,P,n){ const out=[]; for(const x of chain(b)){ const c=new THREE.Vector3().setFromMatrixPosition(node[x].matrixWorld); node[rig.bodies[x].parent].getWorldQuaternion(_cq);
   for(const jj of rig.bodies[x].joints){ const ax=J[jj.name].axis.clone().applyQuaternion(_cq), col=ax.cross(P.clone().sub(c)); out.push({j:J[jj.name],q0:J[jj.name].q,cn:col.dot(n)}); } } return out; }
 function addContact(bA,PA,bB,PB,n,d0,lim){ const a=jac(bA,PA,n), b=bB?jac(bB,PB,n):[]; CL.push({a,b,d0,lim}); }
-// the contact stiffness also goes into each joint's implicit stiffness, so a stiff contact stays stable at the frame rate
-function contactForces(){ for(const j of JN) j.kc=0; for(const c of CL){ let d=c.d0; for(const x of c.a) d+=x.cn*(x.j.q-x.q0); for(const x of c.b) d-=x.cn*(x.j.q-x.q0);
-  const f=KC*(c.lim-d); if(f<=0) continue; for(const x of c.a){ x.j.ext+=1000*x.cn*f; x.j.kc+=1000*KC*x.cn*x.cn; } for(const x of c.b){ x.j.ext-=1000*x.cn*f; x.j.kc+=1000*KC*x.cn*x.cn; } } }
+function contactForces(){ for(const c of CL){ let d=c.d0; for(const x of c.a) d+=x.cn*(x.j.q-x.q0); for(const x of c.b) d-=x.cn*(x.j.q-x.q0);
+  const f=KC*(c.lim-d); if(f<=0) continue; for(const x of c.a) x.j.ext+=1000*x.cn*f; for(const x of c.b) x.j.ext-=1000*x.cn*f; } }
 const GH=0.01, PG=new Map(), gk=(x,y,z)=>((x+512)*1024+(y+512))*1024+(z+512);
-let PWA=null; const _n0=new THREE.Vector3();
-function contacts(){ sphWorld(); CL=[];
-  if(!PWA){ PWA=new Float32Array(PALM.length*3); PALM.forEach((p,i)=>{ PWA[3*i]=p.x; PWA[3*i+1]=p.y; PWA[3*i+2]=p.z; });   // the palm never moves
+function contacts(vis){ capsWorld(); CL=[];
+  if(!PWA){ PWA=new Float32Array(PALM.length*3); PALM.forEach((p,i)=>{ _X.copy(p).applyMatrix4(node.palm.matrixWorld); PWA[3*i]=_X.x; PWA[3*i+1]=_X.y; PWA[3*i+2]=_X.z; });   // the palm never moves
+    // palm points binned in a 1 cm grid, so a fingertip only checks the points next to it
     for(let i=0;i<PWA.length;i+=3){ const k=gk(Math.floor(PWA[i]/GH),Math.floor(PWA[i+1]/GH),Math.floor(PWA[i+2]/GH)); let a=PG.get(k); if(!a) PG.set(k,a=[]); a.push(i); } }
-  for(const pr of PAIRS){ const d=pr.A.C.distanceTo(pr.B.C); if(d>=pr.lim) continue;
-    const n=d>1e-7?pr.A.C.clone().sub(pr.B.C).divideScalar(d):new THREE.Vector3(0,0,1); addContact(pr.A.b,pr.A.C.clone(),pr.B.b,pr.B.C.clone(),n,d,pr.lim); }
-  for(const s of PS){ const lim=s.plim, l2=lim*lim, C=s.C; let fx=0,fy=0,fz=0,nc=0;
-    const x0=Math.floor((C.x-lim)/GH),x1=Math.floor((C.x+lim)/GH),y0=Math.floor((C.y-lim)/GH),y1=Math.floor((C.y+lim)/GH),z0=Math.floor((C.z-lim)/GH),z1=Math.floor((C.z+lim)/GH);
-    for(let gx=x0;gx<=x1;gx++) for(let gy=y0;gy<=y1;gy++) for(let gz=z0;gz<=z1;gz++){ const cell=PG.get(gk(gx,gy,gz)); if(cell) for(const i of cell){ const dx=C.x-PWA[i],dy=C.y-PWA[i+1],dz=C.z-PWA[i+2],d2=dx*dx+dy*dy+dz*dz; if(d2>=l2) continue;
-      const d=Math.sqrt(d2), k=(lim-d)/Math.max(d,1e-7); fx+=dx*k; fy+=dy*k; fz+=dz*k; nc++; } }
-    if(nc){ _n0.set(fx,fy,fz); const pen=_n0.length()/nc; if(pen>1e-9) addContact(s.b,C.clone(),null,null,_n0.clone().normalize(),lim-pen,lim); } } }   // one summed contact per sphere
+  for(const pr of PAIRS){ const c0=pr[0],c1=pr[1]; _M1.addVectors(c0.A,c0.B).multiplyScalar(.5); _M2.addVectors(c1.A,c1.B).multiplyScalar(.5);
+    const plim=vis?pr.lim2:pr.lim; if(_M1.distanceTo(_M2)>c0.A.distanceTo(c0.B)/2+c1.A.distanceTo(c1.B)/2+plim) continue;   // too far apart to touch
+    segSegInto(c0.A,c0.B,c1.A,c1.B,_X,_Y); const d=_X.distanceTo(_Y); if(d>=plim) continue;
+    const n=(d>1e-6?_X.clone().sub(_Y).divideScalar(d):new THREE.Vector3(0,0,1)); addContact(c0.b,_X.clone(),c1.b,_Y.clone(),n,d,plim); }
+  for(const c of TIPS){ const ax=c.A.x,ay=c.A.y,az=c.A.z, tx=c.B.x-ax,ty=c.B.y-ay,tz=c.B.z-az, tl=tx*tx+ty*ty+tz*tz, lim=vis?c.plim2:c.plim, l2=lim*lim; let fx=0,fy=0,fz=0,px=0,py=0,pz=0,nc=0;
+    const x0=Math.floor((Math.min(ax,c.B.x)-lim)/GH), x1=Math.floor((Math.max(ax,c.B.x)+lim)/GH), y0=Math.floor((Math.min(ay,c.B.y)-lim)/GH), y1=Math.floor((Math.max(ay,c.B.y)+lim)/GH), z0=Math.floor((Math.min(az,c.B.z)-lim)/GH), z1=Math.floor((Math.max(az,c.B.z)+lim)/GH);
+    for(let gx=x0;gx<=x1;gx++) for(let gy=y0;gy<=y1;gy++) for(let gz=z0;gz<=z1;gz++){ const cell=PG.get(gk(gx,gy,gz)); if(cell) for(const i of cell){ const wx=PWA[i]-ax,wy=PWA[i+1]-ay,wz=PWA[i+2]-az; let s=(wx*tx+wy*ty+wz*tz)/tl; s=s<0?0:s>1?1:s;
+      const dx=ax+tx*s-PWA[i], dy=ay+ty*s-PWA[i+1], dz=az+tz*s-PWA[i+2], d2=dx*dx+dy*dy+dz*dz; if(d2>=l2) continue;
+      const d=Math.sqrt(d2), k=KC*(lim-d)/Math.max(d,1e-6); fx+=dx*k; fy+=dy*k; fz+=dz*k; px+=ax+tx*s; py+=ay+ty*s; pz+=az+tz*s; nc++; } }
+    if(nc){ const F=new THREE.Vector3(fx,fy,fz), fl=F.length(); if(fl>1e-9) addContact(c.b,new THREE.Vector3(px/nc,py/nc,pz/nc),null,null,F.divideScalar(fl),lim-fl/KC,lim); } } }   // one summed contact per fingertip
+
 // ---------- push a finger ----------
 const ray=new THREE.Raycaster(), ptr=new THREE.Vector2(); let grab=null;
 function ndc(e){ const r=renderer.domElement.getBoundingClientRect(); ptr.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1); }
@@ -342,15 +346,23 @@ camGo.onclick=async()=>{ if(camOn||stream){ stopCam(); camSt.textContent=''; ret
 
 // ---------- loop ----------
 let last=performance.now(), frame=0;
-function loop(now){ const dt=Math.min(0.05,(now-last)/1000); last=now; sim(dt);
-  pose(); drawTendons(); lenses(); orbit.update(); renderer.render(scene,cam); requestAnimationFrame(loop); }
+// the simulation keeps its soft contacts, which keep it steady; the hand that is drawn is then moved the least it takes for no link to sit inside another, and the simulation never sees that move
+const QS=new Float64Array(JN.length);
+function settle(){ pose(); contacts(true);
+  for(let it=0;it<12;it++){ let worst=0; for(const c of CL){ let d=c.d0; for(const x of c.a) d+=x.cn*(x.j.q-x.q0); for(const x of c.b) d-=x.cn*(x.j.q-x.q0);
+    const v=c.lim-d; if(v<=1e-5) continue; worst=Math.max(worst,v); let w=0; for(const x of c.a) w+=x.cn*x.cn; for(const x of c.b) w+=x.cn*x.cn; const l=v/(w+1e-6);
+    for(const x of c.a) x.j.q=Math.max(x.j.lim[0],Math.min(x.j.lim[1],x.j.q+l*x.cn)); for(const x of c.b) x.j.q=Math.max(x.j.lim[0],Math.min(x.j.lim[1],x.j.q-l*x.cn)); }
+    if(worst<1e-5) break; }
+  pose(); }
+function loop(now){ const dt=Math.min(0.05,(now-last)/1000); last=now; if(!window.__pause) sim(dt);
+  JN.forEach((j,i)=>QS[i]=j.q); settle(); drawTendons(); lenses(); orbit.update(); renderer.render(scene,cam); JN.forEach((j,i)=>j.q=QS[i]); pose(); requestAnimationFrame(loop); }
 function sim(dt){
   const driven=mode==='camera'||(mode==='poses'&&POSES[poseName]); if(driven) setTargets();
   external(); const n=10; for(let i=0;i<n;i++){ grabForce(); if(driven) drive(dt/n); else if(mode==='poses') for(const t of TEN) t.p=pre(t); step(dt/n); }
   // a pushed finger works against tendons held by their motors, so the tendons load and the joints stiffen
   if(mode!=='fiddle'||grab) for(const t of TEN) bars[t.name].value=t.p; }
 for(let i=0;i<200;i++) step(0.01); pose(); drawTendons(); lenses(); msg.hidden=true; document.querySelectorAll('#modes button,#poses button').forEach(b=>b.addEventListener('click',()=>{})); window.__ready=1;
-window.__dbg={sim,THREE,rig,SPH,J,TEN,node,LENS,setMode,trk,cam,orbit,CAPS,PAIRS,POSES,pick:k=>poseBox.querySelector(`[data-p=${k}]`).click()}; requestAnimationFrame(loop);
+window.__dbg={settle,QS,pose,sim,THREE,rig,J,TEN,node,LENS,setMode,trk,cam,orbit,CAPS,PAIRS,POSES,pick:k=>poseBox.querySelector(`[data-p=${k}]`).click()}; requestAnimationFrame(loop);
 }catch(err){ msg.textContent='The model could not load. '+err.message; console.error(err); }
 </script>
 
