@@ -264,13 +264,13 @@ function frame(now){
     const live=now<liveUntil||!v.r;if(live)v.r=v.h.getBoundingClientRect();const r=v.r,dpr=Math.min(devicePixelRatio,2),w=Math.round(r.width*dpr),hh=Math.round(r.height*dpr);
     if(!w||!hh)continue;
     const hovNow=!reduce&&v.h.closest('.pf')?.matches(':hover');
-    // resting frames only turn slowly, so 15 redraws a second are plenty; a hovered frame or one still settling gets every frame
+    // resting frames only turn slowly, so 10 redraws a second are plenty, each redraw copies the picture out of WebGL and is the main cost at rest; a hovered frame or one still settling gets every frame
     const settling=v.vis!=null&&Math.abs((v.visT??v.vis)-v.vis)>.002;
-    if(!hovNow&&!settling&&v.drawn&&now-v.drawn<66)continue; v.drawn=now;
+    if(!hovNow&&!settling&&v.drawn&&now-v.drawn<100)continue; v.drawn=now;
     if(v.cv.width!==w||v.cv.height!==hh){v.cv.width=w;v.cv.height=hh}
     if(W<w||H<hh){W=Math.max(W,w);H=Math.max(H,hh);R.setSize(W,H,false)}
     R.setViewport(0,0,w,hh);R.setScissor(0,0,w,hh);
-    // time counts from the model's first frame, so it starts in exactly the pose of its still picture and takes over from it without a jump
+    // time counts from the model's first frame, so every model fades in from the same resting pose
     if(v.tr==null)v.tr=t; const tt=reduce?0:t-v.tr,dt=Math.min(.1,v.last?t-v.last:0);v.last=t;
     // still by default, the movement plays only while the pointer is on it, then finishes its loop and rests
     // the movement plays only while the pointer is on it and stops on the spot when it leaves

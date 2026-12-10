@@ -1,6 +1,6 @@
 <!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="dark light">
-<title>Dave (Hyeonjung) Kim</title>
+<title>Dave (Hyeonjung) Kim</title><link rel="icon" href="favicon.svg" type="image/svg+xml"><link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="author" content="Dave (Hyeonjung) Kim">
 <meta name="description" content="Dave (Hyeonjung) Kim, Ph.D. student at UCLA designing and controlling robot hands, compliant joints, and learning-based manipulation.">
 <link rel="canonical" href="https://davekim000323.github.io/">
@@ -12,7 +12,7 @@
 <script>document.documentElement.classList.add('js');try{if(localStorage.getItem('theme')==='light')document.documentElement.classList.add('light')}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
-<link rel="preload" as="image" href="images/portrait-2.jpg"><link rel="preload" as="image" href="images/snap/hero.webp">
+<link rel="preload" as="image" href="images/portrait-2.jpg">
 <script type="importmap">{"imports":{"three":"./js/three/three.module.min.js","three/addons/":"./js/three/addons/"}}</script>
 <link rel="modulepreload" href="js/three/three.module.min.js"><link rel="modulepreload" href="js/three/addons/loaders/GLTFLoader.js"><link rel="modulepreload" href="js/three/addons/libs/meshopt_decoder.module.js"><link rel="modulepreload" href="js/three/addons/utils/BufferGeometryUtils.js"><link rel="modulepreload" href="js/three/addons/environments/RoomEnvironment.js"><link rel="modulepreload" href="js/three/addons/controls/OrbitControls.js"><link rel="modulepreload" href="js/deck-cad.js">
 <link rel="preload" as="fetch" href="models/rtj-hand.glb" crossorigin><link rel="preload" as="fetch" href="models/rtj-tendons.json" crossorigin>
@@ -1082,15 +1082,10 @@ html.light .intro-pg a:hover{color:#8A6D1E}
 .cv-pg .cv-scroll canvas+canvas{border-top:0}
 @media (max-width:1100px){.cv-pg .cv-scroll{grid-column:2;grid-row:4;height:80vh}.cv-pg .ip-r{margin-top:0}}
 /* Dec 3: no flash of the old stills before the 3D models load */
-.hero3d .snap{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none;transition:opacity .25s linear .9s}.hero3d.narrow .snap{object-fit:cover}
-.hero3d.ready .snap{opacity:0;visibility:hidden;transition:none}
-/* the still is the 3D view's own first frame, so the live hand takes its place in one frame with no fade, never two hands at once */
-.hero3d canvas,.hero3d .snap{transition:none!important}
-.hero3d canvas{transition:opacity .8s var(--ease)}
-.pf-media[data-cad] img{object-fit:contain!important}
-/* each still is its model's own first frame, so the live model replaces it in one frame, no fade and never two copies at once */
-.pf-media[data-cad] img,.pf-media[data-cad] .pf-cad{transition:none!important}
-.pf-media.cad-on img{visibility:hidden}
+.hero3d canvas{transition:opacity .6s var(--ease)}
+/* the 3D views have no still in front of them, the hand and the small models simply fade in once when ready */
+.pf-media[data-cad] .pf-cad{transition:opacity .6s var(--ease)}
+
 /* Dec 3: guestbook */
 .gb-pg .ip-l,.gb-pg .ip-r{display:flex!important;flex-direction:column;height:var(--gbh,815px);row-gap:0}
 .gb-form{flex:1;display:flex;flex-direction:column;gap:18px;min-height:0}
@@ -1158,14 +1153,14 @@ html.light .intro-pg a:hover{color:#8A6D1E}
         <a class="btn" href="https://www.linkedin.com/in/davekim0323" target="_blank" rel="noopener"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5zM3 9.5h4V21H3V9.5zm6.5 0h3.8v1.6h.1c.5-1 1.8-2 3.8-2 4 0 4.8 2.6 4.8 6V21h-4v-5.2c0-1.2 0-2.8-1.7-2.8s-2 1.3-2 2.7V21h-4V9.5z"/></svg>LinkedIn</a>
       </div>
     </div>
-    <div class="shelf shelf-l"><p class="role shelf-h">Selected Research</p><div class="deck row" style="--n:4;--wf:0.32" aria-label="Research"><a class="pf pf-float" href="#research" style="--i:0;--r:-2deg" aria-label="JET-Suit, 2025"><span class="pf-frame"><span class="pf-media" data-cad="mckibben"><img src="images/snap/mckibben.webp" alt="" decoding="async" fetchpriority="high"></span><span class="pf-strip"><b>Z01-JETSUIT</b><i>2025</i></span></span></a><a class="pf pf-float" href="#research" style="--i:1;--r:1.5deg" aria-label="D-TA, 2026"><span class="pf-frame"><span class="pf-media" data-cad="dta"><img src="images/snap/dta.webp" alt="" decoding="async" fetchpriority="high"></span><span class="pf-strip"><b>RH03-DTA</b><i>2026</i></span></span></a><a class="pf pf-float" href="#research" style="--i:2;--r:-1deg" aria-label="JOSE, 2026"><span class="pf-frame"><span class="pf-media" data-cad="g1"><img src="images/snap/g1.webp" alt="" decoding="async" fetchpriority="high"></span><span class="pf-strip"><b>RA01-JOSE</b><i>2026</i></span></span></a><a class="pf pf-float" href="#research" style="--i:3;--r:2deg" aria-label="SCOPE, 2026"><span class="pf-frame"><span class="pf-media" data-cad="panda"><img src="images/snap/panda.webp" alt="" decoding="async" fetchpriority="high"></span><span class="pf-strip"><b>RA02-SCOPE</b><i>2026</i></span></span></a></div></div>
+    <div class="shelf shelf-l"><p class="role shelf-h">Selected Research</p><div class="deck row" style="--n:4;--wf:0.32" aria-label="Research"><a class="pf pf-float" href="#research" style="--i:0;--r:-2deg" aria-label="JET-Suit, 2025"><span class="pf-frame"><span class="pf-media" data-cad="mckibben"></span><span class="pf-strip"><b>Z01-JETSUIT</b><i>2025</i></span></span></a><a class="pf pf-float" href="#research" style="--i:1;--r:1.5deg" aria-label="D-TA, 2026"><span class="pf-frame"><span class="pf-media" data-cad="dta"></span><span class="pf-strip"><b>RH03-DTA</b><i>2026</i></span></span></a><a class="pf pf-float" href="#research" style="--i:2;--r:-1deg" aria-label="JOSE, 2026"><span class="pf-frame"><span class="pf-media" data-cad="g1"></span><span class="pf-strip"><b>RA01-JOSE</b><i>2026</i></span></span></a><a class="pf pf-float" href="#research" style="--i:3;--r:2deg" aria-label="SCOPE, 2026"><span class="pf-frame"><span class="pf-media" data-cad="panda"></span><span class="pf-strip"><b>RA02-SCOPE</b><i>2026</i></span></span></a></div></div>
     <figure class="stage hero3d" id="stage" data-hand="models/rtj-hand.glb" data-tendons="models/rtj-tendons.json">
-      <img class="snap" src="images/snap/hero.webp" alt="Reinforced-tensegrity robot hand" decoding="async" fetchpriority="high"><script>(function(){var s=document.currentScript.parentNode;function f(){var r=s.getBoundingClientRect();if(r.height)s.classList.toggle("narrow",r.width/r.height<1.2528)}f();addEventListener("resize",f)})()</script>
+      
       <canvas aria-label="3D model of the reinforced-tensegrity robot hand. Drag to turn it, hover a part to name it."></canvas>
       <div class="probe" aria-hidden="true"></div>
       <div class="view" role="group" aria-label="Hand lab"><a class="btn lab-btn" href="rtj/">Hand Lab &#8599;</a></div>
     </figure>
-    <div class="shelf shelf-r"><p class="role shelf-h">Selected Projects</p><div class="deck row" style="--n:5;--wf:0.32" aria-label="Projects"><a class="pf pf-float" href="#projects" style="--i:0;--r:-2deg" aria-label="JET-Suit Evaluator, 2023"><span class="pf-frame"><span class="pf-media" data-cad="skeleton"><img src="images/snap/skeleton.webp" alt="" decoding="async" fetchpriority="high"></span><span class="pf-strip"><b>JETSUIT EVALUATOR</b><i>2023</i></span></span></a><a class="pf pf-float" href="#projects" style="--i:1;--r:-1deg" aria-label="Bibliobot, 2025"><span class="pf-frame"><span class="pf-media" data-cad="bibliobot"><img src="images/snap/bibliobot.webp" alt="" decoding="async" fetchpriority="high"></span><span class="pf-strip"><b>BIBLIOBOT</b><i>2025</i></span></span></a><a class="pf pf-float" href="#projects" style="--i:2;--r:2deg" aria-label="Dr. CHA, 2025"><span class="pf-frame"><span class="pf-media" data-cad="drcha"><img src="images/snap/drcha.webp" alt="" decoding="async" fetchpriority="high"></span><span class="pf-strip"><b>DR. CHA</b><i>2025</i></span></span></a><a class="pf pf-float" href="#projects" style="--i:3;--r:1deg" aria-label="DEXTRA, 2025"><span class="pf-frame"><span class="pf-media" data-cad="dextra"><img src="images/snap/dextra.webp" alt="" decoding="async" fetchpriority="high"></span><span class="pf-strip"><b>DEXTRA</b><i>2025</i></span></span></a><a class="pf pf-float" href="#projects" style="--i:4;--r:-2.5deg" aria-label="JARVIS, 2026"><span class="pf-frame"><span class="pf-media" data-cad="so101"><img src="images/snap/so101.webp" alt="" decoding="async" fetchpriority="high"></span><span class="pf-strip"><b>JARVIS</b><i>2026</i></span></span></a></div></div>
+    <div class="shelf shelf-r"><p class="role shelf-h">Selected Projects</p><div class="deck row" style="--n:5;--wf:0.32" aria-label="Projects"><a class="pf pf-float" href="#projects" style="--i:0;--r:-2deg" aria-label="JET-Suit Evaluator, 2023"><span class="pf-frame"><span class="pf-media" data-cad="skeleton"></span><span class="pf-strip"><b>JETSUIT EVALUATOR</b><i>2023</i></span></span></a><a class="pf pf-float" href="#projects" style="--i:1;--r:-1deg" aria-label="Bibliobot, 2025"><span class="pf-frame"><span class="pf-media" data-cad="bibliobot"></span><span class="pf-strip"><b>BIBLIOBOT</b><i>2025</i></span></span></a><a class="pf pf-float" href="#projects" style="--i:2;--r:2deg" aria-label="Dr. CHA, 2025"><span class="pf-frame"><span class="pf-media" data-cad="drcha"></span><span class="pf-strip"><b>DR. CHA</b><i>2025</i></span></span></a><a class="pf pf-float" href="#projects" style="--i:3;--r:1deg" aria-label="DEXTRA, 2025"><span class="pf-frame"><span class="pf-media" data-cad="dextra"></span><span class="pf-strip"><b>DEXTRA</b><i>2025</i></span></span></a><a class="pf pf-float" href="#projects" style="--i:4;--r:-2.5deg" aria-label="JARVIS, 2026"><span class="pf-frame"><span class="pf-media" data-cad="so101"></span><span class="pf-strip"><b>JARVIS</b><i>2026</i></span></span></a></div></div>
 
   </div>
 </section>
