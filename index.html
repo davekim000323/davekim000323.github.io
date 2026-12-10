@@ -1,6 +1,6 @@
 <!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="dark light">
-<title>Dave (Hyeonjung) Kim</title>
+<title>Dave (Hyeonjung) Kim</title><script>/* the first screen stays hidden until it has been zoomed to the window, so it appears once at its final size */document.documentElement.classList.add("prefit");setTimeout(function(){document.documentElement.classList.remove("prefit")},2500)</script><style>html.prefit #hall{visibility:hidden}</style>
 <meta name="author" content="Dave (Hyeonjung) Kim">
 <meta name="description" content="Dave (Hyeonjung) Kim, Ph.D. student at UCLA designing and controlling robot hands, compliant joints, and learning-based manipulation.">
 <link rel="canonical" href="https://davekim000323.github.io/">
@@ -1780,7 +1780,7 @@ if(!r.ok)throw 0;try{localStorage.setItem('gb-last',Date.now())}catch(e){}f.rese
 </script>
 <script>
 /* each section fits one screen: measure it at full size, then zoom it down to the window height, 85% at the least */
-(function(){var S=[].slice.call(document.querySelectorAll('#hall,.intro-pg')),nav=document.querySelector('.nav');if(!S.length||!('zoom' in document.body.style))return;
+(function(){var S=[].slice.call(document.querySelectorAll('#hall,.intro-pg')),nav=document.querySelector('.nav');if(!S.length||!('zoom' in document.body.style)){document.documentElement.classList.remove('prefit');return}
 var raf=0,lastW=0,lastH=0;function fit(force){raf=0;if(!force&&innerWidth===lastW&&innerHeight===lastH)return;lastW=innerWidth;lastH=innerHeight;
   var wide=innerWidth>1100,avail=innerHeight-(nav?nav.offsetHeight:64)-8;   /* 8px to spare so the bottom edge never sits under the window edge */
   S.forEach(function(s){s.style.zoom='';s.style.minHeight=''});if(!wide)return;
@@ -1790,7 +1790,7 @@ var raf=0,lastW=0,lastH=0;function fit(force){raf=0;if(!force&&innerWidth===last
     S.forEach(function(s,i){var z=Math.max(.74,Math.min(1,avail/Hs[i]));s.style.zoom=z<.999?z:'';s.style.minHeight=z<.999?(avail/z)+'px':''});
     dispatchEvent(new Event('sectionfit')); } }
 function req(){if(!raf)raf=requestAnimationFrame(function(){fit()})}
-fit(true);addEventListener('resize',req);
+fit(true);document.documentElement.classList.remove('prefit');addEventListener('resize',req);
 /* refit once, after both the page and the fonts have finished loading */
 Promise.all([new Promise(function(r){document.readyState==='complete'?r():addEventListener('load',r,{once:true})}),document.fonts?document.fonts.ready:null]).then(function(){fit(true)})})();
 </script>
