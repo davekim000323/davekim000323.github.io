@@ -270,7 +270,8 @@ function frame(now){
     if(v.cv.width!==w||v.cv.height!==hh){v.cv.width=w;v.cv.height=hh}
     if(W<w||H<hh){W=Math.max(W,w);H=Math.max(H,hh);R.setSize(W,H,false)}
     R.setViewport(0,0,w,hh);R.setScissor(0,0,w,hh);
-    const tt=reduce?0:t+v.t0,dt=Math.min(.1,v.last?t-v.last:0);v.last=t;
+    // time counts from the model's first frame, so it starts in exactly the pose of its still picture and takes over from it without a jump
+    if(v.tr==null)v.tr=t; const tt=reduce?0:t-v.tr,dt=Math.min(.1,v.last?t-v.last:0);v.last=t;
     // still by default, the movement plays only while the pointer is on it, then finishes its loop and rests
     // the movement plays only while the pointer is on it and stops on the spot when it leaves
     const hov=hovNow;v.at=v.at||0;if(hov)v.at+=dt*.6;
